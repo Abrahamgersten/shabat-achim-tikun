@@ -142,3 +142,7 @@ body.has-nav { padding-bottom: 96px; }
 }
 .field select:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; border-color: var(--navy-2); }
 .field select[aria-invalid="true"] { border-color: var(--danger); }
+/* 13.12 ערב: בטלפון כל מדור ברוחב מלא כדי שהדוגמה תהיה גדולה; כפתור הבחירה ברוחב הכרטיס והמלל שלו נשבר לשורות */
+@media (max-width: 699px) { .fs-root .sec-grid, .sec-grid.sec-grid-all { grid-template-columns: minmax(0, 1fr); gap: 18px; } }
+.sec-grid-all .sec-actions .btn { width: 100%; white-space: normal; text-align: center; height: auto; min-height: 44px; padding: 10px 14px; line-height: 1.3; border-radius: 14px; }
+.sec-grid-all .sec-name { font-size: 1.15rem; }
