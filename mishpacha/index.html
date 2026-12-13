@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Karantina:wght@700&family=Rubik:wght@800&family=Suez+One&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/base.css?v=1">
-<link rel="stylesheet" href="css/family.css?v=1">
+<link rel="stylesheet" href="css/base.css?v=2">
+<link rel="stylesheet" href="css/family.css?v=2">
 </head>
 <body class="fam">
 <a class="skip-link" href="#main">דלגו לתוכן הראשי</a>
@@ -98,6 +98,37 @@
           <label for="subtitle">כותרת משנה <span class="opt">(לא חובה)</span></label>
           <input id="subtitle" type="text" aria-describedby="subtitle_hint">
           <p class="fam-help" id="subtitle_hint">שורה קטנה שמופיעה מתחת לשם העלון.</p>
+        </div>
+        <div class="field">
+          <label for="city">עיר המגורים שלכם (לזמני שבת בעלון) <span class="req" aria-hidden="true">*</span></label>
+          <select id="city" required aria-describedby="city_err">
+            <option value="">בחרו עיר...</option>
+            <option value="ירושלים">ירושלים</option>
+            <option value="תל אביב">תל אביב</option>
+            <option value="בני ברק">בני ברק</option>
+            <option value="חיפה">חיפה</option>
+            <option value="באר שבע">באר שבע</option>
+            <option value="מודיעין">מודיעין</option>
+            <option value="אשדוד">אשדוד</option>
+            <option value="__other__">אחר (הזינו ידנית)</option>
+          </select>
+          <input id="cityCustom" type="text" placeholder="שם העיר" aria-label="שם העיר" style="margin-top:.5rem" hidden>
+          <p class="field-error" id="city_err" hidden>נא לבחור את העיר שלכם.</p>
+        </div>
+        <div class="field">
+          <label for="salutation">פנייה לתחילת דבר התורה בעלון</label>
+          <select id="salutation">
+            <option value="משפחה יקרה">משפחה יקרה</option>
+            <option value="ילדים יקרים">ילדים יקרים</option>
+            <option value="אהובים ויקרים">אהובים ויקרים</option>
+            <option value="__custom__">כתבו בעצמכם</option>
+          </select>
+          <input id="salutationCustom" type="text" placeholder="הפנייה שלכם" aria-label="פנייה מותאמת אישית" style="margin-top:.5rem" hidden>
+        </div>
+        <div class="field field-wide">
+          <label for="dedication">הקדשה <span class="opt">(לא חובה)</span></label>
+          <input id="dedication" type="text" aria-describedby="dedication_hint">
+          <p class="fam-help" id="dedication_hint">לדוגמה: "לע"נ..." או "לכבוד...". תופיע בתיבה קטנה בעלון.</p>
         </div>
         <div class="field field-wide">
           <label for="logoText">המילים שיופיעו בלוגו שלכם <span class="req" aria-hidden="true">*</span></label>
@@ -220,6 +251,6 @@
 <script src="js/placement.js?v=1"></script>
 <script src="js/sections.js?v=1"></script>
 <script src="js/logo.js?v=1"></script>
-<script src="js/wizard.js?v=1"></script>
+<script src="js/wizard.js?v=2"></script>
 </body>
 </html>

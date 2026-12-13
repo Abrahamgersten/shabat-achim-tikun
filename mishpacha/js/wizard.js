@@ -7,7 +7,8 @@
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
 
   var st = { first: '', last: '', phone: '', email: '', title: '', subtitle: '', logoText: '', logoStyle: '', design: '', bg: '',
-    sections: {}, contentTarget: '', plan: '', touched: {} };
+    sections: {}, contentTarget: '', plan: '',
+    city: '', cityCustom: '', salutation: 'משפחה יקרה', salutationCustom: '', dedication: '', touched: {} };
   try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) Object.keys(st).forEach(function (k) { if (saved[k] !== undefined) st[k] = saved[k]; }); } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
 
@@ -44,6 +45,12 @@
   /* ---------- 1. פרטים ---------- */
   var FIELDS = ['first', 'last', 'phone', 'email', 'title', 'subtitle', 'logoText'];
   FIELDS.forEach(function (f) { $(f).value = st[f] || ''; });
+  // שדות נוספים שאינם ב-FIELDS (select + תלויים)
+  $('city').value = st.city || '';
+  if (st.city === '__other__') { $('cityCustom').hidden = false; $('cityCustom').value = st.cityCustom || ''; }
+  $('salutation').value = st.salutation || 'משפחה יקרה';
+  if (st.salutation === '__custom__') { $('salutationCustom').hidden = false; $('salutationCustom').value = st.salutationCustom || ''; }
+  $('dedication').value = st.dedication || '';
   function autofill() {
     var last = st.last.trim();
     if (!last) return;
@@ -59,6 +66,23 @@
       mark(f, true); save();
     });
   });
+  // אירועי השדות החדשים
+  $('city').addEventListener('change', function () {
+    st.city = $('city').value;
+    var isOther = st.city === '__other__'; $('cityCustom').hidden = !isOther;
+    if (!isOther) st.cityCustom = '';
+    mark('city', true); save();
+  });
+  $('cityCustom').addEventListener('input', function () { st.cityCustom = $('cityCustom').value; mark('city', true); save(); });
+  $('salutation').addEventListener('change', function () {
+    st.salutation = $('salutation').value;
+    var isCustom = st.salutation === '__custom__'; $('salutationCustom').hidden = !isCustom;
+    if (!isCustom) st.salutationCustom = '';
+    save();
+  });
+  $('salutationCustom').addEventListener('input', function () { st.salutationCustom = $('salutationCustom').value; save(); });
+  $('dedication').addEventListener('input', function () { st.dedication = $('dedication').value; save(); });
+
   function mark(f, ok, text) {
     var e = $(f === 'logoText' ? 'logo_err' : f + '_err'); if (!e) return;
     if (text) e.textContent = text;
@@ -68,10 +92,11 @@
     var bad = [];
     ['first', 'last', 'title'].forEach(function (f) { var ok = !!st[f].trim(); mark(f, ok); if (!ok) bad.push(f); });
     var digits = st.phone.replace(/\D/g, ''), pok = digits.length >= 9 && digits.length <= 13; mark('phone', pok); if (!pok) bad.push('phone');
+    var cok = st.city === '__other__' ? !!st.cityCustom.trim() : !!st.city; mark('city', cok); if (!cok) bad.push('city');
     var n = window.FamilyLogo.words(st.logoText).length, lok = n >= 1 && n <= C.MAX_LOGO_WORDS;
     mark('logoText', lok, n ? 'כתבתם ' + n + ' מילים. בלוגו אפשר עד ' + C.MAX_LOGO_WORDS + ' מילים, כדי שהוא יישאר ברור וקריא.' : 'נא לכתוב את המילים שיופיעו בלוגו.');
     if (!lok) bad.push('logoText');
-    if (bad.length) { $(FIELDS.filter(function (f) { return bad.indexOf(f) >= 0; })[0]).focus(); return false; }
+    if (bad.length) { var firstBad = FIELDS.concat(['city']).filter(function (f) { return bad.indexOf(f) >= 0; })[0]; $(firstBad).focus(); return false; }
     return true;
   }
 
@@ -174,6 +199,11 @@
     var dl = $('summary'); dl.innerHTML = '';
     row(dl, 'המשפחה', st.first.trim() + ' ' + st.last.trim() + ', וואטסאפ ' + st.phone.trim(), 'details');
     row(dl, 'שם העלון', st.title.trim() + (st.subtitle.trim() ? ' (כותרת משנה: ' + st.subtitle.trim() + ')' : ''), 'details');
+    var cityDisplay = st.city === '__other__' ? st.cityCustom.trim() : st.city;
+    row(dl, 'עיר לזמני שבת', cityDisplay, 'details');
+    var salDisplay = st.salutation === '__custom__' ? st.salutationCustom.trim() : st.salutation;
+    row(dl, 'פנייה בעלון', salDisplay || 'משפחה יקרה', 'details');
+    if (st.dedication.trim()) row(dl, 'הקדשה', st.dedication.trim(), 'details');
     var lg = logos.filter(function (l) { return l.id === st.logoStyle; })[0];
     if (lg) { var im = el('img', 'fam-sum-logo'); im.src = lg.canvas.toDataURL('image/png'); im.alt = 'הלוגו שבחרתם: ' + lg.name; row(dl, 'הלוגו', im, 'logo'); }
     var d = design();
@@ -196,6 +226,9 @@
       firstName: st.first.trim(), lastName: st.last.trim(), phone: st.phone.trim(), email: st.email.trim(),
       title: st.title.trim(), subtitle: st.subtitle.trim(), logoText: window.FamilyLogo.words(st.logoText).join(' '), logoStyle: st.logoStyle,
       design: d.id, designName: d.name, background: d.fixedBg ? '' : st.bg, backgroundName: d.fixedBg ? '' : bgOf(st.bg).name,
+      city: st.city === '__other__' ? st.cityCustom.trim() : st.city,
+      salutation: st.salutation === '__custom__' ? st.salutationCustom.trim() : st.salutation,
+      dedication: st.dedication.trim(),
       layout: 'landscape', sections: st.sections, sectionsList: window.FamilySections.describe(st),
       contentTarget: st.contentTarget, contentTargetName: st.contentTarget ? window.FamilySections.name(st.contentTarget) : '',
       plan: p.id, planName: p.name, price: p.price, paid: false, testMode: !!C.TEST_MODE,
