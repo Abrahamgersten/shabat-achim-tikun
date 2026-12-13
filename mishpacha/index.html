@@ -11,9 +11,9 @@
 <link rel="apple-touch-icon" href="https://abrahamgersten.github.io/shabat-achim-sections/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Karantina:wght@700&family=Rubik:wght@800&family=Suez+One&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/base.css?v=2">
-<link rel="stylesheet" href="css/family.css?v=2">
+<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Frank+Ruhl+Libre:wght@500;900&family=Heebo:wght@400;500;700;800&family=Rubik:wght@500;800&family=Secular+One&family=Varela+Round&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css?v=3">
+<link rel="stylesheet" href="css/family.css?v=3">
 </head>
 <body class="fam">
 <a class="skip-link" href="#main">דלגו לתוכן הראשי</a>
@@ -133,7 +133,7 @@
         <div class="field field-wide">
           <label for="logoText">המילים שיופיעו בלוגו שלכם <span class="req" aria-hidden="true">*</span></label>
           <input id="logoText" type="text" required aria-describedby="logo_hint logo_err">
-          <p class="fam-help" id="logo_hint">אפשר לכתוב עד ארבע מילים. בשלב הבא ניצור לכם מהן שלושה לוגואים לבחירה.</p>
+          <p class="fam-help" id="logo_hint">אפשר לכתוב עד ארבע מילים. בשלב הבא ניצור לכם מהן שלושה לוגואים לבחירה, ואפשר יהיה גם להעלות לוגו משלכם.</p>
           <p class="field-error" id="logo_err" hidden></p>
         </div>
       </div>
@@ -146,7 +146,22 @@
       <h2 class="section-title" tabindex="-1">יצרנו לכם שלושה לוגואים. איזה מהם הכי אתם?</h2>
       <p class="section-lede">הלוגו שתבחרו יופיע בעלון שלכם. הוא שקוף, ולכן הוא משתלב בכל עיצוב. רוצים מילים אחרות בלוגו? חזרו שלב אחד ושנו אותן.</p>
       <div class="opt-grid opt-grid-3" id="logoGrid" role="radiogroup" aria-label="בחירת לוגו"></div>
-      <p class="form-error" data-err hidden>נא לבחור אחד משלושת הלוגואים.</p>
+      <p class="form-error" data-err hidden>נא לבחור לוגו, או להעלות לוגו משלכם.</p>
+      <p class="fam-help" id="logoStatus" role="status" aria-live="polite"></p>
+      <div class="logo-actions">
+        <div class="logo-action">
+          <h3>אף אחד מהם לא מתאים לכם?</h3>
+          <p>בלחיצה אחת תקבלו שלושה לוגואים אחרים, בסגנון אחר ובצבעים אחרים. אפשר ללחוץ כמה פעמים שרוצים.</p>
+          <button type="button" class="btn btn-outline" id="logoMore">הראו לנו לוגואים אחרים</button>
+        </div>
+        <div class="logo-action">
+          <h3>יש לכם כבר לוגו משלכם?</h3>
+          <p>אפשר להעלות אותו, והוא זה שיופיע בעלון. הכי טוב קובץ PNG עם רקע שקוף.</p>
+          <label class="btn btn-outline" for="logoFile">העלאת לוגו משלכם</label>
+          <input class="visually-hidden" id="logoFile" type="file" accept="image/png,image/jpeg,image/webp">
+          <p class="field-error" id="logoFileErr" hidden></p>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -174,14 +189,14 @@
   <section class="step section" data-step="sections" hidden>
     <div class="wrap wrap-wide">
       <h2 class="section-title" tabindex="-1">בוחרים את המדורים של העלון</h2>
-      <p class="section-lede">אלה המדורים שאנחנו כותבים ומעדכנים בכל שבוע. בחרו את המדורים שהמשפחה שלכם תאהב, ולכל מדור קבעו את המקום שלו בעלון. תמיד אפשר להחליף מדורים אחר כך.</p>
+      <p class="section-lede">אלה המדורים שאנחנו כותבים ומעדכנים בכל שבוע. בחרו עד ארבעה מדורים שהמשפחה שלכם תאהב. לחיצה על תמונה מגדילה את הדוגמה. הבחירה לא סופית: תמיד אפשר להחליף מדורים אחר כך, מהאזור האישי שלכם.</p>
       <div id="sectionsRoot"></div>
       <div class="fam-ideas">
         <h3 class="fs-h">רעיונות לתכנים שאפשר לשלוח לנו</h3>
         <p class="fs-hint">בכל שבוע תוכלו לשלוח לנו תמונות וטקסט משלכם, ואנחנו נשלב אותם בעלון. הנה כמה רעיונות:</p>
         <ul class="fam-ideas-list" id="ideasList"></ul>
       </div>
-      <p class="form-error" data-err hidden>נא לבחור לפחות מדור אחד לעלון.</p>
+      <p class="form-error" data-err hidden>נא לבחור לפחות מדור אחד לעלון. אפשר לבחור עד ארבעה.</p>
     </div>
   </section>
 
@@ -246,11 +261,11 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="js/config.js?v=1"></script>
-<script src="js/data.js?v=1"></script>
-<script src="js/placement.js?v=1"></script>
-<script src="js/sections.js?v=1"></script>
-<script src="js/logo.js?v=1"></script>
-<script src="js/wizard.js?v=2"></script>
+<script src="js/config.js?v=3"></script>
+<script src="js/data.js?v=3"></script>
+<script src="js/placement.js?v=3"></script>
+<script src="js/sections.js?v=3"></script>
+<script src="js/logo.js?v=3"></script>
+<script src="js/wizard.js?v=3"></script>
 </body>
 </html>

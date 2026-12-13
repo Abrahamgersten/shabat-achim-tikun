@@ -121,3 +121,14 @@ body.has-nav { padding-bottom: 96px; }
 .home-ok { background: var(--leaf-light); color: var(--leaf); border-radius: var(--radius-sm); padding: 12px 14px; font-weight: 700; margin-top: 12px; }
 .home-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 16px; }
 .home-actions .btn[disabled] { opacity: .6; cursor: progress; }
+
+/* 13.12: מונה המדורים ופעולות הלוגו */
+.fs-counter { position: sticky; top: 8px; z-index: 5; margin: 0 0 16px; padding: 10px 16px; border-radius: 12px; background: #eef4fb; color: #16335f; font-weight: 700; text-align: center; box-shadow: 0 2px 8px rgba(22,51,95,.12); }
+.fs-counter.is-full { background: #e3f3ea; color: #1b4a3a; }
+.logo-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 28px; }
+.logo-action { padding: 18px 20px; border: 1px solid #d9e2ec; border-radius: 16px; background: #fff; }
+.logo-action h3 { margin: 0 0 6px; font-size: 1.05rem; }
+.logo-action p { margin: 0 0 14px; color: #4a5a6a; }
+.logo-action label.btn { display: inline-flex; cursor: pointer; }
+.logo-action input:focus-visible + .field-error, .logo-action label.btn:focus-within { outline: 3px solid #1f6feb; outline-offset: 2px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

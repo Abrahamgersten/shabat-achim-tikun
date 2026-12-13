@@ -8,6 +8,7 @@ window.FAMILY = {
   PAYMENT_URL: '',            // קישור לדף התשלום המאובטח, כשתהיה סליקה
 
   MAX_LOGO_WORDS: 4,
+  MAX_SECTIONS: 4,            // כמה מדורים משפחה בוחרת. את המיקום בעלון קובעים אנחנו
   MAX_PHOTOS_PER_WEEK: 8,     // כמה תמונות משפחה יכולה לשלוח לעלון אחד
   MAX_FIXES: 3,
 
@@ -15,11 +16,12 @@ window.FAMILY = {
   subtitleDefault: function (last) { return 'עלון שבועי של משפחת ' + last; },
   logoDefault: function (last) { return 'משפחת ' + last; },
 
+  // ארבעת העיצובים. התמונות של g1-g3 הן מעלונים אמיתיים (PDF עם הפונטים שלנו), ושל g4 מהתבנית.
   // ארבעת העיצובים. fixedBg: true = העיצוב החדש, שהרקע שלו קבוע ולא בוחרים לו רקע.
   designs: [
-    { id: 'g1', name: 'עננים', hint: 'כותרות המדורים בבועות ענן', img: 'assets/designs/g1-p1.webp', img2: 'assets/designs/g1-p2.webp', shownBg: 'כחול' },
-    { id: 'g2', name: 'מגילה', hint: 'שם העלון על מגילה, כותרות בסרטים', img: 'assets/designs/g2-p1.webp', img2: 'assets/designs/g2-p2.webp', shownBg: 'סגול' },
-    { id: 'g3', name: 'פרחים', hint: 'עיגולים, עלים ופרחים', img: 'assets/designs/g3-p1.webp', img2: 'assets/designs/g3-p2.webp', shownBg: 'צבעי שקיעה' },
+    { id: 'g1', name: 'עננים', hint: 'כותרות המדורים בבועות ענן', img: 'assets/designs/g1-p1.webp', img2: 'assets/designs/g1-p2.webp' },
+    { id: 'g2', name: 'מגילה', hint: 'שם העלון על מגילה, כותרות בסרטים', img: 'assets/designs/g2-p1.webp', img2: 'assets/designs/g2-p2.webp' },
+    { id: 'g3', name: 'פרחים', hint: 'עיגולים, עלים ופרחים', img: 'assets/designs/g3-p1.webp', img2: 'assets/designs/g3-p2.webp' },
     { id: 'g4', name: 'נוף מצויר', hint: 'העיצוב החדש: שלטי עץ ונוף מצויר', img: 'assets/designs/g4-p1.webp', img2: 'assets/designs/g4-p2.webp', fixedBg: true, isNew: true }
   ],
   backgrounds: [
