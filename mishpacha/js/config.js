@@ -1,0 +1,55 @@
+/* עלון משפחתי - כל מה שאברהם עשוי לרצות לשנות נמצא כאן: מחירים, מגבלות, נוסחים, עיצובים ורקעים.
+   הקוד (wizard.js, home.js, sections.js, logo.js) רק קורא מכאן. */
+window.FAMILY = {
+  ENDPOINT: 'https://nuadpewhrhpdgznbbqbs.supabase.co/functions/v1/family-leaflet',
+
+  // true = אין תשלום: ההרשמה נשלחת בלי סליקה, כדי שאפשר יהיה לבחון את כל התהליך. false = שלב התשלום חובה.
+  TEST_MODE: true,
+  PAYMENT_URL: '',            // קישור לדף התשלום המאובטח, כשתהיה סליקה
+
+  MAX_LOGO_WORDS: 4,
+  MAX_PHOTOS_PER_WEEK: 8,     // כמה תמונות משפחה יכולה לשלוח לעלון אחד
+  MAX_FIXES: 3,
+
+  titleDefault: function (last) { return 'השבת של משפחת ' + last; },
+  subtitleDefault: function (last) { return 'עלון שבועי של משפחת ' + last; },
+  logoDefault: function (last) { return 'משפחת ' + last; },
+
+  // ארבעת העיצובים. fixedBg: true = העיצוב החדש, שהרקע שלו קבוע ולא בוחרים לו רקע.
+  designs: [
+    { id: 'g1', name: 'עננים', hint: 'כותרות המדורים בבועות ענן', img: 'assets/designs/g1-p1.webp', img2: 'assets/designs/g1-p2.webp', shownBg: 'כחול' },
+    { id: 'g2', name: 'מגילה', hint: 'שם העלון על מגילה, כותרות בסרטים', img: 'assets/designs/g2-p1.webp', img2: 'assets/designs/g2-p2.webp', shownBg: 'סגול' },
+    { id: 'g3', name: 'פרחים', hint: 'עיגולים, עלים ופרחים', img: 'assets/designs/g3-p1.webp', img2: 'assets/designs/g3-p2.webp', shownBg: 'צבעי שקיעה' },
+    { id: 'g4', name: 'נוף מצויר', hint: 'העיצוב החדש: שלטי עץ ונוף מצויר', img: 'assets/designs/g4-p1.webp', img2: 'assets/designs/g4-p2.webp', fixedBg: true, isNew: true }
+  ],
+  backgrounds: [
+    { id: 'blue', name: 'כחול', img: 'assets/bg/blue.webp' },
+    { id: 'turquoise', name: 'טורקיז', img: 'assets/bg/turquoise.webp' },
+    { id: 'green', name: 'ירוק', img: 'assets/bg/green.webp' },
+    { id: 'purple', name: 'סגול', img: 'assets/bg/purple.webp' },
+    { id: 'sunset', name: 'צבעי שקיעה', img: 'assets/bg/sunset.webp' },
+    { id: 'sea', name: 'ים', img: 'assets/bg/sea.webp' }
+  ],
+
+  // המסלולים. price = המחיר לעלון אחד, בשקלים.
+  plans: [
+    { id: 'trial', name: 'התנסות ראשונה', price: 5, per: 'לעלון הראשון', text: 'עלון אחד במחיר סמלי, כדי לראות איך זה נראה אצלכם על שולחן השבת.', tag: 'להתחלה' },
+    { id: 'single', name: 'עלון חד פעמי', price: 33, per: 'לעלון אחד', text: 'עלון אחד לשבת מיוחדת: שבת חתן, בר מצווה, שבת משפחתית.' },
+    { id: 'monthly', name: 'מנוי חודשי', price: 19, per: 'לכל עלון', text: 'עלון חדש בכל שבוע במשך חודש, ואפשר להמשיך מחודש לחודש.' },
+    { id: 'quarter', name: 'שלושה חודשים', price: 16, per: 'לכל עלון', text: 'עלון חדש בכל שבוע במשך שלושה חודשים, במחיר הכי נמוך לעלון.', tag: 'הכי משתלם' }
+  ],
+
+  // רעיונות לתכנים שמשפחה יכולה לשלוח לעלון
+  ideas: [
+    'מה היה לנו השבוע: טיול, אירוע, אורחים, משהו מצחיק שקרה.',
+    'ברכת מזל טוב ליום הולדת, לבר מצווה או לבת מצווה.',
+    'דבר תורה קצר שאחד הילדים הכין או אמר בגן.',
+    'משפט מתוק של אחד הקטנים.',
+    'תמונות מהשבוע עם שורה קצרה ליד כל תמונה.',
+    'ציור של אחד הילדים (מצלמים ושולחים).',
+    'תודה מיוחדת למישהו מהמשפחה: סבא, סבתא, אח גדול שעזר.',
+    'מתכון שהכנו יחד לשבת.',
+    'חידה או שאלה שהילדים מכינים לסבא ולסבתא.',
+    'זיכרון או סיפור משפחתי של סבא וסבתא.'
+  ]
+};

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="he" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>האזור האישי שלנו - העלון המשפחתי</title>
+<meta name="theme-color" content="#142c56">
+<meta name="robots" content="noindex">
+<link rel="icon" href="https://abrahamgersten.github.io/shabat-achim-sections/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="https://abrahamgersten.github.io/shabat-achim-sections/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css?v=1">
+<link rel="stylesheet" href="css/family.css?v=1">
+</head>
+<body class="fam">
+<a class="skip-link" href="#main">דלגו לתוכן הראשי</a>
+
+<header class="site-header">
+  <div class="wrap header-row">
+    <a href="./" class="brand">
+      <img src="assets/img/logo.webp" alt="שבת אחים" width="104" height="58">
+      <span class="brand-name">העלון המשפחתי</span>
+    </a>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+
+    <div class="home-card" id="loading" role="status"><p>טוענים את האזור האישי שלכם...</p></div>
+
+    <div class="home-card" id="missing" hidden>
+      <h2>לא מצאנו את האזור האישי שלכם</h2>
+      <p>כדי להיכנס צריך לפתוח את הקישור האישי שקיבלתם בסוף ההרשמה. אם עוד לא נרשמתם, אפשר לעצב עכשיו את העלון המשפחתי שלכם.</p>
+      <div class="home-actions"><a class="btn btn-primary" href="./">לעיצוב העלון המשפחתי</a></div>
+    </div>
+
+    <div id="app" hidden>
+      <div class="home-card home-head">
+        <img id="famLogo" alt="" hidden>
+        <div>
+          <h1 class="section-title" id="hello"></h1>
+          <p class="fam-help" id="helloSub"></p>
+        </div>
+      </div>
+
+      <div class="home-tabs" role="tablist" aria-label="מה תרצו לעשות?">
+        <button class="home-tab" role="tab" type="button" id="tab-content" aria-controls="p-content" aria-selected="true">שליחת תכנים לעלון השבוע</button>
+        <button class="home-tab" role="tab" type="button" id="tab-sections" aria-controls="p-sections" aria-selected="false">החלפת מדורים</button>
+        <button class="home-tab" role="tab" type="button" id="tab-fix" aria-controls="p-fix" aria-selected="false">תיקון בעלון שקיבלנו</button>
+        <button class="home-tab" role="tab" type="button" id="tab-archive" aria-controls="p-archive" aria-selected="false">כל העלונים שלנו</button>
+      </div>
+
+      <!-- שליחת תכנים -->
+      <section class="home-card" role="tabpanel" id="p-content" aria-labelledby="tab-content">
+        <h2 tabindex="-1">מה היה אצלכם השבוע?</h2>
+        <p class="fam-help" id="contentWhere"></p>
+        <div class="fields" style="margin-top:14px">
+          <div class="field">
+            <label for="cText">הטקסט שתרצו שיופיע בעלון</label>
+            <textarea id="cText" rows="6" placeholder="כותבים כאן, בחופשיות. אנחנו נסדר את זה יפה בעלון."></textarea>
+          </div>
+        </div>
+        <details class="fam-ideas" style="margin-top:14px">
+          <summary class="fs-h" style="cursor:pointer;margin-top:12px">צריכים רעיון? הנה כמה דברים שמשפחות שולחות</summary>
+          <ul class="fam-ideas-list" id="ideasList"></ul>
+        </details>
+        <div class="home-drop">
+          <strong id="photoLimit"></strong>
+          <button type="button" class="btn btn-navy" id="pick">הוספת תמונות מהגלריה</button>
+          <input type="file" id="file" accept="image/*" multiple hidden>
+        </div>
+        <ul class="home-photos" id="photos"></ul>
+        <div class="fields" style="margin-top:14px">
+          <div class="field">
+            <label for="cNotes">הערות בשבילנו <span class="opt">(לא חובה)</span></label>
+            <textarea id="cNotes" rows="2"></textarea>
+          </div>
+        </div>
+        <p class="form-error" id="cErr" role="alert" hidden></p>
+        <div class="home-ok" id="cOk" role="status" hidden></div>
+        <div class="home-actions"><button class="btn btn-primary btn-lg" type="button" id="cSend">שליחת התכנים לעלון</button></div>
+      </section>
+
+      <!-- החלפת מדורים -->
+      <section class="home-card" role="tabpanel" id="p-sections" aria-labelledby="tab-sections" hidden>
+        <h2 tabindex="-1">המדורים של העלון שלכם</h2>
+        <p class="fam-help">כאן רואים את המדורים שבחרתם. אפשר להסיר מדור, לבחור מדור אחר או לשנות את המקום שלו, ואז לשמור. השינוי ייכנס לעלון הבא.</p>
+        <div id="sectionsRoot" style="margin-top:16px"></div>
+        <p class="form-error" id="sErr" role="alert" hidden></p>
+        <div class="home-ok" id="sOk" role="status" hidden></div>
+        <div class="home-actions"><button class="btn btn-primary btn-lg" type="button" id="sSend">שמירת המדורים שבחרנו</button></div>
+      </section>
+
+      <!-- תיקון -->
+      <section class="home-card" role="tabpanel" id="p-fix" aria-labelledby="tab-fix" hidden>
+        <h2 tabindex="-1">משהו בעלון צריך תיקון?</h2>
+        <p class="fam-help">כתבו לנו מה כתוב עכשיו בעלון ומה אתם רוצים שיהיה כתוב במקומו. נתקן ונשלח אליכם עלון מעודכן.</p>
+        <div id="fixes"></div>
+        <div class="home-actions"><button class="btn btn-outline" type="button" id="fixAdd">הוספת תיקון נוסף</button></div>
+        <div class="fields" style="margin-top:14px">
+          <div class="field">
+            <label for="fNotes">משהו נוסף שחשוב שנדע <span class="opt">(לא חובה)</span></label>
+            <textarea id="fNotes" rows="2"></textarea>
+          </div>
+        </div>
+        <p class="form-error" id="fErr" role="alert" hidden></p>
+        <div class="home-ok" id="fOk" role="status" hidden></div>
+        <div class="home-actions"><button class="btn btn-primary btn-lg" type="button" id="fSend">שליחת בקשת התיקון</button></div>
+      </section>
+
+      <!-- ארכיון -->
+      <section class="home-card" role="tabpanel" id="p-archive" aria-labelledby="tab-archive" hidden>
+        <h2 tabindex="-1">כל העלונים שקיבלתם</h2>
+        <p class="fam-help">כל עלון שהכנו לכם נשמר כאן. אפשר לפתוח אותו, להדפיס אותו שוב או לשמור אותו במכשיר.</p>
+        <p id="archiveEmpty" style="margin-top:12px" hidden>העלון הראשון שלכם עוד בהכנה. ברגע שהוא יהיה מוכן, הוא יופיע כאן.</p>
+        <ul class="home-archive" id="archive"></ul>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer" style="margin-top:40px">
+  <div class="wrap footer-row"><p>שבת אחים - העלון המשפחתי</p></div>
+</footer>
+
+<script src="js/config.js?v=1"></script>
+<script src="js/data.js?v=1"></script>
+<script src="js/placement.js?v=1"></script>
+<script src="js/sections.js?v=1"></script>
+<script src="js/home.js?v=1"></script>
+</body>
+</html>
