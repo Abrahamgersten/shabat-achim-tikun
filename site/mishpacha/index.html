@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="he" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>העלון המשפחתי שלנו - שבת אחים</title>
+<meta name="description" content="מעצבים עלון שבת אישי למשפחה: בוחרים עיצוב, לוגו ומדורים, ומוסיפים תמונות וסיפורים משלכם.">
+<meta name="theme-color" content="#142c56">
+<meta name="robots" content="noindex">
+<link rel="icon" href="https://abrahamgersten.github.io/shabat-achim-sections/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="https://abrahamgersten.github.io/shabat-achim-sections/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Karantina:wght@700&family=Rubik:wght@800&family=Suez+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css?v=2">
+<link rel="stylesheet" href="css/family.css?v=2">
+</head>
+<body class="fam">
+<a class="skip-link" href="#main">דלגו לתוכן הראשי</a>
+
+<header class="site-header">
+  <div class="wrap header-row">
+    <a href="./" class="brand">
+      <img src="assets/img/logo.webp" alt="שבת אחים" width="104" height="58">
+      <span class="brand-name">העלון המשפחתי</span>
+    </a>
+    <a class="btn btn-outline btn-sm" id="homeLink" href="home.html" hidden>לאזור האישי שלנו</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- פתיחה -->
+  <section class="step" data-step="intro">
+    <div class="hero fam-hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <h1>עלון שבת אישי, רק של המשפחה שלכם</h1>
+          <p class="hero-sub">בוחרים עיצוב, לוגו ומדורים שהילדים אוהבים, ומוסיפים תמונות וסיפורים מהשבוע שלכם. בכל שבוע מחכה לכם עלון חדש לשולחן השבת.</p>
+          <button class="btn btn-primary btn-lg" type="button" data-next>מתחילים לעצב את העלון שלנו</button>
+        </div>
+        <div class="hero-visual fam-hero-visual" aria-hidden="true">
+          <img class="fam-shot fam-shot-1" src="assets/designs/g4-p1.webp" alt="" width="1287" height="910">
+          <img class="fam-shot fam-shot-2" src="assets/designs/g2-p1.webp" alt="" width="1287" height="910">
+        </div>
+      </div>
+    </div>
+    <div class="band how">
+      <div class="wrap how-row">
+        <h2 class="how-title">איך זה עובד?</h2>
+        <ol class="how-steps">
+          <li><strong>מעצבים</strong> את העלון: שם, לוגו, עיצוב ומדורים. זה לוקח כמה דקות.</li>
+          <li><strong>שולחים</strong> לנו בכל שבוע תמונות וכמה מילים על מה שהיה אצלכם, מתי שרוצים.</li>
+          <li><strong>מקבלים</strong> לפני שבת עלון מוכן להדפסה, וגם עותק דיגיטלי שנשמר לכם.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- פס התקדמות -->
+  <div class="wrap fam-progress" id="progress" hidden>
+    <p class="fam-progress-text" id="progressText" aria-live="polite"></p>
+    <div class="fam-progress-bar" aria-hidden="true"><i id="progressBar"></i></div>
+  </div>
+
+  <!-- 1. פרטים -->
+  <section class="step section" data-step="details" hidden>
+    <div class="wrap">
+      <h2 class="section-title" tabindex="-1">נעים להכיר! מי אתם?</h2>
+      <p class="section-lede">כמה פרטים בסיסיים, כדי שנדע איך לקרוא לעלון ולאן לשלוח אותו.</p>
+      <div class="fields fam-fields">
+        <div class="field">
+          <label for="first">השם הפרטי שלכם <span class="req" aria-hidden="true">*</span></label>
+          <input id="first" type="text" autocomplete="given-name" required aria-describedby="first_err">
+          <p class="field-error" id="first_err" hidden>נא לכתוב את השם הפרטי.</p>
+        </div>
+        <div class="field">
+          <label for="last">שם המשפחה <span class="req" aria-hidden="true">*</span></label>
+          <input id="last" type="text" autocomplete="family-name" required aria-describedby="last_err">
+          <p class="field-error" id="last_err" hidden>נא לכתוב את שם המשפחה.</p>
+        </div>
+        <div class="field">
+          <label for="phone">מספר הוואטסאפ שאליו נשלח את העלון <span class="req" aria-hidden="true">*</span></label>
+          <input id="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" required aria-describedby="phone_err">
+          <p class="field-error" id="phone_err" hidden>נא לכתוב מספר טלפון מלא, למשל 050-1234567.</p>
+        </div>
+        <div class="field">
+          <label for="email">כתובת מייל <span class="opt">(לא חובה)</span></label>
+          <input id="email" type="email" autocomplete="email" dir="ltr">
+        </div>
+        <div class="field field-wide">
+          <label for="title">שם העלון <span class="req" aria-hidden="true">*</span></label>
+          <input id="title" type="text" required aria-describedby="title_hint title_err">
+          <p class="fam-help" id="title_hint">זה השם הגדול שיופיע בראש העלון. הצענו לכם שם, ואפשר לשנות אותו.</p>
+          <p class="field-error" id="title_err" hidden>נא לכתוב שם לעלון.</p>
+        </div>
+        <div class="field field-wide">
+          <label for="subtitle">כותרת משנה <span class="opt">(לא חובה)</span></label>
+          <input id="subtitle" type="text" aria-describedby="subtitle_hint">
+          <p class="fam-help" id="subtitle_hint">שורה קטנה שמופיעה מתחת לשם העלון.</p>
+        </div>
+        <div class="field">
+          <label for="city">עיר המגורים שלכם (לזמני שבת בעלון) <span class="req" aria-hidden="true">*</span></label>
+          <select id="city" required aria-describedby="city_err">
+            <option value="">בחרו עיר...</option>
+            <option value="ירושלים">ירושלים</option>
+            <option value="תל אביב">תל אביב</option>
+            <option value="בני ברק">בני ברק</option>
+            <option value="חיפה">חיפה</option>
+            <option value="באר שבע">באר שבע</option>
+            <option value="מודיעין">מודיעין</option>
+            <option value="אשדוד">אשדוד</option>
+            <option value="__other__">אחר (הזינו ידנית)</option>
+          </select>
+          <input id="cityCustom" type="text" placeholder="שם העיר" aria-label="שם העיר" style="margin-top:.5rem" hidden>
+          <p class="field-error" id="city_err" hidden>נא לבחור את העיר שלכם.</p>
+        </div>
+        <div class="field">
+          <label for="salutation">פנייה לתחילת דבר התורה בעלון</label>
+          <select id="salutation">
+            <option value="משפחה יקרה">משפחה יקרה</option>
+            <option value="ילדים יקרים">ילדים יקרים</option>
+            <option value="אהובים ויקרים">אהובים ויקרים</option>
+            <option value="__custom__">כתבו בעצמכם</option>
+          </select>
+          <input id="salutationCustom" type="text" placeholder="הפנייה שלכם" aria-label="פנייה מותאמת אישית" style="margin-top:.5rem" hidden>
+        </div>
+        <div class="field field-wide">
+          <label for="dedication">הקדשה <span class="opt">(לא חובה)</span></label>
+          <input id="dedication" type="text" aria-describedby="dedication_hint">
+          <p class="fam-help" id="dedication_hint">לדוגמה: &quot;לע&quot;נ...&quot; או &quot;לכבוד...&quot;. תופיע בתיבה קטנה בעלון.</p>
+        </div>
+        <div class="field field-wide">
+          <label for="logoText">המילים שיופיעו בלוגו שלכם <span class="req" aria-hidden="true">*</span></label>
+          <input id="logoText" type="text" required aria-describedby="logo_hint logo_err">
+          <p class="fam-help" id="logo_hint">אפשר לכתוב עד ארבע מילים. בשלב הבא ניצור לכם מהן שלושה לוגואים לבחירה.</p>
+          <p class="field-error" id="logo_err" hidden></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. לוגו -->
+  <section class="step section" data-step="logo" hidden>
+    <div class="wrap">
+      <h2 class="section-title" tabindex="-1">יצרנו לכם שלושה לוגואים. איזה מהם הכי אתם?</h2>
+      <p class="section-lede">הלוגו שתבחרו יופיע בעלון שלכם. הוא שקוף, ולכן הוא משתלב בכל עיצוב. רוצים מילים אחרות בלוגו? חזרו שלב אחד ושנו אותן.</p>
+      <div class="opt-grid opt-grid-3" id="logoGrid" role="radiogroup" aria-label="בחירת לוגו"></div>
+      <p class="form-error" data-err hidden>נא לבחור אחד משלושת הלוגואים.</p>
+    </div>
+  </section>
+
+  <!-- 3. עיצוב -->
+  <section class="step section" data-step="design" hidden>
+    <div class="wrap wrap-wide">
+      <h2 class="section-title" tabindex="-1">איזה עיצוב תרצו לעלון שלכם?</h2>
+      <p class="section-lede">יש לנו ארבעה עיצובים. לחצו על תמונה כדי לראות אותה בגדול, ובחרו את העיצוב שהכי מוצא חן בעיניכם.</p>
+      <div class="opt-grid opt-grid-2" id="designGrid" role="radiogroup" aria-label="בחירת עיצוב"></div>
+      <p class="form-error" data-err hidden>נא לבחור אחד מהעיצובים.</p>
+    </div>
+  </section>
+
+  <!-- 4. רקע (רק בשלושת העיצובים שאפשר לבחור להם רקע) -->
+  <section class="step section" data-step="bg" hidden>
+    <div class="wrap">
+      <h2 class="section-title" tabindex="-1">איזה רקע תרצו לעלון?</h2>
+      <p class="section-lede">בעיצוב שבחרתם אפשר לבחור את צבע הרקע. הנה ששת הרקעים שלנו.</p>
+      <div class="opt-grid opt-grid-3" id="bgGrid" role="radiogroup" aria-label="בחירת רקע"></div>
+      <p class="form-error" data-err hidden>נא לבחור אחד מהרקעים.</p>
+    </div>
+  </section>
+
+  <!-- 5. מדורים -->
+  <section class="step section" data-step="sections" hidden>
+    <div class="wrap wrap-wide">
+      <h2 class="section-title" tabindex="-1">בוחרים את המדורים של העלון</h2>
+      <p class="section-lede">אלה המדורים שאנחנו כותבים ומעדכנים בכל שבוע. בחרו את המדורים שהמשפחה שלכם תאהב, ולכל מדור קבעו את המקום שלו בעלון. תמיד אפשר להחליף מדורים אחר כך.</p>
+      <div id="sectionsRoot"></div>
+      <div class="fam-ideas">
+        <h3 class="fs-h">רעיונות לתכנים שאפשר לשלוח לנו</h3>
+        <p class="fs-hint">בכל שבוע תוכלו לשלוח לנו תמונות וטקסט משלכם, ואנחנו נשלב אותם בעלון. הנה כמה רעיונות:</p>
+        <ul class="fam-ideas-list" id="ideasList"></ul>
+      </div>
+      <p class="form-error" data-err hidden>נא לבחור לפחות מדור אחד לעלון.</p>
+    </div>
+  </section>
+
+  <!-- 6. מסלול -->
+  <section class="step section" data-step="plan" hidden>
+    <div class="wrap">
+      <h2 class="section-title" tabindex="-1">איזה מסלול מתאים לכם?</h2>
+      <p class="section-lede">אפשר להתחיל בעלון אחד כדי לנסות, ואפשר לקבל עלון חדש בכל שבוע.</p>
+      <div class="plan-grid" id="planGrid" role="radiogroup" aria-label="בחירת מסלול"></div>
+      <p class="form-error" data-err hidden>נא לבחור אחד מהמסלולים.</p>
+    </div>
+  </section>
+
+  <!-- 7. סיכום ושליחה -->
+  <section class="step section" data-step="summary" hidden>
+    <div class="wrap">
+      <h2 class="section-title" tabindex="-1">רגע לפני ששולחים: זה העלון שעיצבתם</h2>
+      <p class="section-lede">עברו על הפרטים. אם משהו לא מדויק, אפשר לחזור ולשנות אותו.</p>
+      <dl class="fam-summary" id="summary"></dl>
+      <div class="fam-pay" id="payNote"></div>
+      <p class="form-error" id="sendErr" role="alert" hidden></p>
+    </div>
+  </section>
+
+  <!-- סיום -->
+  <section class="step section" data-step="done" hidden>
+    <div class="wrap">
+      <div class="send-success fam-done">
+        <p class="success-title" id="doneTitle" tabindex="-1">קיבלנו, תודה רבה!</p>
+        <p id="doneText"></p>
+        <div class="success-link">
+          <p><strong>שמרו את הקישור לאזור האישי שלכם.</strong> דרכו תשלחו לנו בכל שבוע תמונות ותכנים, תחליפו מדורים, תבקשו תיקונים ותמצאו את כל העלונים שקיבלתם.</p>
+          <div class="link-row">
+            <input id="personalLink" type="text" readonly dir="ltr" aria-label="הקישור לאזור האישי שלכם">
+            <button class="btn btn-navy" type="button" id="copyLink">העתקת הקישור</button>
+            <a class="btn btn-outline" id="waLink" target="_blank" rel="noopener">שליחת הקישור לעצמי בוואטסאפ</a>
+          </div>
+        </div>
+        <a class="btn btn-primary btn-lg" id="goHome">כניסה לאזור האישי שלנו</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="fam-nav" id="nav" hidden>
+  <div class="wrap fam-nav-row">
+    <button class="btn btn-outline" type="button" id="back">חזרה</button>
+    <button class="btn btn-primary btn-lg" type="button" id="next">המשך</button>
+  </div>
+</div>
+
+<dialog class="lightbox" id="lightbox" aria-labelledby="lbTitle">
+  <div class="lb-inner">
+    <div class="lb-head">
+      <p class="lb-title" id="lbTitle"></p>
+      <button class="lb-close" type="button" id="lbClose" aria-label="סגירה">×</button>
+    </div>
+    <div class="lb-stage fam-lb-stage" id="lbStage"></div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="js/config.js?v=1"></script>
+<script src="js/data.js?v=1"></script>
+<script src="js/placement.js?v=1"></script>
+<script src="js/sections.js?v=1"></script>
+<script src="js/logo.js?v=1"></script>
+<script src="js/wizard.js?v=2"></script>
+</body>
+</html>
