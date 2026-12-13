@@ -8,7 +8,7 @@
 
   var st = { first: '', last: '', phone: '', email: '', title: '', subtitle: '', logoText: '', logoStyle: '', logoSpec: null, logoRound: 0, design: '', bg: '',
     sections: {}, contentTarget: '', plan: '',
-    city: '', cityCustom: '', salutation: 'משפחה יקרה', salutationCustom: '', dedication: '', touched: {} };
+    city: '', cityCustom: '', salutation: 'משפחה יקרה', salutationCustom: '', dedication: '', step: '', touched: {} };
   try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) Object.keys(st).forEach(function (k) { if (saved[k] !== undefined) st[k] = saved[k]; }); } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
 
@@ -25,6 +25,7 @@
   /* ---------- מעבר בין שלבים ---------- */
   function show(name, focus) {
     cur = name;
+    if (name !== 'done') { st.step = name; save(); }   // רענון הדף מחזיר לאותו שלב ולא לעמוד הראשון
     ORDER.forEach(function (s) { panel(s).hidden = s !== name; });
     var list = steps().filter(function (s) { return s !== 'intro' && s !== 'done'; }), i = list.indexOf(name);
     $('progress').hidden = i < 0;
@@ -272,14 +273,19 @@
     }).then(function () { busy = false; $('next').disabled = false; if (cur === 'summary') $('next').textContent = C.TEST_MODE ? 'שליחה, והכינו לנו את העלון' : 'המשך לתשלום מאובטח'; });
   }
   function homeUrl(token) { return new URL('home.html?f=' + token, location.href).href; }
-  function finish(token) {
-    var url = homeUrl(token);
-    $('doneText').textContent = 'משפחת ' + st.last.trim() + ', העלון שלכם בדרך. נכין אותו לפי מה שבחרתם, ונשלח אותו אליכם בוואטסאפ למספר ' + st.phone.trim() + '.';
+  var DONE_KEY = 'fam-leaflet:done';
+  function finish(token, info) {
+    var url = homeUrl(token), fresh = !info;
+    info = info || { last: st.last.trim(), phone: st.phone.trim() };
+    try { sessionStorage.setItem(DONE_KEY, JSON.stringify({ token: token, last: info.last, phone: info.phone })); } catch (e) {}
+    $('doneText').textContent = 'משפחת ' + info.last + ', העלון שלכם בדרך. נכין אותו לפי מה שבחרתם, ונשלח אותו אליכם בוואטסאפ למספר ' + info.phone + '.';
+    $('contentNow').href = url + '#content'; $('contentLaterNote').hidden = true;
     $('personalLink').value = url; $('goHome').href = url;
     $('waLink').href = 'https://wa.me/?text=' + encodeURIComponent('האזור האישי של העלון המשפחתי שלנו: ' + url);
     show('done', false); $('doneTitle').focus();
-    if (!C.TEST_MODE && C.PAYMENT_URL) location.href = C.PAYMENT_URL;
+    if (fresh && !C.TEST_MODE && C.PAYMENT_URL) location.href = C.PAYMENT_URL;
   }
+  $('contentLater').addEventListener('click', function () { $('contentLaterNote').hidden = false; $('contentLaterNote').focus(); });
   $('copyLink').addEventListener('click', function () {
     var v = $('personalLink').value;
     (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () { toast('הקישור הועתק.'); })
@@ -302,5 +308,7 @@
   document.querySelector('[data-next]').addEventListener('click', function () { show('details'); $('first').focus(); });
 
   try { var tk = localStorage.getItem(TOKEN_KEY); if (tk) { $('homeLink').href = homeUrl(tk); $('homeLink').hidden = false; } } catch (e) {}
-  show('intro', false);
+  var doneInfo = null; try { doneInfo = JSON.parse(sessionStorage.getItem(DONE_KEY) || 'null'); } catch (e) {}
+  if (doneInfo && doneInfo.token && !st.last) finish(doneInfo.token, doneInfo);
+  else show(steps().indexOf(st.step) > 0 && st.step !== 'done' ? st.step : 'intro', false);
 })();

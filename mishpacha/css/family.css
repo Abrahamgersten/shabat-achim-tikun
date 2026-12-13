@@ -167,3 +167,11 @@ body.has-nav { padding-bottom: 96px; }
 .sec-grid-all .sec-thumb { aspect-ratio: auto; height: auto; background: #f3f6f9; }
 .sec-grid-all .sec-thumb img, .sec-grid-all .sec-thumb.is-wide img { width: 100%; height: auto; object-fit: contain; padding: 0; display: block; }
 @media (min-width: 700px) { .sec-grid-all .sec-thumb { display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 5; } .sec-grid-all .sec-thumb img, .sec-grid-all .sec-thumb.is-wide img { max-height: 100%; width: auto; max-width: 100%; height: auto; } }
+
+/* 13.12 ערב: השאלה בסוף ההרשמה, אם להזין תכנים עכשיו */
+.done-ask { padding: 18px 20px; border-radius: 16px; background: #fff; border: 1px solid #d9e2ec; display: grid; gap: 10px; }
+.done-ask h3 { margin: 0; font-size: 1.15rem; }
+.done-ask p { margin: 0; }
+.done-ask-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.done-ask-btns .btn { white-space: normal; text-align: center; }
+.fam-done > #goHome { justify-self: start; }
