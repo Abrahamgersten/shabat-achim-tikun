@@ -162,3 +162,8 @@ body.has-nav { padding-bottom: 96px; }
 .fam-shot-1 { z-index: 2; inset-inline-start: 2%; top: auto; bottom: 3%; transform: rotate(-3deg); }
 .fam-shot-2 { z-index: 1; inset-inline-end: 2%; bottom: auto; top: 3%; transform: rotate(4deg); }
 @media (min-width: 860px) { .fam-hero-visual { height: auto; } }
+
+/* 13.12 ערב: רואים את כל דוגמת המדור, בלי חיתוך. גובה התמונה לפי התמונה עצמה */
+.sec-grid-all .sec-thumb { aspect-ratio: auto; height: auto; background: #f3f6f9; }
+.sec-grid-all .sec-thumb img, .sec-grid-all .sec-thumb.is-wide img { width: 100%; height: auto; object-fit: contain; padding: 0; display: block; }
+@media (min-width: 700px) { .sec-grid-all .sec-thumb { display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 5; } .sec-grid-all .sec-thumb img, .sec-grid-all .sec-thumb.is-wide img { max-height: 100%; width: auto; max-width: 100%; height: auto; } }

@@ -5,7 +5,10 @@
 (function () {
   'use strict';
   var D = window.SECTIONS_DATA, P = window.Placement, MAX = (window.FAMILY && window.FAMILY.MAX_SECTIONS) || 4;
-  var byKey = {}; D.sections.forEach(function (s) { byKey[s.key] = s; });
+  // מדורים קצרים (בדיחה, חידה) לא מוצעים למשפחות: אברהם, 13.12. הרשימה ב-config.js
+  var HIDE = (window.FAMILY && window.FAMILY.HIDDEN_SECTIONS) || [];
+  var LIST = D.sections.filter(function (s) { return HIDE.indexOf(s.key) < 0; });
+  var byKey = {}; LIST.forEach(function (s) { byKey[s.key] = s; });
 
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   function keys(state) { return Object.keys(state.sections || {}).filter(function (k) { return byKey[k]; }); }
@@ -81,7 +84,7 @@
           : 'בחרתם ' + MAX + ' מדורים: ' + keys(state).map(function (k) { return byKey[k].name; }).join(', ') + '. כדי להחליף מדור, הסירו קודם אחד מהם.';
       counter.classList.toggle('is-full', n >= MAX);
       grid.innerHTML = '';
-      D.sections.forEach(function (s) { grid.appendChild(card(s)); });
+      LIST.forEach(function (s) { grid.appendChild(card(s)); });
       drawTarget();
     }
     refresh();
