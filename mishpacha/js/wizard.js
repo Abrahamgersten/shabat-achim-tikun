@@ -6,14 +6,14 @@
   var $ = function (id) { return document.getElementById(id); };
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
 
-  var st = { first: '', last: '', phone: '', email: '', title: '', subtitle: '', logoText: '', logoStyle: '', logoSpec: null, logoRound: 0, design: '', bg: '',
+  var st = { first: '', last: '', phone: '', email: '', title: '', subtitle: '', logoText: '', logoStyle: '', logoSpec: null, logoRound: 0, titleStyle: '', titleSpec: null, titleRound: 0, design: '', bg: '',
     sections: {}, contentTarget: '', plan: '',
     city: '', cityCustom: '', salutation: 'משפחה יקרה', salutationCustom: '', dedication: '', step: '', touched: {} };
   try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) Object.keys(st).forEach(function (k) { if (saved[k] !== undefined) st[k] = saved[k]; }); } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
 
-  var ORDER = ['intro', 'details', 'logo', 'design', 'bg', 'sections', 'plan', 'summary', 'done'];
-  var cur = 'intro', busy = false, logos = [], logosFor = '', ownLogo = null;
+  var ORDER = ['intro', 'details', 'logo', 'title', 'design', 'bg', 'sections', 'plan', 'summary', 'done'];
+  var cur = 'intro', busy = false, logos = [], logosFor = '', ownLogo = null, titles = [], titlesFor = '';
   if (st.logoStyle === 'own') st.logoStyle = '';   // לוגו שהועלה לא נשמר בין טעינות; מבקשים לבחור שוב
   function design() { return C.designs.filter(function (d) { return d.id === st.design; })[0] || null; }
   function bgOf(id) { return C.backgrounds.filter(function (b) { return b.id === id; })[0] || null; }
@@ -34,6 +34,7 @@
     document.body.classList.toggle('has-nav', !$('nav').hidden);
     $('next').textContent = name === 'summary' ? (C.TEST_MODE ? 'שליחה, והכינו לנו את העלון' : 'המשך לתשלום מאובטח') : 'המשך';
     if (name === 'logo') drawLogos();
+    if (name === 'title') drawTitles();
     if (name === 'design') drawDesigns();
     if (name === 'bg') drawBgs();
     if (name === 'sections') window.FamilySections.mount($('sectionsRoot'), st, save);
@@ -119,6 +120,29 @@
     return lab;
   }
   function clearErr(name) { var e = panel(name).querySelector('[data-err]'); if (e) e.hidden = true; }
+
+  /* ---------- 2ב. עיצוב הכותרת (שם העלון) ---------- */
+  function chosenTitle() { return titles.filter(function (t) { return t.id === st.titleStyle; })[0]; }
+  function drawTitles() {
+    var text = st.title.trim(), sig = text + '|' + st.titleRound, g = $('titleGrid');
+    function pick(t) { st.titleStyle = t.id; st.titleSpec = t.spec; save(); clearErr('title'); paint(); }
+    function paint() {
+      g.innerHTML = '';
+      titles.forEach(function (t) {
+        g.appendChild(optCard({ group: 'titleStyle', id: t.id, name: t.name, selected: st.titleStyle === t.id, media: t.canvas, mediaClass: 'opt-media-title',
+          onPick: function () { pick(t); } }));
+      });
+    }
+    if (!$('titleMore').dataset.on) {
+      $('titleMore').dataset.on = '1';
+      $('titleMore').addEventListener('click', function () {
+        st.titleRound = (st.titleRound || 0) + 1; st.titleStyle = ''; st.titleSpec = null; save(); drawTitles();
+        $('titleStatus').textContent = 'הנה שלוש כותרות אחרות.';
+      });
+    }
+    if (titlesFor === sig && titles.length) { paint(); return; }
+    window.FamilyTitle.options(text, st.titleRound || 0).then(function (list) { titles = list; titlesFor = sig; paint(); });
+  }
 
   /* ---------- 2. לוגו ---------- */
   function chosenLogo() { return st.logoStyle === 'own' ? ownLogo : logos.filter(function (l) { return l.id === st.logoStyle; })[0]; }
@@ -226,6 +250,9 @@
     if (st.dedication.trim()) row(dl, 'הקדשה', st.dedication.trim(), 'details');
     var lg = chosenLogo();
     if (lg) { var im = el('img', 'fam-sum-logo'); im.src = lg.canvas.toDataURL('image/png'); im.alt = 'הלוגו שבחרתם: ' + lg.name; row(dl, 'הלוגו', im, 'logo'); }
+    var tt = chosenTitle();
+    if (tt) { var ti = el('img', 'fam-sum-title'); ti.src = tt.canvas.toDataURL('image/png'); ti.alt = 'עיצוב הכותרת שבחרתם: ' + tt.name; row(dl, 'עיצוב הכותרת', ti, 'title'); }
+    else if (st.titleSpec) row(dl, 'עיצוב הכותרת', window.FamilyTitle.name(st.titleSpec), 'title');
     var d = design();
     row(dl, 'העיצוב', 'עיצוב ' + d.name + (d.fixedBg ? ' (הרקע קבוע)' : ', רקע ' + bgOf(st.bg).name), 'design');
     var ul = el('ul', 'fam-sum-list');
@@ -245,6 +272,7 @@
     return {
       firstName: st.first.trim(), lastName: st.last.trim(), phone: st.phone.trim(), email: st.email.trim(),
       title: st.title.trim(), subtitle: st.subtitle.trim(), logoText: window.FamilyLogo.words(st.logoText).join(' '), logoStyle: st.logoStyle, logoName: st.logoStyle === 'own' ? 'לוגו שהמשפחה העלתה' : window.FamilyLogo.name(st.logoSpec),
+      titleStyle: st.titleStyle, titleSpec: st.titleSpec, titleStyleName: window.FamilyTitle.name(st.titleSpec),
       design: d.id, designName: d.name, background: d.fixedBg ? '' : st.bg, backgroundName: d.fixedBg ? '' : bgOf(st.bg).name,
       city: st.city === '__other__' ? st.cityCustom.trim() : st.city,
       salutation: st.salutation === '__custom__' ? st.salutationCustom.trim() : st.salutation,
@@ -297,6 +325,7 @@
     function need(ok) { var e = panel(cur).querySelector('[data-err]'); if (e) { e.hidden = ok; if (!ok) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); } return ok; }
     if (cur === 'details') return checkDetails();
     if (cur === 'logo') return need(!!st.logoStyle);
+    if (cur === 'title') return need(!!st.titleSpec);
     if (cur === 'design') return need(!!design());
     if (cur === 'bg') return need(!!bgOf(st.bg));
     if (cur === 'sections') return need(window.FamilySections.count(st) > 0);
