@@ -11,7 +11,15 @@ window.FAMILY = {
   MAX_SECTIONS: 4,
   // מדורים שלא מציעים למשפחות (מדורים קצרים: בדיחה, חידה על דבר התורה, חידות בתמונות). להחזיר מדור = למחוק אותו מכאן
   HIDDEN_SECTIONS: ['milta', 'chida-dvar-torah', 'chidot-tmunot'],            // כמה מדורים משפחה בוחרת. את המיקום בעלון קובעים אנחנו
-  MAX_PHOTOS_PER_WEEK: 8,     // כמה תמונות משפחה יכולה לשלוח לעלון אחד
+  MAX_PHOTOS_PER_WEEK: 9,     // כמה תמונות משפחה יכולה לשלוח לעלון אחד כשאין טקסט
+  // ככל שיש יותר טקסט, נשאר במדור מקום לפחות תמונות. כל שורה: עד כמה מילים, כמה תמונות. מעל השורה האחרונה: PHOTOS_LONG_TEXT.
+  // אותו כלל בדיוק נמצא ב-produce/family_content.py (photo_limit), כי הוא נגזר ממה שנכנס בפועל במדור בעלון.
+  PHOTO_STEPS: [[0, 9], [40, 8], [120, 6], [200, 4]],
+  PHOTOS_LONG_TEXT: 2,
+  photoLimit: function (words) {
+    for (var i = 0; i < this.PHOTO_STEPS.length; i++) if (words <= this.PHOTO_STEPS[i][0]) return this.PHOTO_STEPS[i][1];
+    return this.PHOTOS_LONG_TEXT;
+  },
   MAX_FIXES: 3,
 
   titleDefault: function (last) { return 'השבת של משפחת ' + last; },

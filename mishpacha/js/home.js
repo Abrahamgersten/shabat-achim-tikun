@@ -75,46 +75,74 @@
     });
   }
   function content() {
-    var MAX = fam.maxPhotos || C.MAX_PHOTOS_PER_WEEK;
+    function words() { var t = $('cText').value.trim(); return t ? t.split(/\s+/).length : 0; }
+    function max() { return C.photoLimit(words()); }
+    function count(n) { return n === 1 ? 'תמונה אחת' : n + ' תמונות'; }
     $('contentWhere').textContent = fam.contentTargetName
       ? 'התכנים שתשלחו ייכנסו לעלון במקום המדור "' + fam.contentTargetName + '". אפשר לשלוח טקסט, תמונות, או גם וגם.'
-      : 'התכנים שתשלחו ישולבו בעלון במקום הכי מתאים. אפשר לשלוח טקסט, תמונות, או גם וגם.';
+      : 'התכנים שתשלחו ייכנסו לעלון במדור משלכם. אפשר לשלוח טקסט, תמונות, או גם וגם.';
     C.ideas.forEach(function (t) { $('ideasList').appendChild(el('li', '', t)); });
+    // כמה תמונות נכנסות תלוי בכמה טקסט נכתב: המדור בעלון הוא בגודל קבוע
     function limit() {
-      var left = MAX - photos.length;
-      $('photoLimit').textContent = !photos.length ? 'לכל עלון אפשר לשלוח עד ' + MAX + ' תמונות.'
-        : left > 0 ? 'הוספתם ' + photos.length + ' תמונות. אפשר להוסיף עוד ' + left + '.' : 'הוספתם ' + MAX + ' תמונות, וזה המספר הכי גדול לעלון אחד.';
-      $('pick').disabled = left <= 0;
+      var MAX = max(), w = words(), over = photos.length - MAX, t;
+      if (over > 0) t = 'עם הטקסט שכתבתם יש במדור שלכם מקום ל-' + count(MAX) + ', והוספתם ' + photos.length + '. כדי לשלוח צריך להסיר ' + count(over) + ' או לקצר את הטקסט.';
+      else if (!photos.length) t = w ? 'עם הטקסט שכתבתם יש במדור שלכם מקום ל-' + count(MAX) + '. ככל שהטקסט קצר יותר, נכנסות יותר תמונות.'
+        : 'בלי טקסט אפשר לשלוח עד ' + count(MAX) + '. ככל שכותבים יותר טקסט, נשאר מקום לפחות תמונות.';
+      else if (over < 0) t = 'הוספתם ' + count(photos.length) + '. אפשר להוסיף עוד ' + count(-over) + '.';
+      else t = 'הוספתם ' + count(photos.length) + ', וזה המספר שנכנס במדור שלכם עם הטקסט שכתבתם.';
+      $('photoLimit').textContent = t;
+      $('photoLimit').classList.toggle('over', over > 0);
+      $('pick').disabled = over >= 0;
+      $('groupHelp').hidden = photos.length < 2;
+      return over;
     }
     function render() {
       var ul = $('photos'); ul.innerHTML = '';
+      if (photos.length) photos[0].same = false;
       photos.forEach(function (p, i) {
         var li = el('li', 'home-photo'), pic = el('div', 'pic'), im = el('img'); im.src = p.url; im.alt = 'תמונה ' + (i + 1);
         var del = el('button', 'del', 'הסרה'); del.type = 'button'; del.setAttribute('aria-label', 'הסרת תמונה ' + (i + 1));
         del.addEventListener('click', function () { URL.revokeObjectURL(p.url); photos.splice(i, 1); render(); });
         pic.appendChild(im); pic.appendChild(del);
-        var cap = el('div', 'cap'), id = 'cap' + p.id, lab = el('label', '', 'מה רואים בתמונה? '); lab.htmlFor = id; lab.appendChild(el('span', 'opt', '(לא חובה)'));
+        var cap = el('div', 'cap'), id = 'cap' + p.id, field = el('div', 'cap-field'), lab = el('label', '', 'כותרת לתמונה '); lab.htmlFor = id; lab.appendChild(el('span', 'opt', '(לא חובה)'));
         var ta = el('textarea'); ta.id = id; ta.value = p.cap; ta.addEventListener('input', function () { p.cap = ta.value; });
-        cap.appendChild(lab); cap.appendChild(ta); li.appendChild(pic); li.appendChild(cap); ul.appendChild(li);
+        field.appendChild(lab); field.appendChild(ta);
+        if (i > 0) {
+          // כותרת אחת לכמה תמונות: התמונה מצטרפת לכותרת של התמונה שלפניה
+          var row = el('label', 'same'), cb = el('input'); cb.type = 'checkbox'; cb.checked = !!p.same;
+          cb.addEventListener('change', function () { p.same = cb.checked; field.hidden = p.same; });
+          row.appendChild(cb); row.appendChild(el('span', '', 'אותה כותרת כמו התמונה שלפניה'));
+          cap.appendChild(row); field.hidden = !!p.same;
+        }
+        cap.appendChild(field); li.appendChild(pic); li.appendChild(cap); ul.appendChild(li);
       });
       limit();
     }
+    // [[1,2,3],[4,5],[6]]: אילו תמונות חולקות כותרת אחת
+    function groups() {
+      var g = [];
+      photos.forEach(function (p, i) { if (i && p.same) g[g.length - 1].push(i + 1); else g.push([i + 1]); });
+      return g;
+    }
     var seq = 0;
+    $('cText').addEventListener('input', limit);
     $('pick').addEventListener('click', function () { $('file').click(); });
     $('file').addEventListener('change', function () {
-      var files = Array.prototype.slice.call(this.files), room = MAX - photos.length; this.value = '';
+      var files = Array.prototype.slice.call(this.files), room = Math.max(0, max() - photos.length); this.value = '';
       $('cErr').hidden = true;
-      if (files.length > room) fail('cErr', 'בחרתם ' + files.length + ' תמונות, ולעלון אחד אפשר לשלוח עד ' + MAX + '. הוספנו את ' + room + ' הראשונות.');
+      if (files.length > room) fail('cErr', 'בחרתם ' + count(files.length) + ', ובמדור שלכם יש מקום לעוד ' + count(room) + ' בלבד. הוספנו את הראשונות.');
       Promise.all(files.slice(0, room).map(resize)).then(function (blobs) {
-        blobs.forEach(function (b) { photos.push({ id: ++seq, blob: b, url: URL.createObjectURL(b), cap: '' }); }); render();
+        blobs.forEach(function (b) { photos.push({ id: ++seq, blob: b, url: URL.createObjectURL(b), cap: '', same: false }); }); render();
       });
     });
     $('cSend').addEventListener('click', function () {
       var text = $('cText').value.trim();
       if (!text && !photos.length) { fail('cErr', 'כדי לשלוח צריך לכתוב טקסט או להוסיף לפחות תמונה אחת.', $('cText')); return; }
+      if (limit() > 0) { fail('cErr', $('photoLimit').textContent); $('photoLimit').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
       var n = photos.length;
+      photos.forEach(function (p) { if (p.same) p.cap = ''; });
       submit($('cSend'), 'cErr', 'cOk', function () {
-        return post('content', { text: text, notes: $('cNotes').value.trim(), target: fam.contentTarget || '', targetName: fam.contentTargetName || '' }, photos).then(function () {
+        return post('content', { text: text, notes: $('cNotes').value.trim(), target: fam.contentTarget || '', targetName: fam.contentTargetName || '', photoGroups: groups() }, photos).then(function () {
           photos.forEach(function (p) { URL.revokeObjectURL(p.url); }); photos = []; $('cText').value = ''; $('cNotes').value = ''; render();
         });
       }, 'קיבלנו את התכנים שלכם' + (n ? ' ואת ' + (n === 1 ? 'התמונה' : n + ' התמונות') : '') + '. הם ישולבו בעלון הקרוב. תודה!');

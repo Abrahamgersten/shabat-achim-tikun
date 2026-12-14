@@ -175,3 +175,11 @@ body.has-nav { padding-bottom: 96px; }
 .done-ask-btns { display: flex; flex-wrap: wrap; gap: 10px; }
 .done-ask-btns .btn { white-space: normal; text-align: center; }
 .fam-done > #goHome { justify-self: start; }
+
+/* כותרת אחת לכמה תמונות, והתראה כשיש יותר תמונות ממה שנכנס עם הטקסט */
+.home-photo .same { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; cursor: pointer; }
+.home-photo .same input { width: 22px; height: 22px; flex: none; accent-color: var(--navy, #1f3a5f); }
+.home-photo .cap-field { display: grid; gap: 4px; }
+.home-photo .cap-field[hidden] { display: none; }
+#photoLimit.over { color: var(--danger); }
+#groupHelp { margin-top: 12px; }
