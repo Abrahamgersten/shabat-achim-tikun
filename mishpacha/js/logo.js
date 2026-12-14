@@ -224,7 +224,41 @@
     return o[0];
   }
 
+  // הסדרות המאוירות (logo_wow.js) והמצולמות (logo_photo.js), לצד המבנים הקלאסיים שלמעלה
+  var PHOTO_NAMES = ['ירושלים ביום', 'נרות שבת', 'זר ורדים', 'עץ זית בשקיעה', 'רימון', 'חלה', 'שער ירושלים', 'עץ זית בלילה', 'רימונים על שחור', 'אדמוניות', 'ורד', 'שיש ופרחים',
+    'קטיפה שחורה ודפנה', 'זר דפנה מזהב', 'קטיפת יין', 'מתומן כחול', 'קשת ירוקה', 'שיש וזהב', 'עלה זהב', 'מסגרת שחור וזהב', 'אותיות זהב', 'כתר', 'מסגרת ורד', 'ירוק ודפנה'];
+  var GALLERIES = [{ id: 'lux', name: 'יוקרתיים' }, { id: 'photo', name: 'מתמונות' }, { id: 'wow', name: 'מאוירים' }, { id: 'classic', name: 'קלאסיים' }];
+  function readySet(set) {
+    if (set === 'wow') return ready().then(function () { return window.FamilyWow.ready(); });
+    if (set === 'photo' || set === 'lux') return window.FamilyPhoto.ready();
+    return ready();
+  }
+  function setOf(spec) { return spec && spec.set ? spec.set : 'classic'; }
+  function drawAny(words, spec) {
+    if (spec.set === 'wow') return window.FamilyWow.render(split(words).filter(Boolean), spec.id);
+    if (spec.set === 'photo' || spec.set === 'lux') return window.FamilyPhoto.render(split(words), spec.n);
+    return draw(words, spec);
+  }
+  function specName(spec) {
+    if (!spec) return '';
+    if (spec.set === 'wow') { var w = window.FamilyWow.list.filter(function (d) { return d.id === spec.id; })[0]; return w ? w.name : ''; }
+    if (spec.set === 'photo' || spec.set === 'lux') return PHOTO_NAMES[spec.n] || '';
+    return LAYOUTS[spec.layout] ? LAYOUTS[spec.layout].name : '';
+  }
+  function gallerySpecs(set) {
+    if (set === 'wow') return window.FamilyWow.list.map(function (d) { return { set: 'wow', id: d.id }; });
+    var from = set === 'lux' ? 12 : 0;
+    return PHOTO_NAMES.slice(from, from + 12).map(function (_, i) { return { set: set, n: from + i }; });
+  }
+  function item(words, spec) {
+    var id = spec.set === 'wow' ? 'wow-' + spec.id : 'photo-' + spec.n;
+    return { id: id, name: specName(spec), spec: spec, canvas: drawAny(words, spec) };
+  }
+
   window.FamilyLogo = {
+    galleries: GALLERIES,
+    // 12 לוגואים של סדרה אחת
+    gallery: function (words, set) { return readySet(set).then(function () { return gallerySpecs(set).map(function (spec) { return item(words, spec); }); }); },
     words: function (text) { return String(text || '').trim().split(/\s+/).filter(Boolean); },
     // סיבוב 0: זר, מונוגרמה, כתב יד. כל סיבוב הבא מביא שלושה מבנים אחרים ופלטות אחרות
     options: function (words, round) {
@@ -237,8 +271,8 @@
         });
       });
     },
-    render: function (words, spec) { return ready().then(function () { return draw(words, spec); }); },
-    name: function (spec) { return spec && LAYOUTS[spec.layout] ? LAYOUTS[spec.layout].name : ''; },
+    render: function (words, spec) { return readySet(setOf(spec)).then(function () { return drawAny(words, spec); }); },
+    name: specName,
     // לוגו שהמשפחה העלתה: נכנס כמו שהוא לריבוע שקוף, בלי מתיחה ובלי חיתוך
     fromImage: function (file) {
       return new Promise(function (res, rej) {
@@ -251,7 +285,14 @@
         img.src = url;
       });
     },
-    toBlob: function (cnv) { return new Promise(function (res) { cnv.toBlob(res, 'image/png'); }); },
+    toBlob: function toBlob(cnv) {
+      return new Promise(function (res) { cnv.toBlob(res, 'image/png'); }).then(function (b) {
+        if (!b || b.size < 2800000) return b;
+        var c = document.createElement('canvas'); c.width = c.height = Math.round(cnv.width * 0.85);
+        c.getContext('2d').drawImage(cnv, 0, 0, c.width, c.height);
+        return toBlob(c);
+      });
+    },
     all: ORDER, palettes: PALETTES.map(function (p) { return p.id; })
   };
 })();

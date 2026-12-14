@@ -11,9 +11,9 @@
 <link rel="apple-touch-icon" href="https://abrahamgersten.github.io/shabat-achim-sections/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Bellefair&family=Bona+Nova:wght@700&family=Fredoka:wght@700&family=Frank+Ruhl+Libre:wght@500;900&family=Heebo:wght@400;500;700;800&family=Karantina:wght@700&family=Playpen+Sans+Hebrew:wght@800&family=Rubik:wght@500;800&family=Rubik+Bubbles&family=Rubik+Wet+Paint&family=Secular+One&family=Suez+One&family=Varela+Round&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Bellefair&family=Bona+Nova:wght@700&family=David+Libre:wght@700&family=Gveret+Levin&family=Noto+Serif+Hebrew:wght@900&family=Fredoka:wght@700&family=Frank+Ruhl+Libre:wght@500;900&family=Heebo:wght@400;500;700;800&family=Karantina:wght@700&family=Playpen+Sans+Hebrew:wght@800&family=Rubik:wght@500;800&family=Rubik+Bubbles&family=Rubik+Wet+Paint&family=Secular+One&family=Suez+One&family=Varela+Round&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/base.css?v=14">
-<link rel="stylesheet" href="css/family.css?v=14">
+<link rel="stylesheet" href="css/family.css?v=17">
 </head>
 <body class="fam">
 <a class="skip-link" href="#main">דלגו לתוכן הראשי</a>
@@ -133,7 +133,7 @@
         <div class="field field-wide">
           <label for="logoText">המילים שיופיעו בלוגו שלכם <span class="req" aria-hidden="true">*</span></label>
           <input id="logoText" type="text" required aria-describedby="logo_hint logo_err">
-          <p class="fam-help" id="logo_hint">אפשר לכתוב עד ארבע מילים. בשלב הבא ניצור לכם מהן שלושה לוגואים לבחירה, ואפשר יהיה גם להעלות לוגו משלכם.</p>
+          <p class="fam-help" id="logo_hint">אפשר לכתוב עד ארבע מילים. בשלב הבא ניצור לכם מהן לוגואים רבים לבחירה, ואפשר יהיה גם להעלות לוגו משלכם.</p>
           <p class="field-error" id="logo_err" hidden></p>
         </div>
       </div>
@@ -143,13 +143,14 @@
   <!-- 2. לוגו -->
   <section class="step section" data-step="logo" hidden>
     <div class="wrap">
-      <h2 class="section-title" tabindex="-1">יצרנו לכם שלושה לוגואים. איזה מהם הכי אתם?</h2>
+      <h2 class="section-title" tabindex="-1">עיצבנו לכם לוגואים. איזה מהם הכי אתם?</h2>
       <p class="section-lede">הלוגו שתבחרו יופיע בעלון שלכם. הוא שקוף, ולכן הוא משתלב בכל עיצוב. רוצים מילים אחרות בלוגו? חזרו שלב אחד ושנו אותן.</p>
-      <div class="opt-grid opt-grid-3" id="logoGrid" role="radiogroup" aria-label="בחירת לוגו"></div>
+      <div class="logo-tabs" id="logoTabs" role="group" aria-label="סדרות של לוגואים"></div>
+      <div class="opt-grid opt-grid-3 logo-grid" id="logoGrid" role="radiogroup" aria-label="בחירת לוגו"></div>
       <p class="form-error" data-err hidden>נא לבחור לוגו, או להעלות לוגו משלכם.</p>
       <p class="fam-help" id="logoStatus" role="status" aria-live="polite"></p>
       <div class="logo-actions">
-        <div class="logo-action">
+        <div class="logo-action" id="logoMoreBox" hidden>
           <h3>אף אחד מהם לא מתאים לכם?</h3>
           <p>בלחיצה אחת תקבלו שלושה לוגואים אחרים, בסגנון אחר ובצבעים אחרים. אפשר ללחוץ כמה פעמים שרוצים.</p>
           <button type="button" class="btn btn-outline" id="logoMore">הראו לנו לוגואים אחרים</button>
@@ -292,8 +293,10 @@
 <script src="js/data.js?v=14"></script>
 <script src="js/placement.js?v=14"></script>
 <script src="js/sections.js?v=14"></script>
-<script src="js/logo.js?v=14"></script>
+<script src="js/logo_wow.js?v=17"></script>
+<script src="js/logo_photo.js?v=17"></script>
+<script src="js/logo.js?v=17"></script>
 <script src="js/title.js?v=16"></script>
-<script src="js/wizard.js?v=14"></script>
+<script src="js/wizard.js?v=17"></script>
 </body>
 </html>
