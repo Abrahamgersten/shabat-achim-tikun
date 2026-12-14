@@ -10,9 +10,9 @@
 <link rel="apple-touch-icon" href="https://abrahamgersten.github.io/shabat-achim-sections/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/base.css?v=14">
-<link rel="stylesheet" href="css/family.css?v=14">
+<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Bellefair&family=Bona+Nova:wght@700&family=David+Libre:wght@700&family=Gveret+Levin&family=Noto+Serif+Hebrew:wght@900&family=Fredoka:wght@700&family=Frank+Ruhl+Libre:wght@500;900&family=Heebo:wght@400;500;700;800&family=Karantina:wght@700&family=Playpen+Sans+Hebrew:wght@800&family=Rubik:wght@500;800&family=Rubik+Bubbles&family=Rubik+Wet+Paint&family=Secular+One&family=Suez+One&family=Varela+Round&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css?v=18">
+<link rel="stylesheet" href="css/family.css?v=18">
 </head>
 <body class="fam">
 <a class="skip-link" href="#main">דלגו לתוכן הראשי</a>
@@ -49,6 +49,7 @@
       <div class="home-tabs" role="tablist" aria-label="מה תרצו לעשות?">
         <button class="home-tab" role="tab" type="button" id="tab-content" aria-controls="p-content" aria-selected="true">שליחת תכנים לעלון השבוע</button>
         <button class="home-tab" role="tab" type="button" id="tab-sections" aria-controls="p-sections" aria-selected="false">החלפת מדורים</button>
+        <button class="home-tab" role="tab" type="button" id="tab-design" aria-controls="p-design" aria-selected="false">שינוי העיצוב של העלון</button>
         <button class="home-tab" role="tab" type="button" id="tab-fix" aria-controls="p-fix" aria-selected="false">תיקון בעלון שקיבלנו</button>
         <button class="home-tab" role="tab" type="button" id="tab-archive" aria-controls="p-archive" aria-selected="false">כל העלונים שלנו</button>
       </div>
@@ -95,6 +96,34 @@
         <div class="home-actions"><button class="btn btn-primary btn-lg" type="button" id="sSend">שמירת המדורים שבחרנו</button></div>
       </section>
 
+      <!-- שינוי העיצוב -->
+      <section class="home-card" role="tabpanel" id="p-design" aria-labelledby="tab-design" hidden>
+        <h2 tabindex="-1">רוצים לשנות את העיצוב של העלון?</h2>
+        <p class="fam-help">כאן רואים את העיצוב שבחרתם בהרשמה. אפשר לבחור עיצוב אחר, רקע אחר ועיצוב אחר לשם העלון, ואז לשמור. אנחנו נכין לכם את העלון בעיצוב החדש.</p>
+
+        <h3 class="home-sub">העיצוב של העלון</h3>
+        <div class="opt-grid opt-grid-2" id="dDesignGrid" role="radiogroup" aria-label="בחירת עיצוב"></div>
+
+        <div id="dBgBox">
+          <h3 class="home-sub">צבע הרקע</h3>
+          <div class="opt-grid opt-grid-3" id="dBgGrid" role="radiogroup" aria-label="בחירת רקע"></div>
+        </div>
+        <p class="fam-help" id="dBgFixed" hidden>הרקע של העיצוב הזה קבוע, ולכן אין בו בחירת רקע.</p>
+
+        <div id="dTitleBox">
+          <h3 class="home-sub">העיצוב של שם העלון</h3>
+          <p class="fam-help">כך ייראה שם העלון בראש העמוד הראשון.</p>
+          <div class="opt-grid opt-grid-3" id="dTitleGrid" role="radiogroup" aria-label="בחירת עיצוב לשם העלון"></div>
+          <p class="fam-help" id="dTitleStatus" role="status" aria-live="polite"></p>
+          <div class="home-actions"><button type="button" class="btn btn-outline" id="dTitleMore">הראו לנו כותרות אחרות</button></div>
+        </div>
+        <p class="fam-help" id="dTitlePlain" hidden>בעיצוב מגילה שם העלון נכתב על המגילה עצמה, ולכן אין בו בחירת עיצוב לשם העלון.</p>
+
+        <p class="form-error" id="dErr" role="alert" hidden></p>
+        <div class="home-ok" id="dOk" role="status" hidden></div>
+        <div class="home-actions"><button class="btn btn-primary btn-lg" type="button" id="dSend">שמירת העיצוב החדש</button></div>
+      </section>
+
       <!-- תיקון -->
       <section class="home-card" role="tabpanel" id="p-fix" aria-labelledby="tab-fix" hidden>
         <h2 tabindex="-1">משהו בעלון צריך תיקון?</h2>
@@ -127,10 +156,11 @@
   <div class="wrap footer-row"><p>שבת אחים - העלון המשפחתי</p></div>
 </footer>
 
-<script src="js/config.js?v=14"></script>
-<script src="js/data.js?v=14"></script>
-<script src="js/placement.js?v=14"></script>
-<script src="js/sections.js?v=14"></script>
-<script src="js/home.js?v=14"></script>
+<script src="js/config.js?v=18"></script>
+<script src="js/data.js?v=18"></script>
+<script src="js/placement.js?v=18"></script>
+<script src="js/sections.js?v=18"></script>
+<script src="js/title.js?v=18"></script>
+<script src="js/home.js?v=18"></script>
 </body>
 </html>

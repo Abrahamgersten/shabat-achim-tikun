@@ -95,7 +95,7 @@ body.has-nav { padding-bottom: 96px; }
 
 /* האזור האישי */
 .home-tabs { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; margin-top: 18px; }
-@media (min-width: 760px) { .home-tabs { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 760px) { .home-tabs { grid-template-columns: repeat(5, 1fr); } }
 .home-tab { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 56px; padding: 8px 10px; border-radius: var(--radius); border: 2px solid var(--border);
   background: var(--surface); color: var(--heading); font-weight: 800; cursor: pointer; line-height: 1.25; transition: border-color 160ms ease, background-color 160ms ease; }
 .home-tab[aria-selected="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
@@ -197,3 +197,8 @@ body.has-nav { padding-bottom: 96px; }
 .logo-grid > p { grid-column: 1 / -1; }
 .logo-action[hidden] { display: none; }
 @media (max-width: 559px) { .logo-grid { grid-template-columns: 1fr 1fr; gap: 10px; } .logo-grid .opt-media-logo { padding: 8px; } .logo-grid .opt-body { padding: 8px 10px 10px; } .logo-grid .opt-name { font-size: .95rem; } }
+
+/* האזור האישי: שינוי העיצוב */
+.home-sub { margin: 26px 0 10px; font-size: 1.12rem; font-weight: 800; color: var(--heading); }
+@media (max-width: 759px) { .home-tabs .home-tab:first-child { grid-column: 1 / -1; } }
+@media (max-width: 559px) { #dBgGrid { grid-template-columns: 1fr 1fr; gap: 10px; } }

@@ -37,18 +37,19 @@
   function start(j) {
     $('loading').hidden = true; $('app').hidden = false;
     $('hello').textContent = 'שלום משפחת ' + fam.lastName;
-    $('helloSub').textContent = 'העלון שלכם: ' + fam.title + '. כאן שולחים לנו תכנים, מחליפים מדורים, מבקשים תיקון ומוצאים את כל העלונים.';
+    $('helloSub').textContent = 'העלון שלכם: ' + fam.title + '. כאן שולחים לנו תכנים, מחליפים מדורים, משנים את העיצוב, מבקשים תיקון ומוצאים את כל העלונים.';
     if (j.logo) { $('famLogo').src = j.logo; $('famLogo').alt = 'הלוגו של משפחת ' + fam.lastName; $('famLogo').hidden = false; }
     document.title = 'משפחת ' + fam.lastName + ' - העלון המשפחתי';
-    tabs(); content(); sections(); fixes(); archive(j.archive || []);
+    tabs(); content(); sections(); design(); fixes(); archive(j.archive || []);
   }
 
   /* ---------- לשוניות ---------- */
   function tabs() {
-    var names = ['content', 'sections', 'fix', 'archive'];
+    var names = ['content', 'sections', 'design', 'fix', 'archive'];
     function select(n, focus) {
       names.forEach(function (k) { $('tab-' + k).setAttribute('aria-selected', k === n ? 'true' : 'false'); $('tab-' + k).tabIndex = k === n ? 0 : -1; $('p-' + k).hidden = k !== n; });
       if (focus) $('p-' + n).querySelector('h2').focus();
+      if (n === 'design' && design.open) design.open();
     }
     names.forEach(function (k, i) {
       $('tab-' + k).addEventListener('click', function () { select(k, true); });
@@ -161,6 +162,82 @@
       submit($('sSend'), 'sErr', 'sOk', function () {
         return post('sections', data).then(function () { fam.sections = data.sections; fam.contentTarget = data.contentTarget; fam.contentTargetName = data.contentTargetName; });
       }, 'שמרנו את המדורים שבחרתם. השינוי ייכנס לעלון הבא שלכם.');
+    });
+  }
+
+  /* ---------- שינוי העיצוב: עיצוב, רקע ועיצוב שם העלון (אברהם 15.12) ---------- */
+  function design() {
+    var T = window.FamilyTitle, ds = { design: fam.design || '', bg: fam.background || '', titleStyle: fam.titleStyle || '', titleSpec: fam.titleSpec || null, round: 0 };
+    var titles = [], current = null, drawn = false;
+    function dOf(id) { return C.designs.filter(function (d) { return d.id === id; })[0] || null; }
+    function bOf(id) { return C.backgrounds.filter(function (b) { return b.id === id; })[0] || null; }
+    function card(o) {
+      var lab = el('label', 'opt-card' + (o.selected ? ' is-selected' : '')), inp = el('input'); inp.type = 'radio'; inp.name = o.group; inp.value = o.id; inp.checked = !!o.selected;
+      inp.addEventListener('change', function () { $('dOk').hidden = true; $('dErr').hidden = true; o.onPick(); });
+      lab.appendChild(inp);
+      var media = el('span', 'opt-media ' + (o.mediaClass || '')); media.appendChild(o.media); lab.appendChild(media);
+      var body = el('span', 'opt-body'); body.appendChild(el('span', 'opt-name', o.name));
+      if (o.hint) body.appendChild(el('span', 'opt-hint', o.hint));
+      body.appendChild(el('span', 'opt-state', o.selected ? 'זו הבחירה שלכם' : 'לחצו כדי לבחור'));
+      lab.appendChild(body);
+      if (o.extra) lab.appendChild(o.extra);
+      return lab;
+    }
+    function refocus(grid) { var c = grid.querySelector('input:checked'); if (c) c.focus({ preventScroll: true }); }
+    function drawDesigns() {
+      var g = $('dDesignGrid'); g.innerHTML = '';
+      C.designs.forEach(function (d) {
+        var im = el('img'); im.src = d.img; im.alt = 'דוגמה לעיצוב ' + d.name; im.loading = 'lazy'; im.width = 1286; im.height = 910;
+        var big = el('a', 'btn-text opt-zoom', 'פתיחת הדוגמה בגדול'); big.href = d.img; big.target = '_blank'; big.rel = 'noopener';
+        g.appendChild(card({ group: 'dDesign', id: d.id, name: 'עיצוב ' + d.name, selected: ds.design === d.id, media: im, mediaClass: 'opt-media-design', hint: d.hint + '.', extra: big,
+          onPick: function () { ds.design = d.id; drawAll(); refocus(g); } }));
+      });
+    }
+    function drawBgs() {
+      var d = dOf(ds.design), fixed = !!(d && d.fixedBg), g = $('dBgGrid'); g.innerHTML = '';
+      $('dBgBox').hidden = fixed; $('dBgFixed').hidden = !fixed;
+      if (fixed) return;
+      C.backgrounds.forEach(function (b) {
+        var im = el('img'); im.src = b.img; im.alt = 'רקע ' + b.name; im.loading = 'lazy';
+        g.appendChild(card({ group: 'dBg', id: b.id, name: 'רקע ' + b.name, selected: ds.bg === b.id, media: im, mediaClass: 'opt-media-bg',
+          onPick: function () { ds.bg = b.id; drawBgs(); refocus(g); } }));
+      });
+    }
+    function paintTitles() {
+      var g = $('dTitleGrid'); g.innerHTML = '';
+      var list = (current ? [current] : []).concat(titles.filter(function (t) { return !current || t.id !== current.id; }));
+      list.forEach(function (t) {
+        t.canvas.setAttribute('role', 'img'); t.canvas.setAttribute('aria-label', 'שם העלון בעיצוב ' + t.name);
+        g.appendChild(card({ group: 'dTitle', id: t.id, name: t.name, hint: t === current ? 'זה העיצוב של שם העלון שלכם היום.' : '', selected: ds.titleStyle === t.id, media: t.canvas, mediaClass: 'opt-media-title',
+          onPick: function () { ds.titleStyle = t.id; ds.titleSpec = t.spec; paintTitles(); refocus(g); } }));
+      });
+    }
+    function drawTitles() {
+      var d = dOf(ds.design), plain = !!(d && d.plainTitle);
+      $('dTitleBox').hidden = plain; $('dTitlePlain').hidden = !plain;
+      if (plain || !T) return;
+      var text = (fam.title || '').trim();
+      var first = current || !fam.titleSpec ? Promise.resolve() : T.render(text, fam.titleSpec).then(function (c) {
+        current = { id: fam.titleStyle || (fam.titleSpec.style + '-' + fam.titleSpec.palette), name: T.name(fam.titleSpec), spec: fam.titleSpec, canvas: c };
+        if (!ds.titleStyle) ds.titleStyle = current.id;
+      });
+      first.then(function () { return T.options(text, ds.round); }).then(function (list) { titles = list; paintTitles(); });
+    }
+    function drawAll() { drawDesigns(); drawBgs(); drawTitles(); }
+    $('dTitleMore').addEventListener('click', function () { ds.round += 1; drawTitles(); $('dTitleStatus').textContent = 'הנה שלוש כותרות אחרות.'; });
+    design.open = function () { if (!drawn) { drawn = true; drawAll(); } };
+    $('dSend').addEventListener('click', function () {
+      var d = dOf(ds.design), b = bOf(ds.bg);
+      if (!d) { fail('dErr', 'כדי לשמור צריך לבחור אחד מהעיצובים.'); return; }
+      if (!d.fixedBg && !b) { fail('dErr', 'בעיצוב שבחרתם צריך לבחור גם צבע רקע.'); $('dBgBox').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+      if (!d.plainTitle && !ds.titleSpec) { fail('dErr', 'בעיצוב שבחרתם צריך לבחור גם עיצוב לשם העלון.'); $('dTitleBox').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+      var data = { design: d.id, designName: d.name, background: d.fixedBg ? '' : b.id, backgroundName: d.fixedBg ? '' : b.name,
+        titleStyle: d.plainTitle ? '' : ds.titleStyle, titleSpec: d.plainTitle ? null : ds.titleSpec, titleStyleName: d.plainTitle ? '' : T.name(ds.titleSpec) };
+      var same = data.design === (fam.design || '') && data.background === (fam.background || '') && JSON.stringify(data.titleSpec || null) === JSON.stringify(fam.titleSpec || null);
+      if (same) { fail('dErr', 'זה העיצוב שכבר יש לעלון שלכם. כדי לשנות אותו, בחרו עיצוב, רקע או כותרת אחרים, ואז לחצו על שמירה.'); return; }
+      submit($('dSend'), 'dErr', 'dOk', function () {
+        return post('design', data).then(function () { Object.keys(data).forEach(function (k) { fam[k] = data[k]; }); current = null; drawTitles(); });
+      }, 'שמרנו את העיצוב החדש שבחרתם. נכין לכם את העלון בעיצוב הזה ונשלח אותו אליכם.');
     });
   }
 
