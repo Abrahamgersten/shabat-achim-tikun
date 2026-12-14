@@ -30,7 +30,7 @@ window.FAMILY = {
   // ארבעת העיצובים. fixedBg: true = העיצוב החדש, שהרקע שלו קבוע ולא בוחרים לו רקע.
   designs: [
     { id: 'g1', name: 'עננים', hint: 'כותרות המדורים בבועות ענן', img: 'assets/designs/g1-p1.webp', img2: 'assets/designs/g1-p2.webp' },
-    { id: 'g2', name: 'מגילה', hint: 'שם העלון על מגילה, כותרות בסרטים', img: 'assets/designs/g2-p1.webp', img2: 'assets/designs/g2-p2.webp' },
+    { id: 'g2', name: 'מגילה', hint: 'שם העלון על מגילה, כותרות בסרטים', img: 'assets/designs/g2-p1.webp', img2: 'assets/designs/g2-p2.webp', plainTitle: true },
     { id: 'g3', name: 'פרחים', hint: 'עיגולים, עלים ופרחים', img: 'assets/designs/g3-p1.webp', img2: 'assets/designs/g3-p2.webp' },
     { id: 'g4', name: 'נוף מצויר', hint: 'העיצוב החדש: שלטי עץ ונוף מצויר', img: 'assets/designs/g4-p1.webp', img2: 'assets/designs/g4-p2.webp', fixedBg: true, isNew: true }
   ],
