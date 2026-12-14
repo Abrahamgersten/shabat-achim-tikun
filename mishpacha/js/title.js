@@ -7,7 +7,7 @@
    אותו קובץ רץ גם בבניית העלון (produce/title_art.py פותח את site/title-render.html), ולכן אין עותק שני של הסגנונות. */
 (function () {
   'use strict';
-  var W = 2500, H = 1100, CX = W / 2, ASPECT = 4;
+  var W = 2500, H = 1100, CX = W / 2, ASPECT = 4, SQ = [0.9, 1.15];
   // פונטים עבריים דקורטיביים (גרסה 3, 14.12 בלילה: "הפונטים לא מספיק טובים... חדיש יותר, כמה אופציות מסולסלות, יותר לגובה")
   var FONTS = ['400 60px "Suez One"', '700 60px "Fredoka"', '700 60px "Karantina"', '400 60px "Rubik Bubbles"',
     '700 60px "Bona Nova"', '800 60px "Playpen Sans Hebrew"', '700 60px "Amatic SC"', '400 60px "Bellefair"', '400 60px "Rubik Wet Paint"'];
@@ -54,7 +54,8 @@
         var s2 = Math.min(fitSize(pick.a, max2), fitSize(pick.b, max2));
         // איזו גרסה נותנת אותיות גדולות יותר במקום של הכותרת בעלון (ASPECT = רוחב המקום חלקי הגובה שלו)
         var w1 = width(x, one, f, s1), w2 = Math.max(width(x, pick.a, f, s2), width(x, pick.b, f, s2));
-        var l1 = s1 * Math.min(ASPECT / w1, 1 / (1.45 * s1)), l2 = s2 * Math.min(ASPECT / w2, 1 / (2.5 * s2));
+        // גובה הציור כולל הקישוט שמתחת והמתיחה לגובה (SQ = [רוחב, גובה] של הסגנון)
+        var l1 = s1 * Math.min(ASPECT / (w1 * SQ[0]), 1 / (1.75 * s1 * SQ[1])), l2 = s2 * Math.min(ASPECT / (w2 * SQ[0]), 1 / (3.0 * s2 * SQ[1]));
         if (l2 > l1 * 1.1) best = { lines: [pick.a, pick.b], size: s2 };
       }
     }
@@ -327,6 +328,7 @@
     ASPECT = Math.max(1.2, Math.min(9, +spec.aspect || 4));
     var o = make(W, H), p = PALETTES.filter(function (q) { return q.id === spec.palette; })[0] || PALETTES[0];
     var st = STYLES[spec.style] || STYLES.classic;
+    SQ = st.tall || [NARROW, TALL];
     st.draw(o[1], words(text).join(' '), p);
     return trim(o[0], st.tall);
   }
