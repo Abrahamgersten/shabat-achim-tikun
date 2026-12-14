@@ -14,8 +14,8 @@ window.FAMILY = {
   MAX_PHOTOS_PER_WEEK: 9,     // כמה תמונות משפחה יכולה לשלוח לעלון אחד כשאין טקסט
   // ככל שיש יותר טקסט, נשאר במדור מקום לפחות תמונות. כל שורה: עד כמה מילים, כמה תמונות. מעל השורה האחרונה: PHOTOS_LONG_TEXT.
   // אותו כלל בדיוק נמצא ב-produce/family_content.py (photo_limit), כי הוא נגזר ממה שנכנס בפועל במדור בעלון.
-  PHOTO_STEPS: [[0, 9], [40, 8], [120, 6], [200, 4]],
-  PHOTOS_LONG_TEXT: 2,
+  PHOTO_STEPS: [[0, 9], [40, 8], [110, 6], [170, 4], [230, 2]],
+  PHOTOS_LONG_TEXT: 1,
   photoLimit: function (words) {
     for (var i = 0; i < this.PHOTO_STEPS.length; i++) if (words <= this.PHOTO_STEPS[i][0]) return this.PHOTO_STEPS[i][1];
     return this.PHOTOS_LONG_TEXT;
