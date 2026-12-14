@@ -8,7 +8,9 @@
 (function () {
   'use strict';
   var W = 2500, H = 1100, CX = W / 2, ASPECT = 4;
-  var FONTS = ['900 60px "Frank Ruhl Libre"', '400 60px "Secular One"', '700 60px "Amatic SC"', '400 60px "Varela Round"', '800 60px "Rubik"', '800 60px "Heebo"'];
+  // פונטים עבריים דקורטיביים (גרסה 3, 14.12 בלילה: "הפונטים לא מספיק טובים... חדיש יותר, כמה אופציות מסולסלות, יותר לגובה")
+  var FONTS = ['400 60px "Suez One"', '700 60px "Fredoka"', '700 60px "Karantina"', '400 60px "Rubik Bubbles"',
+    '700 60px "Bona Nova"', '800 60px "Playpen Sans Hebrew"', '700 60px "Amatic SC"', '400 60px "Bellefair"', '400 60px "Rubik Wet Paint"'];
   var PALETTES = [
     { id: 'navy', main: '#16335f', accent: '#c8952b', soft: '#f3e6c4' },
     { id: 'wine', main: '#7a1f3d', accent: '#d39a2f', soft: '#f6e3c5' },
@@ -17,8 +19,9 @@
     { id: 'plum', main: '#5b2a6e', accent: '#e39a3c', soft: '#efe2f5' },
     { id: 'sun', main: '#d2541b', accent: '#1f6fb5', soft: '#fff0c9' }
   ];
-  var SERIF = { f: 'Frank Ruhl Libre', w: 900 }, SECULAR = { f: 'Secular One', w: 400 }, HAND = { f: 'Amatic SC', w: 700 },
-    ROUND = { f: 'Varela Round', w: 400 }, RUBIK = { f: 'Rubik', w: 800 }, HEEBO = { f: 'Heebo', w: 800 };
+  var SUEZ = { f: 'Suez One', w: 400 }, FREDOKA = { f: 'Fredoka', w: 700 }, KARANTINA = { f: 'Karantina', w: 700 }, SOLITREO = { f: 'Solitreo', w: 400 },
+    BUBBLES = { f: 'Rubik Bubbles', w: 400 }, BONA = { f: 'Bona Nova', w: 700 }, PLAYPEN = { f: 'Playpen Sans Hebrew', w: 800 },
+    AMATIC = { f: 'Amatic SC', w: 700 }, BELLEFAIR = { f: 'Bellefair', w: 400 }, PAINT = { f: 'Rubik Wet Paint', w: 400 };
 
   function ready() {
     if (!document.fonts || !document.fonts.load) return Promise.resolve();
@@ -151,18 +154,18 @@
   var STYLES = {
     // 1. זהב מלכותי: אותיות זהב מבריקות עם עומק כהה, סלסול קישוט ונצנוצים
     classic: { name: 'זהב מלכותי', draw: function (x, t, p) {
-      var L = layout(x, t, SERIF, 2000, 440, 310);
-      var b = lines(x, L, SERIF, 440, 1.1, function (s, cx, y, size) {
-        fancy(x, s, cx, y, size, { f: SERIF, stops: GOLD, outline: shade(p.main, -12), depth: 0.075, gloss: 0.6 });
+      var L = layout(x, t, SUEZ, 2000, 440, 310);
+      var b = lines(x, L, SUEZ, 440, 1.1, function (s, cx, y, size) {
+        fancy(x, s, cx, y, size, { f: SUEZ, stops: GOLD, outline: shade(p.main, -12), depth: 0.075, gloss: 0.6 });
       });
       flourish(x, b.bottom + 78, Math.min(b.w / 2, 560), p.accent === '#ef7d57' ? '#f0a81c' : p.accent, 10);
       sparkle(x, CX + b.w / 2 + 70, b.top + 40, 46, '#ffd95a'); sparkle(x, CX - b.w / 2 - 60, b.top + L.size * 0.7, 34, '#ffd95a'); sparkle(x, CX - b.w / 2 + 30, b.top - 26, 22, '#fff2a8');
     } },
     // 2. מדבקה תלת-ממדית: כל מילה בצבע אחר, מעבר צבעים, ברק ועומק
     sticker: { name: 'מדבקה תלת-ממדית', draw: function (x, t, p) {
-      var L = layout(x, t, RUBIK, 1980, 420, 300), cols = [p.main, p.accent, shade(p.main, 18), '#d6336c'], k = 0;
-      lines(x, L, RUBIK, 460, 1.16, function (s, cx, y, size) {
-        setFont(x, RUBIK, size);
+      var L = layout(x, t, FREDOKA, 1980, 420, 300), cols = [p.main, p.accent, shade(p.main, 18), '#d6336c'], k = 0;
+      lines(x, L, FREDOKA, 460, 1.16, function (s, cx, y, size) {
+        setFont(x, FREDOKA, size);
         var ws = s.split(' '), total = x.measureText(s).width, sp = x.measureText(' ').width, right = cx + total / 2;
         // שכבות התחתית לכל השורה, ואז המילוי לכל מילה בצבע שלה
         var d = size * 0.09, n = 6, i;
@@ -172,7 +175,7 @@
           var col = cols[k++ % cols.length], dark = shade(col, -26), wcx = right;
           x.strokeStyle = dark; x.lineWidth = size * 0.1; x.fillStyle = dark;
           for (i = n; i >= 0; i--) { x.strokeText(wd, wcx + d * i / n, y + d * i / n); x.fillText(wd, wcx + d * i / n, y + d * i / n); }
-          var o = layer(), c = o[1]; c.textAlign = 'right'; setFont(c, RUBIK, size); c.fillStyle = '#000'; c.fillText(wd, wcx, y);
+          var o = layer(), c = o[1]; c.textAlign = 'right'; setFont(c, FREDOKA, size); c.fillStyle = '#000'; c.fillText(wd, wcx, y);
           c.globalCompositeOperation = 'source-in'; var g = c.createLinearGradient(0, y - size * 0.8, 0, y + size * 0.1);
           g.addColorStop(0, shade(col, 26)); g.addColorStop(0.55, col); g.addColorStop(1, shade(col, -10)); c.fillStyle = g; c.fillRect(0, 0, W, H);
           c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(255,255,255,.32)'; c.beginPath(); c.ellipse(wcx - x.measureText(wd).width / 2, y - size * 0.66, x.measureText(wd).width * 0.7, size * 0.24, 0, 0, Math.PI * 2); c.fill();
@@ -183,14 +186,14 @@
       });
     } },
     // 3. קשת בענן: מעבר צבעים לרוחב האותיות, קו מתאר כחול עמוק וכוכבים
-    hand: { name: 'קשת בענן', draw: function (x, t, p) {
-      var L = layout(x, t, SECULAR, 2000, 430, 310);
-      var b = lines(x, L, SECULAR, 450, 1.12, function (s, cx, y, size) {
-        setFont(x, SECULAR, size); var w = x.measureText(s).width, d = size * 0.07, i, n = 5;
+    hand: { name: 'קשת בענן גבוהה', tall: [0.98, 1.04], draw: function (x, t, p) {
+      var L = layout(x, t, KARANTINA, 2000, 430, 310);
+      var b = lines(x, L, KARANTINA, 450, 1.12, function (s, cx, y, size) {
+        setFont(x, KARANTINA, size); var w = x.measureText(s).width, d = size * 0.07, i, n = 5;
         x.save(); x.strokeStyle = '#fff'; x.lineWidth = size * 0.32; x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = size * 0.12; x.shadowOffsetY = size * 0.06; x.strokeText(s, cx + d / 2, y + d / 2); x.restore();
         x.strokeStyle = '#1d2b6b'; x.lineWidth = size * 0.13; x.fillStyle = '#1d2b6b';
         for (i = n; i >= 0; i--) { x.strokeText(s, cx + d * i / n, y + d * i / n); x.fillText(s, cx + d * i / n, y + d * i / n); }
-        var o = layer(), c = o[1]; setFont(c, SECULAR, size); c.fillStyle = '#000'; c.fillText(s, cx, y);
+        var o = layer(), c = o[1]; setFont(c, KARANTINA, size); c.fillStyle = '#000'; c.fillText(s, cx, y);
         c.globalCompositeOperation = 'source-in'; var g = c.createLinearGradient(cx + w / 2, 0, cx - w / 2, 0);
         ['#ff4d6d', '#ff9f1c', '#ffd60a', '#52c41a', '#1fa2ff', '#9b5de5'].forEach(function (q, i2, a) { g.addColorStop(i2 / (a.length - 1), q); });
         c.fillStyle = g; c.fillRect(0, 0, W, H);
@@ -202,7 +205,7 @@
     } },
     // 4. סרט חגיגי: סרט מקופל במעבר צבעים, תפרים, השם בלבן עם צל, ונצנוצי זהב
     ribbon: { name: 'סרט חגיגי', draw: function (x, t, p) {
-      var L = layout(x, t, SECULAR, 1650, 310, 215), n = L.lines.length, h = n === 1 ? L.size * 1.6 : L.size * 2.8, top = 480 - h / 2, hw = 1000, sag = 60;
+      var L = layout(x, t, BONA, 1650, 310, 215), n = L.lines.length, h = n === 1 ? L.size * 1.6 : L.size * 2.8, top = 480 - h / 2, hw = 1000, sag = 60;
       x.save(); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 30; x.shadowOffsetY = 16;
       [-1, 1].forEach(function (s) {
         x.fillStyle = grad(x, top, top + h + 60, shade(p.main, -12), shade(p.main, -30)); x.beginPath();
@@ -219,33 +222,33 @@
       x.strokeStyle = p.soft; x.lineWidth = 5; x.setLineDash([22, 16]);
       x.beginPath(); x.moveTo(CX - hw + 30, top + 60); x.quadraticCurveTo(CX, top - sag + 30, CX + hw - 30, top + 60); x.stroke();
       x.beginPath(); x.moveTo(CX - hw + 30, top + h); x.quadraticCurveTo(CX, top - sag - 30 + h, CX + hw - 30, top + h); x.stroke(); x.setLineDash([]);
-      lines(x, L, SECULAR, top + h / 2 - 12, 1.12, function (s, cx, y, size) {
-        setFont(x, SECULAR, size); x.fillStyle = 'rgba(0,0,0,.38)'; x.fillText(s, cx + size * 0.03, y + size * 0.07);
-        glossy(x, s, cx, y, size, SECULAR, ['#ffffff', '#fff8dc', '#ffe9a6'], 0);
+      lines(x, L, BONA, top + h / 2 - 12, 1.12, function (s, cx, y, size) {
+        setFont(x, BONA, size); x.fillStyle = 'rgba(0,0,0,.38)'; x.fillText(s, cx + size * 0.03, y + size * 0.07);
+        glossy(x, s, cx, y, size, BONA, ['#ffffff', '#fff8dc', '#ffe9a6'], 0);
       });
       sparkle(x, CX - hw + 120, top + 30 + h / 2, 40, '#ffd95a'); sparkle(x, CX + hw - 120, top + 30 + h / 2, 40, '#ffd95a');
     } },
     // 5. קומיקס: אותיות צהובות-כתומות עם קו מתאר עבה, עומק, וקרני שמש מאחור
-    block: { name: 'קומיקס שמח', draw: function (x, t, p) {
-      var L = layout(x, t, RUBIK, 1950, 430, 300);
+    block: { name: 'בועות שמחות', draw: function (x, t, p) {
+      var L = layout(x, t, BUBBLES, 1950, 430, 300);
       x.save(); x.globalAlpha = 0.9; rays(x, CX, 470, 380, 1180, 22, 'rgba(255,255,255,.75)'); x.restore();
-      var b = lines(x, L, RUBIK, 460, 1.16, function (s, cx, y, size) {
-        fancy(x, s, cx, y, size, { f: RUBIK, stops: ['#fff59d', '#ffd60a', '#ff9f1c', '#f3722c'], outline: shade(p.main, -18), depth: 0.1, gloss: 0.55 });
+      var b = lines(x, L, BUBBLES, 460, 1.16, function (s, cx, y, size) {
+        fancy(x, s, cx, y, size, { f: BUBBLES, stops: ['#fff59d', '#ffd60a', '#ff9f1c', '#f3722c'], outline: shade(p.main, -18), depth: 0.1, gloss: 0.55 });
       });
       sparkle(x, CX + b.w / 2 + 70, b.top + 30, 48, p.accent); sparkle(x, CX - b.w / 2 - 70, b.bottom - 60, 40, p.accent);
     } },
     // 6. שלט חגיגי: לוח מעוגל במעבר צבעים עם מסגרת זהב כפולה, נרות שבת ואותיות מובלטות
     plaque: { name: 'שלט חגיגי', draw: function (x, t, p) {
-      var L = layout(x, t, HEEBO, 1700, 320, 220), n = L.lines.length, h = n === 1 ? L.size * 1.65 : L.size * 2.85;
-      setFont(x, HEEBO, L.size); var tw = Math.max.apply(null, L.lines.map(function (s) { return x.measureText(s).width; })), w = Math.min(2280, tw + 360), top = 520 - h / 2;
+      var L = layout(x, t, SUEZ, 1700, 320, 220), n = L.lines.length, h = n === 1 ? L.size * 1.65 : L.size * 2.85;
+      setFont(x, SUEZ, L.size); var tw = Math.max.apply(null, L.lines.map(function (s) { return x.measureText(s).width; })), w = Math.min(2280, tw + 360), top = 520 - h / 2;
       x.save(); x.shadowColor = 'rgba(0,0,0,.38)'; x.shadowBlur = 34; x.shadowOffsetY = 16;
       x.fillStyle = grad(x, top, top + h, shade(p.main, 20), shade(p.main, -14)); x.beginPath(); x.roundRect(CX - w / 2, top, w, h, h * 0.44); x.fill(); x.restore();
       x.strokeStyle = grad(x, top, top + h, '#fff2a8', '#d9a21b'); x.lineWidth = 16; x.beginPath(); x.roundRect(CX - w / 2 + 10, top + 10, w - 20, h - 20, h * 0.42); x.stroke();
       x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 4; x.beginPath(); x.roundRect(CX - w / 2 + 36, top + 36, w - 72, h - 72, h * 0.35); x.stroke();
       x.save(); x.beginPath(); x.roundRect(CX - w / 2 + 20, top + 20, w - 40, h * 0.42, h * 0.3); x.fillStyle = 'rgba(255,255,255,.12)'; x.fill(); x.restore();
-      lines(x, L, HEEBO, top + h / 2, 1.12, function (s, cx, y, size) {
-        setFont(x, HEEBO, size); x.fillStyle = 'rgba(0,0,0,.4)'; x.fillText(s, cx + size * 0.03, y + size * 0.07);
-        glossy(x, s, cx, y, size, HEEBO, ['#ffffff', '#fff6cf', '#ffdf85'], 0);
+      lines(x, L, SUEZ, top + h / 2, 1.12, function (s, cx, y, size) {
+        setFont(x, SUEZ, size); x.fillStyle = 'rgba(0,0,0,.4)'; x.fillText(s, cx + size * 0.03, y + size * 0.07);
+        glossy(x, s, cx, y, size, SUEZ, ['#ffffff', '#fff6cf', '#ffdf85'], 0);
       });
       [-56, 56].forEach(function (d) {
         x.save(); x.shadowColor = 'rgba(0,0,0,.3)'; x.shadowBlur = 10;
@@ -256,33 +259,76 @@
       sparkle(x, CX - w / 2 + 110, top + h / 2, 34, '#ffd95a'); sparkle(x, CX + w / 2 - 110, top + h / 2, 34, '#ffd95a');
     } },
     // 7. שמיים: אותיות במעבר תכלת-כחול עמוק עם ברק חזק, קו מתאר לבן כפול וכוכבי זהב
-    soft: { name: 'כחול שמיים', draw: function (x, t, p) {
-      var L = layout(x, t, HEEBO, 2000, 430, 305);
-      var b = lines(x, L, HEEBO, 450, 1.14, function (s, cx, y, size) {
-        fancy(x, s, cx, y, size, { f: HEEBO, stops: ['#bfeaff', '#4db8ff', '#1877d4', '#0b3f91'], outline: '#082a63', depth: 0.085, gloss: 0.65 });
+    soft: { name: 'כתב יד כחול', draw: function (x, t, p) {
+      var L = layout(x, t, PLAYPEN, 2000, 430, 305);
+      var b = lines(x, L, PLAYPEN, 450, 1.14, function (s, cx, y, size) {
+        fancy(x, s, cx, y, size, { f: PLAYPEN, stops: ['#bfeaff', '#4db8ff', '#1877d4', '#0b3f91'], outline: '#082a63', depth: 0.085, gloss: 0.65 });
       });
       flourish(x, b.bottom + 74, Math.min(b.w / 2, 520), '#f0a81c', 9);
       sparkle(x, CX + b.w / 2 + 60, b.top + 50, 44, '#ffd95a'); sparkle(x, CX - b.w / 2 - 60, b.top + 20, 34, '#ffd95a'); sparkle(x, CX - b.w / 2 - 20, b.bottom - 30, 22, '#fff2a8');
+    } },
+    // 8. כתב מסולסל: אותיות כתב עבריות גדולות במעבר צבעים, לב וסלסול
+    curly: { name: 'כתב מסולסל', draw: function (x, t, p) {
+      var L = layout(x, t, PLAYPEN, 1950, 420, 300);
+      var b = lines(x, L, PLAYPEN, 450, 1.18, function (s, cx, y, size) {
+        fancy(x, s, cx, y, size, { f: PLAYPEN, stops: [shade(p.main, 34), p.main, shade(p.main, -16)], outline: '#fff', depthColor: shade(p.accent, -4), depth: 0.05, gloss: 0.35, halo: p.accent });
+      });
+      flourish(x, b.bottom + 84, Math.min(b.w / 2, 560), p.accent, 10);
+      heart(x, CX + b.w / 2 + 80, b.top + 70, 58, '#fff'); heart(x, CX + b.w / 2 + 80, b.top + 70, 44, p.accent);
+      sparkle(x, CX - b.w / 2 - 60, b.top + 40, 36, '#ffd95a');
+    } },
+    // 9. גבוה ודק: אותיות גבוהות בכתב יד, זהב על קו מתאר כהה
+    tallhand: { name: 'גבוה ואלגנטי', tall: [0.98, 1.03], draw: function (x, t, p) {
+      var L = layout(x, t, AMATIC, 1900, 620, 420);
+      var b = lines(x, L, AMATIC, 440, 0.98, function (s, cx, y, size) {
+        fancy(x, s, cx, y, size * 1, { f: AMATIC, stops: ['#ffffff', p.soft, '#ffd95a'], outline: shade(p.main, -10), depth: 0.045, gloss: 0 });
+      });
+      flourish(x, b.bottom + 70, Math.min(b.w / 2, 480), p.accent, 9);
+      sparkle(x, CX + b.w / 2 + 60, b.top + 60, 42, '#ffd95a'); sparkle(x, CX - b.w / 2 - 56, b.bottom - 80, 32, '#ffd95a');
+    } },
+    // 10. צבע טרי: אותיות נוזלות ומשחקיות במעבר צבעים חם
+    paint: { name: 'צבע טרי', draw: function (x, t, p) {
+      var L = layout(x, t, PAINT, 1950, 400, 290);
+      var b = lines(x, L, PAINT, 440, 1.2, function (s, cx, y, size) {
+        fancy(x, s, cx, y, size, { f: PAINT, stops: [shade(p.accent, 30), p.accent, shade(p.accent, -18)], outline: shade(p.main, -14), depth: 0.06, gloss: 0.45 });
+      });
+      sparkle(x, CX + b.w / 2 + 70, b.top + 40, 44, p.main); sparkle(x, CX - b.w / 2 - 64, b.top + 90, 34, p.main);
+    } },
+    // 11. אלגנטי: אות דקה ומעודנת, קו זהב כפול מעל ומתחת
+    elegant: { name: 'אלגנטי ומעודן', draw: function (x, t, p) {
+      var L = layout(x, t, BELLEFAIR, 1950, 420, 300);
+      var b = lines(x, L, BELLEFAIR, 460, 1.12, function (s, cx, y, size) {
+        fancy(x, s, cx, y, size, { f: BELLEFAIR, stops: [shade(p.main, 16), p.main, shade(p.main, -14)], outline: p.main, depthColor: p.accent, depth: 0.04, gloss: 0.3 });
+      });
+      var hw = Math.min(b.w / 2, 700);
+      [b.top - 46, b.bottom + 60].forEach(function (y, i) {
+        [['#fff', 16], [p.accent, 6]].forEach(function (c) { x.strokeStyle = c[0]; x.lineWidth = c[1]; x.beginPath(); x.moveTo(CX - hw, y); x.lineTo(CX - 60, y); x.moveTo(CX + 60, y); x.lineTo(CX + hw, y); x.stroke(); });
+        diamond(x, CX, y, 26, '#fff'); diamond(x, CX, y, 18, p.accent);
+      });
     } }
+
   };
-  var ORDER = ['classic', 'sticker', 'hand', 'ribbon', 'block', 'plaque', 'soft'];
+  // Solitreo (כתב לדינו) ירד: הוא מסולסל אבל רוב הקוראים לא מצליחים לקרוא אותו. הסגנון soft נשאר לעלונים שכבר נבחר בהם
+  var ORDER = ['classic', 'curly', 'hand', 'sticker', 'ribbon', 'tallhand', 'block', 'elegant', 'paint', 'plaque'];
   // "קצת פחות לרוחב וקצת יותר לגובה, ממש קצת" (אברהם 14.12): הכותרת הגמורה נמתחת מעט לגובה
-  var NARROW = 0.94, TALL = 1.07;
+  var NARROW = 0.9, TALL = 1.15;       // 14.12 בלילה: "יותר לגובה לעומת האורך". פונט שכבר גבוה מקבל tall משלו
 
   // חותך את השוליים השקופים: התמונה היא בדיוק הכותרת, עם מעט אוויר
-  function trim(c) {
+  function trim(c, tall) {
+    var NW = tall ? tall[0] : NARROW, TL = tall ? tall[1] : TALL;
     var x = c.getContext('2d'), d = x.getImageData(0, 0, c.width, c.height).data, x0 = c.width, y0 = c.height, x1 = 0, y1 = 0, i, j;
     for (j = 0; j < c.height; j += 2) for (i = 0; i < c.width; i += 2) if (d[(j * c.width + i) * 4 + 3] > 8) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; }
     if (x1 <= x0 || y1 <= y0) return c;
     var pad = 26; x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(c.width, x1 + pad); y1 = Math.min(c.height, y1 + pad);
-    var ow = Math.round((x1 - x0) * NARROW), oh = Math.round((y1 - y0) * TALL);
+    var ow = Math.round((x1 - x0) * NW), oh = Math.round((y1 - y0) * TL);
     var o = make(ow, oh); o[1].drawImage(c, x0, y0, x1 - x0, y1 - y0, 0, 0, ow, oh); return o[0];
   }
   function draw(text, spec) {
     ASPECT = Math.max(1.2, Math.min(9, +spec.aspect || 4));
     var o = make(W, H), p = PALETTES.filter(function (q) { return q.id === spec.palette; })[0] || PALETTES[0];
-    (STYLES[spec.style] || STYLES.classic).draw(o[1], words(text).join(' '), p);
-    return trim(o[0]);
+    var st = STYLES[spec.style] || STYLES.classic;
+    st.draw(o[1], words(text).join(' '), p);
+    return trim(o[0], st.tall);
   }
 
   window.FamilyTitle = {
