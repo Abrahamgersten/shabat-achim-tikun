@@ -38,7 +38,7 @@
   function start(j) {
     $('loading').hidden = true; $('app').hidden = false;
     $('hello').textContent = 'שלום משפחת ' + fam.lastName;
-    $('helloSub').textContent = 'העלון שלכם: ' + fam.title + '. כאן שולחים לנו תכנים, מחליפים מדורים, משנים את העיצוב, מבקשים תיקון ומוצאים את כל העלונים.';
+    $('helloSub').textContent = 'העלון שלכם: ' + fam.title + '. כאן אפשר לשלוח לנו תכנים משלכם (לא חובה), להחליף מדורים, לשנות את העיצוב, לבקש תיקון ולמצוא את כל העלונים.';
     if (j.logo) { $('famLogo').src = j.logo; $('famLogo').alt = 'הלוגו של משפחת ' + fam.lastName; $('famLogo').hidden = false; }
     document.title = 'משפחת ' + fam.lastName + ' - העלון המשפחתי';
     tabs(); content(); sections(); design(); fixes(); archive(j.archive || []);
@@ -81,8 +81,8 @@
     function max() { return C.photoLimit(words()); }
     function count(n) { return n === 1 ? 'תמונה אחת' : n + ' תמונות'; }
     $('contentWhere').textContent = fam.contentTargetName
-      ? 'התכנים שתשלחו ייכנסו לעלון במקום המדור "' + fam.contentTargetName + '". אפשר לשלוח טקסט, תמונות, או גם וגם.'
-      : 'התכנים שתשלחו ייכנסו לעלון במדור משלכם. אפשר לשלוח טקסט, תמונות, או גם וגם.';
+      ? 'לא חובה לשלוח: גם בלי זה תקבלו עלון מלא מהמדורים שבחרתם. אם תשלחו, התכנים ייכנסו לעלון במקום המדור "' + fam.contentTargetName + '". אפשר לשלוח טקסט, תמונות, או גם וגם.'
+      : 'לא חובה לשלוח: גם בלי זה תקבלו עלון מלא מהמדורים שבחרתם. אם תשלחו, התכנים ייכנסו לעלון במדור משלכם. אפשר לשלוח טקסט, תמונות, או גם וגם.';
     C.ideas.forEach(function (t) { $('ideasList').appendChild(el('li', '', t)); });
     // כמה תמונות נכנסות תלוי בכמה טקסט נכתב: המדור בעלון הוא בגודל קבוע
     function limit() {

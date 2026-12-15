@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>העלון המשפחתי שלנו - שבת אחים</title>
-<meta name="description" content="מעצבים עלון שבת אישי למשפחה: בוחרים עיצוב, לוגו ומדורים, ומוסיפים תמונות וסיפורים משלכם.">
+<meta name="description" content="מעצבים עלון שבת אישי למשפחה: בוחרים עיצוב, לוגו ומדורים, ואם רוצים, מוסיפים תמונות וסיפורים משלכם.">
 <meta name="theme-color" content="#142c56">
 <meta name="robots" content="noindex">
 <link rel="icon" href="https://abrahamgersten.github.io/shabat-achim-sections/icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Bellefair&family=Bona+Nova:wght@700&family=David+Libre:wght@700&family=Gveret+Levin&family=Noto+Serif+Hebrew:wght@900&family=Fredoka:wght@700&family=Frank+Ruhl+Libre:wght@500;900&family=Heebo:wght@400;500;700;800&family=Karantina:wght@700&family=Playpen+Sans+Hebrew:wght@800&family=Rubik:wght@500;800&family=Rubik+Bubbles&family=Rubik+Wet+Paint&family=Secular+One&family=Suez+One&family=Varela+Round&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/base.css?v=19">
-<link rel="stylesheet" href="css/family.css?v=19">
+<link rel="stylesheet" href="css/base.css?v=20">
+<link rel="stylesheet" href="css/family.css?v=20">
 </head>
 <body class="fam">
 <a class="skip-link" href="#main">דלגו לתוכן הראשי</a>
@@ -50,7 +50,7 @@
         <h2 class="how-title">איך זה עובד?</h2>
         <ol class="how-steps">
           <li><strong>מעצבים</strong> את העלון: שם, לוגו, עיצוב ומדורים. זה לוקח כמה דקות.</li>
-          <li><strong>שולחים</strong> לנו בכל שבוע תמונות וכמה מילים על מה שהיה אצלכם, מתי שרוצים.</li>
+          <li><strong>אם רוצים, שולחים</strong> לנו תמונות וכמה מילים על מה שהיה אצלכם. זו לא חובה: גם בלי זה תקבלו עלון מלא מהמדורים שלנו.</li>
           <li><strong>מקבלים</strong> לפני שבת עלון מוכן להדפסה, וגם עותק דיגיטלי שנשמר לכם.</li>
         </ol>
       </div>
@@ -211,8 +211,8 @@
       <p class="section-lede">אלה המדורים שאנחנו כותבים ומעדכנים בכל שבוע. בחרו עד ארבעה מדורים שהמשפחה שלכם תאהב. לחיצה על תמונה מגדילה את הדוגמה. הבחירה לא סופית: תמיד אפשר להחליף מדורים אחר כך, מהאזור האישי שלכם.</p>
       <div id="sectionsRoot"></div>
       <div class="fam-ideas">
-        <h3 class="fs-h">רעיונות לתכנים שאפשר לשלוח לנו</h3>
-        <p class="fs-hint">בכל שבוע תוכלו לשלוח לנו תמונות וטקסט משלכם, ואנחנו נשלב אותם בעלון. הנה כמה רעיונות:</p>
+        <h3 class="fs-h">רוצים להוסיף משהו משלכם? זו לא חובה</h3>
+        <p class="fs-hint">העלון מלא גם בלי שתשלחו דבר: המדורים שבחרתם מגיעים מאיתנו בכל שבוע. מי שרוצה, יכול לשלוח לנו תמונות וטקסט משלו, ואנחנו נשלב אותם בעלון. הנה כמה רעיונות:</p>
         <ul class="fam-ideas-list" id="ideasList"></ul>
       </div>
       <p class="form-error" data-err hidden>נא לבחור לפחות מדור אחד לעלון. אפשר לבחור עד ארבעה.</p>
@@ -247,7 +247,7 @@
         <p class="success-title" id="doneTitle" tabindex="-1">קיבלנו, תודה רבה!</p>
         <p id="doneText"></p>
         <div class="success-link">
-          <p><strong>שמרו את הקישור לאזור האישי שלכם.</strong> דרכו תשלחו לנו בכל שבוע תמונות ותכנים, תחליפו מדורים, תבקשו תיקונים ותמצאו את כל העלונים שקיבלתם.</p>
+          <p><strong>שמרו את הקישור לאזור האישי שלכם.</strong> דרכו תוכלו לשלוח לנו תמונות ותכנים כשתרצו, להחליף מדורים, לבקש תיקונים ולמצוא את כל העלונים שקיבלתם.</p>
           <div class="link-row">
             <input id="personalLink" type="text" readonly dir="ltr" aria-label="הקישור לאזור האישי שלכם">
             <button class="btn btn-navy" type="button" id="copyLink">העתקת הקישור</button>
@@ -255,13 +255,13 @@
           </div>
         </div>
         <div class="done-ask">
-          <h3>רוצים להזין כבר עכשיו את התכנים שלכם לשבוע הזה?</h3>
-          <p>אפשר לשלוח לנו כבר עכשיו תמונות וכמה מילים על מה שהיה אצלכם השבוע, והם ייכנסו לעלון הראשון שלכם. זה לוקח דקה או שתיים.</p>
+          <h3>רוצים להוסיף לעלון משהו משלכם? זו לא חובה</h3>
+          <p>העלון שלכם יוצא מלא גם בלי זה, עם המדורים שבחרתם. אם תרצו, אפשר לשלוח לנו כבר עכשיו תמונות וכמה מילים על מה שהיה אצלכם השבוע, והם ייכנסו לעלון הראשון שלכם. זה לוקח דקה או שתיים.</p>
           <div class="done-ask-btns">
-            <a class="btn btn-primary btn-lg" id="contentNow">כן, נזין את התכנים עכשיו</a>
-            <button class="btn btn-outline" type="button" id="contentLater">לא עכשיו, נעשה את זה אחר כך</button>
+            <a class="btn btn-primary btn-lg" id="contentNow">כן, נוסיף תכנים משלנו עכשיו</a>
+            <button class="btn btn-outline" type="button" id="contentLater">לא צריך, העלון טוב לנו כמו שהוא</button>
           </div>
-          <p class="fam-help" id="contentLaterNote" tabindex="-1" hidden>אין בעיה. כשתרצו לשלוח תכנים, היכנסו לאזור האישי שלכם דרך הקישור ששמרתם. בינתיים נכין את העלון עם המדורים שבחרתם.</p>
+          <p class="fam-help" id="contentLaterNote" tabindex="-1" hidden>מצוין. נכין לכם את העלון עם המדורים שבחרתם. אם תרצו פעם להוסיף משהו משלכם, תוכלו לעשות את זה מהאזור האישי שלכם.</p>
         </div>
         <a class="btn btn-outline" id="goHome">כניסה לאזור האישי שלנו</a>
       </div>
@@ -289,14 +289,14 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="js/config.js?v=19"></script>
-<script src="js/data.js?v=19"></script>
-<script src="js/placement.js?v=19"></script>
-<script src="js/sections.js?v=19"></script>
-<script src="js/logo_wow.js?v=19"></script>
-<script src="js/logo_photo.js?v=19"></script>
-<script src="js/logo.js?v=19"></script>
-<script src="js/title.js?v=19"></script>
-<script src="js/wizard.js?v=19"></script>
+<script src="js/config.js?v=20"></script>
+<script src="js/data.js?v=20"></script>
+<script src="js/placement.js?v=20"></script>
+<script src="js/sections.js?v=20"></script>
+<script src="js/logo_wow.js?v=20"></script>
+<script src="js/logo_photo.js?v=20"></script>
+<script src="js/logo.js?v=20"></script>
+<script src="js/title.js?v=20"></script>
+<script src="js/wizard.js?v=20"></script>
 </body>
 </html>

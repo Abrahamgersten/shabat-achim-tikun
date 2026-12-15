@@ -287,7 +287,7 @@
     var ul = el('ul', 'fam-sum-list');
     window.FamilySections.describe(st).forEach(function (s) { ul.appendChild(el('li', '', s.name)); });
     row(dl, 'המדורים', ul, 'sections');
-    row(dl, 'התכנים שלכם', st.contentTarget ? 'ייכנסו במקום המדור "' + window.FamilySections.name(st.contentTarget) + '"' : 'נבחר להם אנחנו את המקום הכי מתאים', 'sections');
+    row(dl, 'תכנים משלכם (לא חובה)', st.contentTarget ? 'ייכנסו במקום המדור "' + window.FamilySections.name(st.contentTarget) + '"' : 'נבחר להם אנחנו את המקום הכי מתאים', 'sections');
     var p = planOf(st.plan);
     row(dl, 'המסלול', p.name + ': ' + p.price + ' ₪ ' + p.per, 'plan');
     $('payNote').textContent = C.TEST_MODE

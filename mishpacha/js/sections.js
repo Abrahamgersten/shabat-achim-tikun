@@ -62,8 +62,8 @@
       var ks = keys(state).filter(function (k) { var c = P.classOf(k); return c !== 'small' && c !== 'smalltorah'; });
       if (state.contentTarget && ks.indexOf(state.contentTarget) < 0) state.contentTarget = '';
       if (!ks.length) return;
-      target.appendChild(el('h3', 'fs-h', 'כשתשלחו לנו תכנים משלכם, במקום איזה מדור הם ייכנסו?'));
-      target.appendChild(el('p', 'fs-hint', 'בשבוע שבו תשלחו לנו תמונות וסיפורים מהמשפחה, הם יופיעו במקום המדור שתבחרו כאן. בשבוע שלא תשלחו, המדור הרגיל יופיע כרגיל.'));
+      target.appendChild(el('h3', 'fs-h', 'אם תשלחו לנו תכנים משלכם, במקום איזה מדור הם ייכנסו?'));
+      target.appendChild(el('p', 'fs-hint', 'בשבוע שבו תשלחו לנו תמונות וסיפורים מהמשפחה, הם יופיעו במקום המדור שתבחרו כאן. לא חובה לשלוח: בשבוע שלא תשלחו, המדור הרגיל יופיע כרגיל.'));
       var box = el('div', 'structure-choice fs-target-list'); box.setAttribute('role', 'radiogroup');
       ks.concat(['']).forEach(function (k) {
         var lab = el('label', 'structure-option');
