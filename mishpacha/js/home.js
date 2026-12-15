@@ -18,9 +18,10 @@
     fam = j.family; start(j);
   }).catch(missing);
 
-  function post(kind, data, pics) {
+  function post(kind, data, pics, logo) {
     var fd = new FormData(); fd.append('action', 'update'); fd.append('token', token); fd.append('kind', kind); fd.append('data', JSON.stringify(data));
     fd.append('count', (pics || []).length);
+    if (logo) fd.append('logo', logo, 'logo.png');
     (pics || []).forEach(function (p, i) { fd.append('photo_' + (i + 1), p.blob, 'photo_' + (i + 1) + '.jpg'); fd.append('caption_' + (i + 1), p.cap.trim()); });
     return fetch(C.ENDPOINT, { method: 'POST', body: fd }).then(function (r) { return r.json(); }).then(function (j) { if (!j || !j.ok) throw new Error('server'); return j; });
   }
@@ -223,7 +224,54 @@
       });
       first.then(function () { return T.options(text, ds.round); }).then(function (list) { titles = list; paintTitles(); });
     }
-    function drawAll() { drawDesigns(); drawBgs(); drawTitles(); }
+    /* הלוגו: אותן סדרות כמו בהרשמה. בלי בחירה חדשה הלוגו נשאר כמו שהוא (אברהם 15.12) */
+    var L = window.FamilyLogo, lg = { text: fam.logoText || C.logoDefault(fam.lastName || ''), set: 'lux', round: 0, picked: null, own: null, list: [], sig: '', want: '' };
+    function lwords() { return L.words(lg.text); }
+    function paintLogos() {
+      var g = $('dLogoGrid'), words = lwords(); g.innerHTML = '';
+      lg.list.concat(lg.own ? [lg.own] : []).forEach(function (l) {
+        l.canvas.setAttribute('role', 'img'); l.canvas.setAttribute('aria-label', l.id === 'own' ? 'הלוגו שהעליתם' : 'לוגו בסגנון ' + l.name + ' עם המילים ' + words.join(' '));
+        g.appendChild(card({ group: 'dLogo', id: l.id, name: l.name, selected: !!lg.picked && lg.picked.id === l.id, media: l.canvas, mediaClass: 'opt-media-logo',
+          onPick: function () { lg.picked = l; paintLogos(); refocus(g); } }));
+      });
+      $('dLogoKeepBox').hidden = !lg.picked;
+    }
+    function drawLogos() {
+      var words = lwords(), n = words.length, ok = n >= 1 && n <= C.MAX_LOGO_WORDS, g = $('dLogoGrid'), t = $('dLogoTabs');
+      $('dLogoTextErr').textContent = n ? 'כתבתם ' + n + ' מילים. בלוגו אפשר עד ' + C.MAX_LOGO_WORDS + ' מילים, כדי שהוא יישאר ברור וקריא.' : 'נא לכתוב את המילים שיופיעו בלוגו.';
+      $('dLogoTextErr').hidden = ok; $('dLogoText').setAttribute('aria-invalid', ok ? 'false' : 'true');
+      t.innerHTML = '';
+      L.galleries.forEach(function (s) {
+        var b = el('button', 'logo-tab', s.name); b.type = 'button'; b.setAttribute('aria-pressed', s.id === lg.set ? 'true' : 'false');
+        b.addEventListener('click', function () { lg.set = s.id; $('dLogoStatus').textContent = ''; drawLogos(); t.querySelector('[aria-pressed="true"]').focus(); });
+        t.appendChild(b);
+      });
+      $('dLogoMoreBox').hidden = lg.set !== 'classic';
+      if (!ok) { lg.list = []; lg.sig = ''; lg.want = ''; paintLogos(); return; }
+      var sig = words.join(' ') + '|' + lg.set + '|' + (lg.set === 'classic' ? lg.round : 0);
+      if (lg.sig === sig && lg.list.length) { paintLogos(); return; }
+      lg.want = sig; lg.list = []; lg.sig = '';
+      g.innerHTML = ''; g.appendChild(el('p', 'fam-help', 'יוצרים לכם את הלוגואים...'));
+      (lg.set === 'classic' ? L.options(words, lg.round) : L.gallery(words, lg.set)).then(function (list) { if (lg.want !== sig) return; lg.list = list; lg.sig = sig; paintLogos(); })
+        .catch(function () { if (lg.want !== sig) return; g.innerHTML = ''; g.appendChild(el('p', 'fam-help', 'הלוגואים לא נטענו. בדקו את החיבור לאינטרנט ולחצו שוב על שם הסדרה.')); });
+    }
+    $('dLogoText').value = lg.text;
+    $('dLogoText').addEventListener('input', function () {
+      lg.text = this.value; if (lg.picked && lg.picked.id !== 'own') lg.picked = null;   // לוגו שנבחר במילים אחרות כבר לא תקף
+      clearTimeout(lg.timer); lg.timer = setTimeout(drawLogos, 500);
+    });
+    $('dLogoMore').addEventListener('click', function () { lg.round += 1; if (lg.picked && lg.picked.id !== 'own') lg.picked = null; drawLogos(); $('dLogoStatus').textContent = 'הנה שלושה לוגואים אחרים.'; });
+    $('dLogoKeep').addEventListener('click', function () { lg.picked = null; paintLogos(); $('dLogoStatus').textContent = 'הלוגו שלכם נשאר כמו שהוא.'; });
+    $('dLogoFile').addEventListener('change', function () {
+      var f = this.files && this.files[0], err = $('dLogoFileErr'); err.hidden = true; if (!f) return;
+      if (!/^image\/(png|jpeg|webp)$/.test(f.type) || f.size > 8000000) { err.textContent = 'אפשר להעלות תמונה מסוג PNG, JPG או WEBP, בגודל של עד 8 מגה.'; err.hidden = false; this.value = ''; return; }
+      L.fromImage(f).then(function (cnv) {
+        lg.own = { id: 'own', name: 'הלוגו שהעליתם', spec: null, canvas: cnv }; lg.picked = lg.own; paintLogos();
+        $('dLogoStatus').textContent = 'הלוגו שלכם עלה, והוא הלוגו שנבחר.';
+      }).catch(function () { err.textContent = 'לא הצלחנו לפתוח את התמונה הזו. נסו בבקשה קובץ אחר.'; err.hidden = false; });
+      this.value = '';
+    });
+    function drawAll() { drawDesigns(); drawBgs(); drawTitles(); if (!drawAll.logos) { drawAll.logos = true; drawLogos(); } }
     $('dTitleMore').addEventListener('click', function () { ds.round += 1; drawTitles(); $('dTitleStatus').textContent = 'הנה שלוש כותרות אחרות.'; });
     design.open = function () { if (!drawn) { drawn = true; drawAll(); } };
     $('dSend').addEventListener('click', function () {
@@ -234,9 +282,17 @@
       var data = { design: d.id, designName: d.name, background: d.fixedBg ? '' : b.id, backgroundName: d.fixedBg ? '' : b.name,
         titleStyle: d.plainTitle ? '' : ds.titleStyle, titleSpec: d.plainTitle ? null : ds.titleSpec, titleStyleName: d.plainTitle ? '' : T.name(ds.titleSpec) };
       var same = data.design === (fam.design || '') && data.background === (fam.background || '') && JSON.stringify(data.titleSpec || null) === JSON.stringify(fam.titleSpec || null);
-      if (same) { fail('dErr', 'זה העיצוב שכבר יש לעלון שלכם. כדי לשנות אותו, בחרו עיצוב, רקע או כותרת אחרים, ואז לחצו על שמירה.'); return; }
+      var newLogo = lg.picked;
+      if (newLogo) { data.logoStyle = newLogo.id; data.logoName = newLogo.id === 'own' ? 'לוגו שהמשפחה העלתה' : L.name(newLogo.spec); if (newLogo.id !== 'own') data.logoText = lwords().join(' '); }
+      if (same && !newLogo) { fail('dErr', 'זה העיצוב שכבר יש לעלון שלכם. כדי לשנות אותו, בחרו עיצוב, רקע, כותרת או לוגו אחרים, ואז לחצו על שמירה.'); return; }
       submit($('dSend'), 'dErr', 'dOk', function () {
-        return post('design', data).then(function () { Object.keys(data).forEach(function (k) { fam[k] = data[k]; }); current = null; drawTitles(); });
+        return (newLogo ? L.toBlob(newLogo.canvas) : Promise.resolve(null)).then(function (blob) {
+          if (newLogo && !blob) throw new Error('logo');
+          return post('design', data, null, blob);
+        }).then(function () {
+          Object.keys(data).forEach(function (k) { fam[k] = data[k]; }); current = null; drawTitles();
+          if (newLogo) { $('famLogo').src = newLogo.canvas.toDataURL('image/png'); $('famLogo').alt = 'הלוגו של משפחת ' + fam.lastName; $('famLogo').hidden = false; lg.picked = null; paintLogos(); }
+        });
       }, 'שמרנו את העיצוב החדש שבחרתם. נכין לכם את העלון בעיצוב הזה ונשלח אותו אליכם.');
     });
   }

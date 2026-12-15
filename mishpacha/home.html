@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Bellefair&family=Bona+Nova:wght@700&family=David+Libre:wght@700&family=Gveret+Levin&family=Noto+Serif+Hebrew:wght@900&family=Fredoka:wght@700&family=Frank+Ruhl+Libre:wght@500;900&family=Heebo:wght@400;500;700;800&family=Karantina:wght@700&family=Playpen+Sans+Hebrew:wght@800&family=Rubik:wght@500;800&family=Rubik+Bubbles&family=Rubik+Wet+Paint&family=Secular+One&family=Suez+One&family=Varela+Round&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/base.css?v=18">
-<link rel="stylesheet" href="css/family.css?v=18">
+<link rel="stylesheet" href="css/base.css?v=19">
+<link rel="stylesheet" href="css/family.css?v=19">
 </head>
 <body class="fam">
 <a class="skip-link" href="#main">דלגו לתוכן הראשי</a>
@@ -99,7 +99,7 @@
       <!-- שינוי העיצוב -->
       <section class="home-card" role="tabpanel" id="p-design" aria-labelledby="tab-design" hidden>
         <h2 tabindex="-1">רוצים לשנות את העיצוב של העלון?</h2>
-        <p class="fam-help">כאן רואים את העיצוב שבחרתם בהרשמה. אפשר לבחור עיצוב אחר, רקע אחר ועיצוב אחר לשם העלון, ואז לשמור. אנחנו נכין לכם את העלון בעיצוב החדש.</p>
+        <p class="fam-help">כאן רואים את העיצוב שבחרתם בהרשמה. אפשר לבחור עיצוב אחר, רקע אחר, עיצוב אחר לשם העלון ולוגו אחר, ואז לשמור. אנחנו נכין לכם את העלון בעיצוב החדש.</p>
 
         <h3 class="home-sub">העיצוב של העלון</h3>
         <div class="opt-grid opt-grid-2" id="dDesignGrid" role="radiogroup" aria-label="בחירת עיצוב"></div>
@@ -118,6 +118,34 @@
           <div class="home-actions"><button type="button" class="btn btn-outline" id="dTitleMore">הראו לנו כותרות אחרות</button></div>
         </div>
         <p class="fam-help" id="dTitlePlain" hidden>בעיצוב מגילה שם העלון נכתב על המגילה עצמה, ולכן אין בו בחירת עיצוב לשם העלון.</p>
+
+        <h3 class="home-sub">הלוגו שלכם</h3>
+        <p class="fam-help">אפשר לבחור כאן לוגו חדש, או להעלות לוגו משלכם. אם לא בוחרים לוגו חדש, הלוגו שלכם נשאר כמו שהוא.</p>
+        <div class="fields" style="margin:12px 0 16px">
+          <div class="field">
+            <label for="dLogoText">המילים שיופיעו בלוגו</label>
+            <input id="dLogoText" type="text" aria-describedby="dLogoTextErr">
+            <p class="field-error" id="dLogoTextErr" hidden></p>
+          </div>
+        </div>
+        <div class="logo-tabs" id="dLogoTabs" role="group" aria-label="סדרות של לוגואים"></div>
+        <div class="opt-grid opt-grid-3 logo-grid" id="dLogoGrid" role="radiogroup" aria-label="בחירת לוגו חדש"></div>
+        <p class="fam-help" id="dLogoStatus" role="status" aria-live="polite"></p>
+        <div class="home-actions" id="dLogoKeepBox" hidden><button type="button" class="btn btn-outline" id="dLogoKeep">להשאיר את הלוגו שיש לנו היום</button></div>
+        <div class="logo-actions">
+          <div class="logo-action" id="dLogoMoreBox" hidden>
+            <h3>אף אחד מהם לא מתאים לכם?</h3>
+            <p>בלחיצה אחת תקבלו שלושה לוגואים אחרים, בסגנון אחר ובצבעים אחרים. אפשר ללחוץ כמה פעמים שרוצים.</p>
+            <button type="button" class="btn btn-outline" id="dLogoMore">הראו לנו לוגואים אחרים</button>
+          </div>
+          <div class="logo-action">
+            <h3>יש לכם לוגו משלכם?</h3>
+            <p>אפשר להעלות אותו, והוא זה שיופיע בעלון. הכי טוב קובץ PNG עם רקע שקוף.</p>
+            <label class="btn btn-outline" for="dLogoFile">העלאת לוגו משלכם</label>
+            <input class="visually-hidden" id="dLogoFile" type="file" accept="image/png,image/jpeg,image/webp">
+            <p class="field-error" id="dLogoFileErr" hidden></p>
+          </div>
+        </div>
 
         <p class="form-error" id="dErr" role="alert" hidden></p>
         <div class="home-ok" id="dOk" role="status" hidden></div>
@@ -156,11 +184,14 @@
   <div class="wrap footer-row"><p>שבת אחים - העלון המשפחתי</p></div>
 </footer>
 
-<script src="js/config.js?v=18"></script>
-<script src="js/data.js?v=18"></script>
-<script src="js/placement.js?v=18"></script>
-<script src="js/sections.js?v=18"></script>
-<script src="js/title.js?v=18"></script>
-<script src="js/home.js?v=18"></script>
+<script src="js/config.js?v=19"></script>
+<script src="js/data.js?v=19"></script>
+<script src="js/placement.js?v=19"></script>
+<script src="js/sections.js?v=19"></script>
+<script src="js/logo_wow.js?v=19"></script>
+<script src="js/logo_photo.js?v=19"></script>
+<script src="js/logo.js?v=19"></script>
+<script src="js/title.js?v=19"></script>
+<script src="js/home.js?v=19"></script>
 </body>
 </html>
