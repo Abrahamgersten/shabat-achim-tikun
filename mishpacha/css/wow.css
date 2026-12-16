@@ -249,3 +249,7 @@
 .fam .site-header .wrap { max-width: var(--max-w-wide); }
 .fam ::placeholder { color: #566779; opacity: 1; }                       /* ניגודיות 4.5 ומעלה */
 .fam .fam-done .done-ask { box-shadow: none; border-radius: 0; background: transparent; border: 0; border-block-start: 2px dashed var(--paper-edge); padding: 18px 0 4px; }   /* בלי כרטיס בתוך כרטיס */
+
+/* כפתור אחרי כל חלק בדף הפתיחה (v28) */
+.mid-cta { margin-top: 30px; text-align: center; }
+.mid-cta .btn { max-width: 100%; white-space: normal; }

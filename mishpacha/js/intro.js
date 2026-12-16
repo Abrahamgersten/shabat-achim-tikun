@@ -34,6 +34,12 @@
     if (p.tag) li.appendChild(el('span', 'price-tag', p.tag));
     prices.appendChild(li);
   });
+  // הכפתורים לאורך הדף (אברהם 16.12): הנוסח של כל אחד מ-config.js, intro.ctas, לפי data-cta
+  var T = I.ctas || {}, trial = (C.plans || []).some(function (p) { return p.id === 'trial' && p.price === 1; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-cta]'), function (b) {
+    var k = b.getAttribute('data-cta'); if (k === 'plans' && trial && !C.TEST_MODE && T.plansTrial) k = 'plansTrial';
+    if (T[k]) b.textContent = T[k];
+  });
   if (C.TEST_MODE && I.testNote && $('plansNote')) { $('plansNote').textContent = I.testNote; $('plansNote').hidden = false; }
 
   /* שאלות */
