@@ -7,12 +7,12 @@
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
 
   var st = { first: '', last: '', phone: '', email: '', title: '', subtitle: '', logoText: '', logoStyle: '', logoSpec: null, logoRound: 0, logoSet: 'lux', titleStyle: '', titleSpec: null, titleRound: 0, design: '', bg: '',
-    sections: {}, contentTarget: '', plan: '',
+    sections: {}, contentTarget: '', plan: '', cta: '', marketing: false,
     city: '', cityCustom: '', salutation: 'משפחה יקרה', salutationCustom: '', dedication: '', step: '', touched: {} };
   try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) Object.keys(st).forEach(function (k) { if (saved[k] !== undefined) st[k] = saved[k]; }); } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
 
-  var ORDER = ['intro', 'details', 'logo', 'design', 'bg', 'title', 'sections', 'plan', 'summary', 'done'];
+  var ORDER = ['intro', 'details', 'logo', 'design', 'bg', 'title', 'sections', 'plan', 'cta', 'summary', 'done'];
   var cur = 'intro', busy = false, logos = [], logosFor = '', ownLogo = null, titles = [], titlesFor = '';
   if (st.logoStyle === 'own') st.logoStyle = '';   // לוגו שהועלה לא נשמר בין טעינות; מבקשים לבחור שוב
   function design() { return C.designs.filter(function (d) { return d.id === st.design; })[0] || null; }
@@ -40,6 +40,7 @@
     if (name === 'bg') drawBgs();
     if (name === 'sections') window.FamilySections.mount($('sectionsRoot'), st, save);
     if (name === 'plan') drawPlans();
+    if (name === 'cta') drawCta();
     if (name === 'summary') drawSummary();
     window.scrollTo(0, 0);
     if (focus !== false) { var h = panel(name).querySelector('[tabindex="-1"]'); if (h) h.focus({ preventScroll: true }); }
@@ -96,6 +97,7 @@
     var bad = [];
     ['first', 'last', 'title'].forEach(function (f) { var ok = !!st[f].trim(); mark(f, ok); if (!ok) bad.push(f); });
     var digits = st.phone.replace(/\D/g, ''), pok = digits.length >= 9 && digits.length <= 13; mark('phone', pok); if (!pok) bad.push('phone');
+    var eok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(st.email.trim()); mark('email', eok); if (!eok) bad.push('email');
     var cok = st.city === '__other__' ? !!st.cityCustom.trim() : !!st.city; mark('city', cok); if (!cok) bad.push('city');
     var n = window.FamilyLogo.words(st.logoText).length, lok = n >= 1 && n <= C.MAX_LOGO_WORDS;
     mark('logoText', lok, n ? 'כתבתם ' + n + ' מילים. בלוגו אפשר עד ' + C.MAX_LOGO_WORDS + ' מילים, כדי שהוא יישאר ברור וקריא.' : 'נא לכתוב את המילים שיופיעו בלוגו.');
@@ -266,9 +268,33 @@
     b.addEventListener('click', function () { show(step); }); w.appendChild(b);
     dl.appendChild(w);
   }
+  /* ההנעה לפעולה (אברהם 16.12). "לסירוגין" מוצע רק במסלול של יותר מעלון אחד */
+  function ctaOf(id) { return C.cta.filter(function (c) { return c.id === id; })[0] || null; }
+  function multiWeek() { return C.MULTI_WEEK_PLANS.indexOf(st.plan) >= 0; }
+  function drawCta() {
+    if (st.cta === 'alt' && !multiWeek()) { st.cta = ''; save(); }
+    var g = $('ctaGrid'); g.innerHTML = '';
+    C.cta.forEach(function (c) {
+      if (c.multiWeekOnly && !multiWeek()) return;
+      var lab = el('label', 'plan-card' + (st.cta === c.id ? ' is-selected' : ''));
+      var inp = el('input'); inp.type = 'radio'; inp.name = 'cta'; inp.value = c.id; inp.checked = st.cta === c.id;
+      inp.addEventListener('change', function () { st.cta = c.id; save(); clearErr('cta'); drawCta(); });
+      lab.appendChild(inp);
+      lab.appendChild(el('span', 'plan-name', c.name));
+      lab.appendChild(el('span', 'plan-text', c.text));
+      g.appendChild(lab);
+    });
+  }
+  (function () {
+    var m = $('marketing'); if (!m) return;
+    $('marketingText').textContent = C.MARKETING_CONSENT;
+    m.checked = !!st.marketing;
+    m.addEventListener('change', function () { st.marketing = m.checked; save(); });
+  })();
+
   function drawSummary() {
     var dl = $('summary'); dl.innerHTML = '';
-    row(dl, 'המשפחה', st.first.trim() + ' ' + st.last.trim() + ', וואטסאפ ' + st.phone.trim(), 'details');
+    row(dl, 'המשפחה', st.first.trim() + ' ' + st.last.trim() + ', וואטסאפ ' + st.phone.trim() + ', מייל ' + st.email.trim(), 'details');
     row(dl, 'שם העלון', st.title.trim() + (st.subtitle.trim() ? ' (כותרת משנה: ' + st.subtitle.trim() + ')' : ''), 'details');
     var cityDisplay = st.city === '__other__' ? st.cityCustom.trim() : st.city;
     row(dl, 'עיר לזמני שבת', cityDisplay, 'details');
@@ -290,6 +316,8 @@
     row(dl, 'תכנים משלכם (לא חובה)', st.contentTarget ? 'ייכנסו במקום המדור "' + window.FamilySections.name(st.contentTarget) + '"' : 'נבחר להם אנחנו את המקום הכי מתאים', 'sections');
     var p = planOf(st.plan);
     row(dl, 'המסלול', p.name + ': ' + p.price + ' ₪ ' + p.per, 'plan');
+    if (st.cta === 'alt' && !multiWeek()) st.cta = '';
+    row(dl, 'ההנעה לפעולה', ctaOf(st.cta) ? ctaOf(st.cta).name : 'עוד לא בחרתם', 'cta');
     $('payNote').textContent = C.TEST_MODE
       ? 'האתר נמצא עכשיו בתקופת בדיקה, ולכן לא נגבה תשלום. אחרי השליחה נכין את העלון הראשון שלכם ונשלח אותו אליכם בוואטסאפ.'
       : 'בלחיצה על הכפתור תעברו לדף תשלום מאובטח. אחרי התשלום נכין את העלון הראשון שלכם ונשלח אותו אליכם בוואטסאפ.';
@@ -309,6 +337,7 @@
       layout: 'landscape', sections: st.sections, sectionsList: window.FamilySections.describe(st),
       contentTarget: st.contentTarget, contentTargetName: st.contentTarget ? window.FamilySections.name(st.contentTarget) : '',
       plan: p.id, planName: p.name, price: p.price, paid: false, testMode: !!C.TEST_MODE,
+      cta: st.cta, ctaName: ctaOf(st.cta).name, marketing: !!st.marketing, marketingAt: st.marketing ? new Date().toISOString() : '', marketingText: st.marketing ? C.MARKETING_CONSENT : '',
       maxPhotos: C.MAX_PHOTOS_PER_WEEK, sentAt: new Date().toISOString()
     };
   }
@@ -362,6 +391,8 @@
     if (cur === 'bg') return need(!!bgOf(st.bg));
     if (cur === 'sections') return need(window.FamilySections.count(st) > 0);
     if (cur === 'plan') return need(!!planOf(st.plan));
+    if (cur === 'cta') return need(!!ctaOf(st.cta) && (st.cta !== 'alt' || multiWeek()));
+    if (cur === 'summary') { if (!ctaOf(st.cta) || (st.cta === 'alt' && !multiWeek())) { show('cta', true); return false; } return true; }
     return true;
   }
   $('next').addEventListener('click', function () { if (!valid()) return; if (cur === 'summary') send(); else go(1); });

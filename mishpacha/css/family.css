@@ -211,3 +211,7 @@ body.has-nav { padding-bottom: 96px; }
 .ask-dialog p { margin: 0; }
 .home-sent { margin-top: 12px; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--sky-light, #eaf3fb); border: 1px solid #c5d9ec; font-weight: 600; }
 .home-photo .was { position: absolute; inset-block-end: 8px; inset-inline-start: 8px; background: rgba(31, 58, 95, .88); color: #fff; border-radius: 99px; padding: 3px 10px; font-size: .82rem; font-weight: 700; }
+
+/* הסכמה לדיוור (16.12) */
+.fam-check { display: flex; align-items: flex-start; gap: 10px; font-weight: 400; line-height: 1.5; cursor: pointer; }
+.fam-check input { width: 22px; height: 22px; margin-top: 2px; flex: none; accent-color: var(--navy-2); }

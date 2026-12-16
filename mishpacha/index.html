@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Bellefair&family=Bona+Nova:wght@700&family=David+Libre:wght@700&family=Gveret+Levin&family=Noto+Serif+Hebrew:wght@900&family=Fredoka:wght@700&family=Frank+Ruhl+Libre:wght@500;900&family=Heebo:wght@400;500;700;800&family=Karantina:wght@700&family=Playpen+Sans+Hebrew:wght@800&family=Rubik:wght@500;800&family=Rubik+Bubbles&family=Rubik+Wet+Paint&family=Secular+One&family=Suez+One&family=Varela+Round&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/base.css?v=22">
-<link rel="stylesheet" href="css/family.css?v=22">
+<link rel="stylesheet" href="css/base.css?v=23">
+<link rel="stylesheet" href="css/family.css?v=23">
 </head>
 <body class="fam">
 <a class="skip-link" href="#main">דלגו לתוכן הראשי</a>
@@ -85,8 +85,13 @@
           <p class="field-error" id="phone_err" hidden>נא לכתוב מספר טלפון מלא, למשל 050-1234567.</p>
         </div>
         <div class="field">
-          <label for="email">כתובת מייל <span class="opt">(לא חובה)</span></label>
-          <input id="email" type="email" autocomplete="email" dir="ltr">
+          <label for="email">כתובת מייל <span class="req" aria-hidden="true">*</span></label>
+          <input id="email" type="email" autocomplete="email" dir="ltr" required aria-describedby="email_hint email_err">
+          <p class="fam-help" id="email_hint">למייל הזה נשלח לכם את הקישור האישי שדרכו שולחים תכנים לעלון.</p>
+          <p class="field-error" id="email_err" hidden>נא לכתוב כתובת מייל מלאה, למשל name@gmail.com.</p>
+        </div>
+        <div class="field field-wide">
+          <label class="fam-check" for="marketing"><input id="marketing" type="checkbox"> <span id="marketingText"></span></label>
         </div>
         <div class="field field-wide">
           <label for="title">שם העלון <span class="req" aria-hidden="true">*</span></label>
@@ -229,6 +234,15 @@
     </div>
   </section>
 
+  <section class="step section" data-step="cta" hidden>
+    <div class="wrap">
+      <h2 class="section-title" tabindex="-1">איך העלון יניע את המשפחה לפעולה?</h2>
+      <p class="section-lede">בכל עלון יש פתקית קטנה שמזמינה את הילדים לעשות משהו יחד בשבת. בחרו מה יהיה כתוב בה, או ותרו עליה.</p>
+      <div class="plan-grid" id="ctaGrid" role="radiogroup" aria-label="בחירת ההנעה לפעולה"></div>
+      <p class="form-error" data-err hidden>נא לבחור אחת מהאפשרויות.</p>
+    </div>
+  </section>
+
   <!-- 7. סיכום ושליחה -->
   <section class="step section" data-step="summary" hidden>
     <div class="wrap">
@@ -299,14 +313,14 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="js/config.js?v=22"></script>
-<script src="js/data.js?v=22"></script>
-<script src="js/placement.js?v=22"></script>
-<script src="js/sections.js?v=22"></script>
-<script src="js/logo_wow.js?v=22"></script>
-<script src="js/logo_photo.js?v=22"></script>
-<script src="js/logo.js?v=22"></script>
-<script src="js/title.js?v=22"></script>
-<script src="js/wizard.js?v=22"></script>
+<script src="js/config.js?v=23"></script>
+<script src="js/data.js?v=23"></script>
+<script src="js/placement.js?v=23"></script>
+<script src="js/sections.js?v=23"></script>
+<script src="js/logo_wow.js?v=23"></script>
+<script src="js/logo_photo.js?v=23"></script>
+<script src="js/logo.js?v=23"></script>
+<script src="js/title.js?v=23"></script>
+<script src="js/wizard.js?v=23"></script>
 </body>
 </html>
