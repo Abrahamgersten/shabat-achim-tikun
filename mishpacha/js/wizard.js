@@ -339,8 +339,12 @@
     $('personalLink').value = url; $('goHome').href = url;
     $('waLink').href = 'https://wa.me/?text=' + encodeURIComponent('האזור האישי של העלון המשפחתי שלנו: ' + url);
     show('done', false); $('doneTitle').focus();
+    // חלון קופץ מיד אחרי ההרשמה: מזמין לשלוח תמונות וכמה מילים (בקשת אברהם 16.12). לא חובה, ואפשר לסגור
+    $('askNow').href = url + '#content';
+    if (fresh && !(!C.TEST_MODE && C.PAYMENT_URL) && $('askDlg').showModal) $('askDlg').showModal();
     if (fresh && !C.TEST_MODE && C.PAYMENT_URL) location.href = C.PAYMENT_URL;
   }
+  $('askLater').addEventListener('click', function () { $('askDlg').close(); $('contentLaterNote').hidden = false; $('contentLaterNote').focus(); });
   $('contentLater').addEventListener('click', function () { $('contentLaterNote').hidden = false; $('contentLaterNote').focus(); });
   $('copyLink').addEventListener('click', function () {
     var v = $('personalLink').value;

@@ -31,7 +31,7 @@
     var label = btn.textContent; busy = true; btn.disabled = true; btn.textContent = 'שולחים...'; $(errId).hidden = true; $(okId).hidden = true;
     run().then(function () { $(okId).textContent = okText; $(okId).hidden = false; $(okId).scrollIntoView({ block: 'center', behavior: 'smooth' }); return true; })
       .catch(function () { $(errId).textContent = 'השליחה לא הצליחה. מה שמילאתם נשאר כאן, ואפשר ללחוץ שוב על הכפתור.'; $(errId).hidden = false; })
-      .then(function () { busy = false; btn.disabled = false; btn.textContent = label; });
+      .then(function () { busy = false; btn.disabled = false; btn.textContent = btn.dataset.label || label; });
   }
   function fail(errId, text, focus) { $(errId).textContent = text; $(errId).hidden = false; if (focus) focus.focus(); }
 
@@ -41,7 +41,7 @@
     $('helloSub').textContent = 'העלון שלכם: ' + fam.title + '. כאן אפשר לשלוח לנו תכנים משלכם (לא חובה), להחליף מדורים, לשנות את העיצוב, לבקש תיקון ולמצוא את כל העלונים.';
     if (j.logo) { $('famLogo').src = j.logo; $('famLogo').alt = 'הלוגו של משפחת ' + fam.lastName; $('famLogo').hidden = false; }
     document.title = 'משפחת ' + fam.lastName + ' - העלון המשפחתי';
-    tabs(); content(); sections(); design(); fixes(); archive(j.archive || []);
+    tabs(); content(j.week); sections(); design(); fixes(); archive(j.archive || []);
   }
 
   /* ---------- לשוניות ---------- */
@@ -76,7 +76,8 @@
       img.src = url;
     });
   }
-  function content() {
+  function content(week) {
+    var sent = null;   // מה שכבר נשלח השבוע (מהשרת): הבסיס שעליו מוסיפים
     function words() { var t = $('cText').value.trim(); return t ? t.split(/\s+/).length : 0; }
     function max() { return C.photoLimit(words()); }
     function count(n) { return n === 1 ? 'תמונה אחת' : n + ' תמונות'; }
@@ -103,8 +104,9 @@
       if (photos.length) photos[0].same = false;
       photos.forEach(function (p, i) {
         var li = el('li', 'home-photo'), pic = el('div', 'pic'), im = el('img'); im.src = p.url; im.alt = 'תמונה ' + (i + 1);
+        if (p.path) pic.appendChild(el('span', 'was', 'כבר נשלחה'));
         var del = el('button', 'del', 'הסרה'); del.type = 'button'; del.setAttribute('aria-label', 'הסרת תמונה ' + (i + 1));
-        del.addEventListener('click', function () { URL.revokeObjectURL(p.url); photos.splice(i, 1); render(); });
+        del.addEventListener('click', function () { if (!p.path) URL.revokeObjectURL(p.url); photos.splice(i, 1); render(); });
         pic.appendChild(im); pic.appendChild(del);
         var cap = el('div', 'cap'), id = 'cap' + p.id, field = el('div', 'cap-field'), lab = el('label', '', 'כותרת לתמונה '); lab.htmlFor = id; lab.appendChild(el('span', 'opt', '(לא חובה)'));
         var ta = el('textarea'); ta.id = id; ta.value = p.cap; ta.addEventListener('input', function () { p.cap = ta.value; });
@@ -127,6 +129,29 @@
       return g;
     }
     var seq = 0;
+    // טוען לטופס את מה שכבר נשלח השבוע: הטקסט בתיבה, התמונות ברשימה. מכאן מוסיפים, משנים ושולחים שוב
+    function load(w) {
+      photos.forEach(function (p) { if (!p.path) URL.revokeObjectURL(p.url); });
+      photos = []; sent = w || null; $('cNotes').value = '';
+      $('cText').value = w ? w.text : '';
+      if (w) {
+        var joined = {};
+        (w.photoGroups || []).forEach(function (g) { g.slice(1).forEach(function (n) { joined[n] = true; }); });
+        w.photos.forEach(function (p, i) { photos.push({ id: ++seq, path: p.path, url: p.url, cap: p.caption || '', same: !!joined[i + 1] }); });
+        var n = w.photos.length, has = w.text ? (n ? 'טקסט ו' + (n === 1 ? 'תמונה אחת' : '-' + n + ' תמונות') : 'טקסט, בלי תמונות') : (n === 1 ? 'תמונה אחת, בלי טקסט' : n + ' תמונות, בלי טקסט');
+        $('cSent').textContent = 'השבוע כבר שלחתם לנו ' + has + '. מה ששלחתם מופיע כאן למטה. '
+          + (!w.text ? 'אפשר להוסיף עכשיו גם טקסט או עוד תמונות' : !n ? 'אפשר להוסיף עכשיו גם תמונות או לשנות את הטקסט' : 'אפשר להוסיף עוד תמונות או לשנות את הטקסט')
+          + ', וללחוץ שוב על הכפתור. נכין את העלון מחדש עם הכול.';
+      }
+      $('cSent').hidden = !w;
+      $('cSend').dataset.label = w ? 'שליחת התוספת לעלון' : 'שליחת התכנים לעלון';
+      if (!busy) $('cSend').textContent = $('cSend').dataset.label;
+      render();
+    }
+    function same() {   // האם מה שבטופס זהה למה שכבר נשלח
+      if (!sent || $('cText').value.trim() !== sent.text.trim() || photos.length !== sent.photos.length) return false;
+      return JSON.stringify(groups()) === JSON.stringify(sent.photoGroups || []) && photos.every(function (p, i) { return p.path === sent.photos[i].path && (p.same ? '' : p.cap.trim()) === (sent.photos[i].caption || ''); });
+    }
     $('cText').addEventListener('input', limit);
     $('pick').addEventListener('click', function () { $('file').click(); });
     $('file').addEventListener('change', function () {
@@ -141,15 +166,21 @@
       var text = $('cText').value.trim();
       if (!text && !photos.length) { fail('cErr', 'כדי לשלוח צריך לכתוב טקסט או להוסיף לפחות תמונה אחת.', $('cText')); return; }
       if (limit() > 0) { fail('cErr', $('photoLimit').textContent); $('photoLimit').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
-      var n = photos.length;
+      if (same()) { fail('cErr', 'זה בדיוק מה שכבר שלחתם לנו השבוע. כדי לשלוח שוב צריך להוסיף תמונה, להוסיף טקסט או לשנות משהו.'); return; }
+      var n = photos.length, more = !!sent;
       photos.forEach(function (p) { if (p.same) p.cap = ''; });
+      // התמונות שכבר נשלחו נשארות בשרת (keep), ורק החדשות עולות. הסדר: קודם הקיימות ואחריהן החדשות
+      var keep = photos.filter(function (p) { return p.path; }).map(function (p) { return { path: p.path, caption: p.cap.trim() }; });
+      var fresh = photos.filter(function (p) { return !p.path; });
+      photos = photos.filter(function (p) { return p.path; }).concat(fresh);
       submit($('cSend'), 'cErr', 'cOk', function () {
-        return post('content', { text: text, notes: $('cNotes').value.trim(), target: fam.contentTarget || '', targetName: fam.contentTargetName || '', photoGroups: groups() }, photos).then(function () {
-          photos.forEach(function (p) { URL.revokeObjectURL(p.url); }); photos = []; $('cText').value = ''; $('cNotes').value = ''; render();
+        return post('content', { text: text, notes: $('cNotes').value.trim(), target: fam.contentTarget || '', targetName: fam.contentTargetName || '', photoGroups: groups(), keep: keep }, fresh).then(function (j) {
+          load(j.week || { text: text, photoGroups: [], photos: [] });
         });
-      }, 'קיבלנו את התכנים שלכם' + (n ? ' ואת ' + (n === 1 ? 'התמונה' : n + ' התמונות') : '') + '. הם ישולבו בעלון הקרוב. תודה!');
+      }, (more ? 'קיבלנו את התוספת. ' : 'קיבלנו, תודה! ') + 'עכשיו יש לעלון שלכם ' + (text ? 'טקסט' : '') + (text && n ? ' ו' : '') + (n ? (n === 1 ? 'תמונה אחת' : (text ? '-' : '') + n + ' תמונות') : '')
+        + '. ' + (!text ? 'אם תרצו להוסיף גם כמה מילים, אפשר לעשות את זה כאן גם אחר כך.' : !n ? 'אם תרצו להוסיף גם תמונות, אפשר לעשות את זה כאן גם אחר כך.' : 'אם תרצו להוסיף עוד משהו, אפשר לעשות את זה כאן גם אחר כך.'));
     });
-    render();
+    load(week);
   }
 
   /* ---------- החלפת מדורים ---------- */

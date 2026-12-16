@@ -202,3 +202,12 @@ body.has-nav { padding-bottom: 96px; }
 .home-sub { margin: 26px 0 10px; font-size: 1.12rem; font-weight: 800; color: var(--heading); }
 @media (max-width: 759px) { .home-tabs .home-tab:first-child { grid-column: 1 / -1; } }
 @media (max-width: 559px) { #dBgGrid { grid-template-columns: 1fr 1fr; gap: 10px; } }
+
+/* 16.12: חלון קופץ בסוף ההרשמה, והודעת "כבר שלחתם השבוע" באזור האישי */
+.ask-dialog { width: min(520px, 100vw - 32px); border: 0; border-radius: 18px; padding: 24px 22px; background: var(--surface, #fff); color: var(--ink, #1f2d3d); box-shadow: 0 24px 60px rgba(9, 20, 38, .35); }
+.ask-dialog[open] { display: grid; gap: 12px; }
+.ask-dialog::backdrop { background: rgba(9, 20, 38, .6); }
+.ask-dialog h2 { margin: 0; font-size: 1.35rem; line-height: 1.3; }
+.ask-dialog p { margin: 0; }
+.home-sent { margin-top: 12px; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--sky-light, #eaf3fb); border: 1px solid #c5d9ec; font-weight: 600; }
+.home-photo .was { position: absolute; inset-block-end: 8px; inset-inline-start: 8px; background: rgba(31, 58, 95, .88); color: #fff; border-radius: 99px; padding: 3px 10px; font-size: .82rem; font-weight: 700; }
