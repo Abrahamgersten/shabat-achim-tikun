@@ -1,4 +1,5 @@
 /* עלון משפחתי - מחולל הכותרת של העלון.
+   16.12, אברהם: אין סגנון עם מסגרת סביב הכותרת (קו מתחת, מעל או בצד מותר). הגרסה שלפני: Docs/title_v4_2026-12-16_before_no_frames.js.bak
    גרסה 4 (14.12, אברהם: "הפונטים לא מספיק מודרנים ויפים"): טיפוגרפיה מודרנית ונקייה. בלי קו מתאר עבה, בלי תלת-ממד
    ובלי מדבקה לבנה. היופי בא מהגופן, מהניגוד בין "השבת של" הקטן לשם הגדול, מצבע ומקישוט דק. זוהר לבן רך מאחור שומר
    על קריאות על כל רקע. הגרסה הקודמת: Docs/title_v3_2026-12-14.js.bak
@@ -218,17 +219,10 @@
         fill: function (L) { return hgrad(x, L.main.x + L.main.w / 2, L.main.x - L.main.w / 2, [p.accent, '#c2417a', '#6a4bc4', '#1f7fb8']); },
         after: function (L) { spark(x, L.box.x1 + L.size * 0.16, L.box.y0 + L.size * 0.2, L.size * 0.12, p.accent); spark(x, L.box.x0 - L.size * 0.12, L.box.y1 - L.size * 0.2, L.size * 0.08, '#6a4bc4'); } });
     } },
-    // 5. תווית: השם עבה ונקי, והפתיח בתוך קפסולה
-    ribbon: { name: 'תווית נקייה', draw: function (x, t, p) {
-      basic(x, t, { main: F.rubik, top: F.mid, topFill: '#ffffff', ratio: 0.34, badge: true,
-        fill: function () { return p.main; },
-        before: function (L) {
-          var q = L.top; if (!q) return;
-          if (!L.row) q.y -= L.size * 0.08;
-          var h = q.size * 1.6, w = q.w + q.size * 1.3;
-          if (L.row) q.x += q.size * 0.6;
-          x.fillStyle = p.accent; x.beginPath(); x.roundRect(q.x - w / 2, q.y - q.size * 0.36 - h / 2, w, h, h / 2); x.fill();
-        } });
+    // 5. תווית (16.12, אברהם: בלי מסגרות): השם עבה ונקי, הפתיח בצבע המשני. הקפסולה סביב הפתיח הוסרה
+    ribbon: { name: 'עבה ונקי', draw: function (x, t, p) {
+      basic(x, t, { main: F.rubik, top: F.mid, topFill: p.accent, ratio: 0.34,
+        fill: function () { return p.main; } });
     } },
     // 6. צר ואלגנטי: סנס גבוה מאוד, מעבר צבעים עשיר
     tallhand: { name: 'צר וגבוה', draw: function (x, t, p) {
@@ -260,16 +254,12 @@
           x.save(); x.globalAlpha = 0.38; swash(x, b.x - b.w / 2 - s * 0.1, y + s * 0.05, b.x - b.w / 6, y - s * 0.07, b.x + b.w / 5, y + s * 0.09, b.x + b.w / 2 + s * 0.1, y - s * 0.04, s * 0.13, p.accent); x.restore();
         } });
     } },
-    // 10. לילה וזהב: כרטיס כהה מעוגל, שם בזהב
-    plaque: { name: 'לילה וזהב', draw: function (x, t, p) {
-      var o = { main: F.serifTall, top: F.light, ratio: 0.36 }, L = compose(x, t, o), b = L.box, px = L.size * 0.42, py = L.size * 0.2;
-      var w = b.x1 - b.x0 + px * 2, h = b.y1 - b.y0 + py * 2, rx = b.x0 - px, ry = b.y0 - py;
-      x.save(); x.shadowColor = 'rgba(0,0,0,.28)'; x.shadowBlur = 30; x.shadowOffsetY = 14;
-      x.fillStyle = vgrad(x, ry, ry + h, [shade(p.main, 9), shade(p.main, -8)]); x.beginPath(); x.roundRect(rx, ry, w, h, L.size * 0.24); x.fill(); x.restore();
-      x.strokeStyle = 'rgba(232,196,110,.75)'; x.lineWidth = 5; x.beginPath(); x.roundRect(rx + 22, ry + 22, w - 44, h - 44, L.size * 0.19); x.stroke();
-      if (L.top) write(x, L.top, o.top, '#fbf3df');
-      write(x, L.main, o.main, mainGrad(x, L, ['#fff2c4', '#f0cd74', '#d9a94a']));
-      spark(x, rx + px * 0.55, ry + h * 0.5, L.size * 0.08, '#f0cd74'); spark(x, rx + w - px * 0.55, ry + h * 0.5, L.size * 0.08, '#f0cd74');
+    // 10. סריף וזהב (16.12, אברהם: "תסיר את המסגרת"): היה כרטיס כהה מעוגל עם קו זהב מסביב. עכשיו בלי כרטיס ובלי מסגרת:
+    // שם בזהב כהה, פתיח בצבע הראשי וניצוץ מכל צד. המפתח plaque נשאר בשביל הזמנות קיימות וברירת המחדל של עיצוב 3
+    plaque: { name: 'סריף וזהב', draw: function (x, t, p) {
+      basic(x, t, { main: F.serifTall, top: F.light, topFill: p.main, ratio: 0.36,
+        fill: function (L) { return mainGrad(x, L, ['#c99a3a', '#8a5f10', '#b98a2c', '#6f4a08']); },
+        after: function (L) { var b = L.box, s = L.size, y = (b.y0 + b.y1) / 2; spark(x, b.x0 - s * 0.2, y, s * 0.08, p.accent); spark(x, b.x1 + s * 0.2, y, s * 0.08, p.accent); } });
     } }
   };
   /* ---------- ילדותיים (14.12, אברהם: "יותר פונטים ילדותיים") ---------- */
