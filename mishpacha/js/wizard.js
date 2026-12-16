@@ -397,7 +397,7 @@
   }
   $('next').addEventListener('click', function () { if (!valid()) return; if (cur === 'summary') send(); else go(1); });
   $('back').addEventListener('click', function () { go(-1); });
-  document.querySelector('[data-next]').addEventListener('click', function () { show('details'); $('first').focus(); });
+  [].forEach.call(document.querySelectorAll('[data-next]'), function (b) { b.addEventListener('click', function () { show('details'); $('first').focus(); }); });
 
   try { var tk = localStorage.getItem(TOKEN_KEY); if (tk) { $('homeLink').href = homeUrl(tk); $('homeLink').hidden = false; } } catch (e) {}
   var doneInfo = null; try { doneInfo = JSON.parse(sessionStorage.getItem(DONE_KEY) || 'null'); } catch (e) {}
