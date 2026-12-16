@@ -102,7 +102,8 @@
     var n = window.FamilyLogo.words(st.logoText).length, lok = n >= 1 && n <= C.MAX_LOGO_WORDS;
     mark('logoText', lok, n ? 'כתבתם ' + n + ' מילים. בלוגו אפשר עד ' + C.MAX_LOGO_WORDS + ' מילים, כדי שהוא יישאר ברור וקריא.' : 'נא לכתוב את המילים שיופיעו בלוגו.');
     if (!lok) bad.push('logoText');
-    if (bad.length) { var firstBad = FIELDS.concat(['city']).filter(function (f) { return bad.indexOf(f) >= 0; })[0]; $(firstBad).focus(); return false; }
+    if (C.MARKETING_REQUIRED && $('marketing')) { var mok = !!st.marketing; mark('marketing', mok); if (!mok) bad.push('marketing'); }   // אברהם 16.12: חובה לאשר קבלת מיילים
+    if (bad.length) { var firstBad = FIELDS.concat(['city', 'marketing']).filter(function (f) { return bad.indexOf(f) >= 0; })[0]; $(firstBad).focus(); return false; }
     return true;
   }
 
@@ -289,7 +290,8 @@
     var m = $('marketing'); if (!m) return;
     $('marketingText').textContent = C.MARKETING_CONSENT;
     m.checked = !!st.marketing;
-    m.addEventListener('change', function () { st.marketing = m.checked; save(); });
+    if (C.MARKETING_REQUIRED) { m.required = true; m.setAttribute('aria-required', 'true'); if ($('marketingReq')) $('marketingReq').hidden = false; }
+    m.addEventListener('change', function () { st.marketing = m.checked; save(); if (m.checked) mark('marketing', true); });
   })();
 
   function drawSummary() {

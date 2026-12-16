@@ -12,9 +12,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Bellefair&family=Bona+Nova:wght@700&family=David+Libre:wght@700&family=Gveret+Levin&family=Noto+Serif+Hebrew:wght@900&family=Fredoka:wght@700&family=Frank+Ruhl+Libre:wght@500;900&family=Heebo:wght@400;500;700;800&family=Karantina:wght@700&family=Playpen+Sans+Hebrew:wght@800&family=Rubik:wght@500;800&family=Rubik+Bubbles&family=Rubik+Wet+Paint&family=Secular+One&family=Suez+One&family=Varela+Round&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/base.css?v=24">
-<link rel="stylesheet" href="css/family.css?v=24">
-<link rel="stylesheet" href="css/wow.css?v=24">
+<link rel="stylesheet" href="css/base.css?v=25">
+<link rel="stylesheet" href="css/family.css?v=25">
+<link rel="stylesheet" href="css/wow.css?v=25">
 </head>
 <body class="fam">
 <a class="skip-link" href="#main">דלגו לתוכן הראשי</a>
@@ -31,89 +31,120 @@
 
 <main id="main">
 
-  <!-- פתיחה (16.12: "שולחן השבת" - css/wow.css, js/intro.js; הנוסחים שמשתנים ב-config.js: intro) -->
+  <!-- פתיחה (16.12, סבב שני: "הבמה" - css/wow.css, js/intro.js; הנוסחים שמשתנים ב-config.js: intro) -->
   <section class="step" data-step="intro">
 
-    <div class="tbl-hero">
-      <div class="wrap wrap-wide tbl-hero-grid">
-        <div class="tbl-copy">
-          <h1 class="tbl-h1"><span class="kin"><span>עלון שבת אישי,</span></span> <span class="kin kin-2"><span>רק של <em class="mark">המשפחה שלכם</em></span></span></h1>
-          <p class="tbl-sub">בוחרים עיצוב, לוגו ומדורים שהילדים אוהבים, ובכל שבוע מחכה לכם עלון חדש לשולחן השבת.</p>
-          <button class="btn btn-primary btn-lg tbl-cta" type="button" data-next>מתחילים לעצב את העלון שלנו</button>
+    <!-- הבמה: העלון עצמו, גדול, ושם המשפחה שמקלידים מופיע עליו -->
+    <div class="stage" id="stage">
+      <div class="stage-deco" aria-hidden="true">
+        <i class="sun"></i><i class="blob blob-1"></i><i class="blob blob-2"></i>
+        <i class="bit bit-1"></i><i class="bit bit-2"></i><i class="bit bit-3"></i><i class="bit bit-4"></i><i class="bit bit-5"></i><i class="bit bit-6"></i><i class="bit bit-7"></i><i class="bit bit-8"></i>
+      </div>
+      <div class="wrap wrap-wide stage-grid">
+        <div class="stage-copy">
+          <h1 class="stage-h1" id="heroH1"><span class="kin"><span>עלון שבת אישי,</span></span><br class="br-d"> <span class="kin kin-2"><span>רק של</span></span> <span class="kin kin-3"><span><em class="mark" id="heroWho">המשפחה שלכם</em></span></span></h1>
+          <p class="stage-sub">בוחרים עיצוב, לוגו ומדורים שהילדים אוהבים, ובכל שבוע מחכה לכם עלון חדש לשולחן השבת.</p>
+          <div class="name-box">
+            <label for="tryName">כתבו כאן את שם המשפחה שלכם, וראו אותו על העלון:</label>
+            <input id="tryName" type="text" autocomplete="family-name" maxlength="18" inputmode="text" enterkeyhint="done">
+          </div>
+          <div class="cta-block">
+            <button class="btn btn-primary btn-lg cta cta-main" type="button" data-next data-cta="hero">גם אני רוצה עלון אישי למשפחה שלי</button>
+            <p class="cta-note" id="heroNote" hidden></p>
+          </div>
         </div>
-        <div class="tbl-sheets" aria-hidden="true">
-          <img class="sheet sheet-3" src="assets/designs/g3-p1.webp" alt="" width="1287" height="910">
-          <img class="sheet sheet-2" src="assets/designs/g1-p1.webp?v=2" alt="" width="1287" height="910">
-          <img class="sheet sheet-1" src="assets/designs/g4-p1.webp" alt="" width="1287" height="910" fetchpriority="high">
-          <span class="tbl-glow"></span>
+        <div class="leaf" id="leaf">
+          <div class="leaf-tilt" id="leafTilt" aria-hidden="true">
+            <img class="leaf-p2" id="leafBack" src="assets/designs/g4-p2.webp" alt="" width="1287" height="910">
+            <div class="leaf-p1">
+              <img id="leafImg" src="assets/designs/g4-p1.webp" alt="" width="1287" height="910" fetchpriority="high">
+              <div class="leaf-label" id="leafLabel" data-label="0"></div>
+            </div>
+          </div>
+          <div class="leaf-picks" id="leafPicks" role="group" aria-label="באיזה עיצוב לראות את העלון"></div>
+          <p class="visually-hidden" id="leafSay" aria-live="polite"></p>
         </div>
       </div>
     </div>
 
-    <!-- השם שלכם בראש העלון: מצויר באותו מחולל של שלב הכותרת (title.js) -->
-    <div class="wrap try" id="try">
-      <h2 class="intro-h" data-rise>כתבו את שם המשפחה, וראו אותו בראש העלון</h2>
-      <div class="try-row" data-rise>
-        <label class="try-label" for="tryName">שם המשפחה שלכם</label>
-        <input id="tryName" type="text" autocomplete="family-name" maxlength="18" inputmode="text">
-      </div>
-      <div class="try-strip" id="tryStrip" aria-live="polite" data-rise>
-        <p class="try-empty" id="tryEmpty">כאן יופיע שם העלון שלכם, בשלושה סגנונות לדוגמה.</p>
-      </div>
-      <button class="btn btn-outline try-go" type="button" id="tryGo" hidden>ממשיכים לעצב עם השם הזה</button>
-    </div>
-
-    <!-- ארבעת העיצובים: התמונות והשמות מ-config.js (designs) -->
-    <div class="designs-band">
+    <!-- המדורים: דוגמאות אמיתיות מהעלונים (data.js), הרשימה ב-config.js: intro.gallery -->
+    <div class="band band-sun gal-band">
       <div class="wrap wrap-wide">
-        <h2 class="intro-h" data-rise>ארבעה עיצובים, ואתם בוחרים את שלכם</h2>
+        <h2 class="intro-h" data-rise>מדורים שהילדים מחכים להם בכל שבוע</h2>
+        <p class="intro-p" data-rise>אתם בוחרים עד <span id="maxSections">4</span> מדורים שהילדים שלכם אוהבים, ואנחנו כותבים אותם מחדש בכל שבוע.</p>
+      </div>
+      <div class="gal" id="gal" data-rise><ul class="gal-track" id="galTrack"></ul></div>
+      <button class="btn-text gal-pause" type="button" id="galPause" aria-pressed="false">לעצור את התנועה של הדוגמאות</button>
+      <div class="wrap cta-row" data-rise><button class="btn btn-navy btn-lg cta" type="button" data-next data-cta="gallery">אני רוצה לבחור מדורים לילדים שלי</button></div>
+    </div>
+
+    <!-- ארבעת העיצובים: התמונות והשמות מ-config.js (designs), והשם שהוקלד על כל אחד -->
+    <div class="band band-paper designs-band">
+      <div class="wrap wrap-wide">
+        <h2 class="intro-h" data-rise>ארבעה עיצובים, והשם שלכם על כל אחד מהם</h2>
         <p class="intro-p" data-rise>אלה עלונים אמיתיים שיצאו מאיתנו. בהמשך תבחרו אחד מהם, ותוכלו להגדיל כל דוגמה.</p>
-        <ul class="sheet-rail" id="designRail" tabindex="0" aria-label="דוגמאות של ארבעת העיצובים"></ul>
+        <ul class="duo-rail" id="designRail" tabindex="0" aria-label="דוגמאות של ארבעת העיצובים"></ul>
+        <div class="cta-row" data-rise><button class="btn btn-primary btn-lg cta" type="button" data-next data-cta="designs">אני רוצה לבחור עיצוב לעלון שלנו</button></div>
       </div>
     </div>
 
-    <div class="wrap how3">
-      <h2 class="intro-h" data-rise>איך זה עובד?</h2>
-      <ol class="how3-list">
-        <li data-rise><span class="how3-n" aria-hidden="true">1</span><div><h3>מעצבים את העלון</h3><p>בוחרים שם, לוגו, עיצוב ומדורים. זה לוקח כמה דקות.</p></div></li>
-        <li data-rise><span class="how3-n" aria-hidden="true">2</span><div><h3>אם רוצים, שולחים משהו משלכם</h3><p>תמונות וכמה מילים על מה שהיה אצלכם השבוע. זו לא חובה: גם בלי זה תקבלו עלון מלא מהמדורים שלנו.</p></div></li>
-        <li data-rise><span class="how3-n" aria-hidden="true">3</span><div><h3>מקבלים עלון לפני שבת</h3><p>העלון מגיע מוכן להדפסה, וגם עותק דיגיטלי נשמר לכם באזור האישי.</p></div></li>
-      </ol>
-    </div>
-
-    <div class="inside-band">
-      <div class="wrap inside">
-        <h2 class="intro-h" data-rise>מה יש בתוך העלון?</h2>
-        <div class="inside-grid">
-          <div class="note note-ours" data-rise>
-            <h3>מדורים שאנחנו כותבים בכל שבוע</h3>
-            <p>אתם בוחרים עד <span id="maxSections">4</span> מדורים שהילדים שלכם אוהבים, והם מתחדשים בכל שבוע.</p>
-            <ul class="chips" id="sectionChips"></ul>
-          </div>
-          <div class="note note-yours" data-rise>
-            <h3>ומה שקרה אצלכם בבית</h3>
-            <p>אם תרצו, נכניס לעלון גם תמונות וסיפורים מהשבוע שלכם. כמה רעיונות:</p>
-            <ul class="note-list" id="ideaList"></ul>
+    <!-- שולחן השבת: העלון נפתח על השולחן, ולידו שלושת הצעדים -->
+    <div class="band band-night table-band">
+      <div class="wrap wrap-wide table-grid">
+        <div class="table-copy">
+          <h2 class="intro-h" data-rise>כך זה נראה על שולחן השבת שלכם</h2>
+          <ol class="how3-list">
+            <li data-rise><span class="how3-n" aria-hidden="true">1</span><div><h3>מעצבים את העלון</h3><p>בוחרים שם, לוגו, עיצוב ומדורים. זה לוקח כמה דקות.</p></div></li>
+            <li data-rise><span class="how3-n" aria-hidden="true">2</span><div><h3>אם רוצים, שולחים משהו משלכם</h3><p>תמונות וכמה מילים על מה שהיה אצלכם השבוע. זו לא חובה: גם בלי זה תקבלו עלון מלא מהמדורים שלנו.</p></div></li>
+            <li data-rise><span class="how3-n" aria-hidden="true">3</span><div><h3>מקבלים עלון לפני שבת</h3><p>העלון מגיע מוכן להדפסה, וגם עותק דיגיטלי נשמר לכם באזור האישי.</p></div></li>
+          </ol>
+          <div class="cta-row cta-row-start" data-rise><button class="btn btn-primary btn-lg cta" type="button" data-next data-cta="table">אני רוצה עלון כזה על שולחן השבת שלנו</button></div>
+        </div>
+        <div class="spread" id="spread" aria-hidden="true">
+          <div class="spread-in">
+            <div class="spread-p1"><img src="assets/designs/g3-p1.webp" alt="" width="1287" height="910" loading="lazy"><div class="leaf-label" data-label="1" data-box="9,2,32"></div></div>
+            <img class="spread-p2" src="assets/designs/g3-p2.webp" alt="" width="1287" height="910" loading="lazy">
           </div>
         </div>
       </div>
     </div>
 
-    <div class="wrap plans-intro">
-      <h2 class="intro-h" data-rise>המסלולים</h2>
-      <p class="intro-p" id="plansNote" data-rise hidden></p>
-      <ul class="price-list" id="priceList"></ul>
+    <!-- מה שקרה אצלכם בבית: הרעיונות מ-config.js (ideas) -->
+    <div class="band band-mint yours-band">
+      <div class="wrap wrap-wide">
+        <h2 class="intro-h" data-rise>ובעלון גם מה שקרה אצלכם בבית</h2>
+        <p class="intro-p" data-rise>אם תרצו, נכניס לעלון גם תמונות וסיפורים מהשבוע שלכם. הנה כמה רעיונות:</p>
+        <ul class="stickies" id="ideaList"></ul>
+        <div class="cta-row" data-rise><button class="btn btn-navy btn-lg cta" type="button" data-next data-cta="yours">אני רוצה עלון עם הסיפורים של המשפחה שלנו</button></div>
+      </div>
     </div>
 
-    <div class="wrap faq" id="faqWrap" hidden>
-      <h2 class="intro-h" data-rise>שאלות ששואלים אותנו</h2>
-      <div class="faq-list" id="faqList"></div>
+    <div class="band band-paper plans-intro">
+      <div class="wrap">
+        <h2 class="intro-h" data-rise>כמה זה עולה?</h2>
+        <p class="intro-p" id="plansNote" data-rise hidden></p>
+        <ul class="price-list" id="priceList"></ul>
+        <div class="cta-row" data-rise><button class="btn btn-primary btn-lg cta" type="button" data-next data-cta="plans">גם אני רוצה עלון אישי למשפחה שלי</button></div>
+      </div>
+    </div>
+
+    <div class="band band-paper faq" id="faqWrap" hidden>
+      <div class="wrap">
+        <h2 class="intro-h" data-rise>שאלות ששואלים אותנו</h2>
+        <div class="faq-list" id="faqList"></div>
+        <div class="cta-row cta-row-start" data-rise><button class="btn btn-navy btn-lg cta" type="button" data-next data-cta="faq">הבנתי, אני רוצה להתחיל לעצב</button></div>
+      </div>
     </div>
 
     <div class="closing">
       <div class="wrap closing-in" data-rise>
         <h2 class="intro-h">העלון של המשפחה שלכם מחכה שתעצבו אותו</h2>
-        <button class="btn btn-primary btn-lg" type="button" data-next>מתחילים לעצב את העלון שלנו</button>
+        <button class="btn btn-primary btn-lg cta cta-main" type="button" data-next data-cta="closing">גם אני רוצה עלון אישי למשפחה שלי</button>
+      </div>
+      <div class="closing-fan" aria-hidden="true">
+        <img class="fan fan-1" src="assets/designs/g1-p1.webp?v=3" alt="" width="1287" height="910" loading="lazy">
+        <img class="fan fan-2" src="assets/designs/g2-p1.webp" alt="" width="1287" height="910" loading="lazy">
+        <img class="fan fan-3" src="assets/designs/g4-p1.webp" alt="" width="1287" height="910" loading="lazy">
       </div>
     </div>
   </section>
@@ -152,7 +183,8 @@
           <p class="field-error" id="email_err" hidden>נא לכתוב כתובת מייל מלאה, למשל name@gmail.com.</p>
         </div>
         <div class="field field-wide">
-          <label class="fam-check" for="marketing"><input id="marketing" type="checkbox"> <span id="marketingText"></span></label>
+          <label class="fam-check" for="marketing"><input id="marketing" type="checkbox" aria-describedby="marketing_err"> <span><span id="marketingText"></span> <span class="req" id="marketingReq" aria-hidden="true" hidden>*</span></span></label>
+          <p class="field-error" id="marketing_err" hidden>כדי להמשיך צריך לאשר קבלת מיילים מאיתנו. אפשר להסיר את הכתובת בכל רגע, בלחיצה אחת.</p>
         </div>
         <div class="field field-wide">
           <label for="title">שם העלון <span class="req" aria-hidden="true">*</span></label>
@@ -374,15 +406,15 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="js/config.js?v=24"></script>
-<script src="js/data.js?v=24"></script>
-<script src="js/placement.js?v=24"></script>
-<script src="js/sections.js?v=24"></script>
-<script src="js/logo_wow.js?v=24"></script>
-<script src="js/logo_photo.js?v=24"></script>
-<script src="js/logo.js?v=24"></script>
-<script src="js/title.js?v=24"></script>
-<script src="js/wizard.js?v=24"></script>
-<script src="js/intro.js?v=24"></script>
+<script src="js/config.js?v=25"></script>
+<script src="js/data.js?v=25"></script>
+<script src="js/placement.js?v=25"></script>
+<script src="js/sections.js?v=25"></script>
+<script src="js/logo_wow.js?v=25"></script>
+<script src="js/logo_photo.js?v=25"></script>
+<script src="js/logo.js?v=25"></script>
+<script src="js/title.js?v=25"></script>
+<script src="js/wizard.js?v=25"></script>
+<script src="js/intro.js?v=25"></script>
 </body>
 </html>
