@@ -29,9 +29,9 @@ window.FAMILY = {
   // ארבעת העיצובים. התמונות של g1-g3 הן מעלונים אמיתיים (PDF עם הפונטים שלנו), ושל g4 מהתבנית.
   // ארבעת העיצובים. fixedBg: true = העיצוב החדש, שהרקע שלו קבוע ולא בוחרים לו רקע.
   designs: [
-    { id: 'g1', name: 'עננים', hint: 'כותרות המדורים בבועות ענן', img: 'assets/designs/g1-p1.webp?v=3', img2: 'assets/designs/g1-p2.webp?v=3', label: [5, 1, 38] },
-    { id: 'g2', name: 'מגילה', hint: 'שם העלון על מגילה, כותרות בסרטים', img: 'assets/designs/g2-p1.webp', img2: 'assets/designs/g2-p2.webp', plainTitle: true, label: [10, 8, 31] },
-    { id: 'g3', name: 'פרחים', hint: 'עיגולים, עלים ופרחים', img: 'assets/designs/g3-p1.webp', img2: 'assets/designs/g3-p2.webp', label: [9, 2, 32] },
+    { id: 'g1', name: 'עננים', hint: 'כותרות המדורים בבועות ענן', img: 'assets/designs/g1-p1.webp?v=4', img2: 'assets/designs/g1-p2.webp?v=4', label: [5, 1, 38] },
+    { id: 'g2', name: 'מגילה', hint: 'שם העלון על מגילה, כותרות בסרטים', img: 'assets/designs/g2-p1.webp?v=4', img2: 'assets/designs/g2-p2.webp?v=4', plainTitle: true, label: [10, 8, 31] },
+    { id: 'g3', name: 'פרחים', hint: 'עיגולים, עלים ופרחים', img: 'assets/designs/g3-p1.webp?v=4', img2: 'assets/designs/g3-p2.webp?v=4', label: [9, 2, 32] },
     { id: 'g4', name: 'נוף מצויר', hint: 'העיצוב החדש: שלטי עץ ונוף מצויר', img: 'assets/designs/g4-p1.webp', img2: 'assets/designs/g4-p2.webp', fixedBg: true, isNew: true, label: [8, 6, 30] }
   ],
   backgrounds: [
