@@ -12,9 +12,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Bellefair&family=Bona+Nova:wght@700&family=David+Libre:wght@700&family=Gveret+Levin&family=Noto+Serif+Hebrew:wght@900&family=Fredoka:wght@700&family=Frank+Ruhl+Libre:wght@500;900&family=Heebo:wght@400;500;700;800&family=Karantina:wght@700&family=Playpen+Sans+Hebrew:wght@800&family=Rubik:wght@500;800&family=Rubik+Bubbles&family=Rubik+Wet+Paint&family=Secular+One&family=Suez+One&family=Varela+Round&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/base.css?v=28">
-<link rel="stylesheet" href="css/family.css?v=28">
-<link rel="stylesheet" href="css/wow.css?v=28">
+<link rel="stylesheet" href="css/base.css?v=29">
+<link rel="stylesheet" href="css/family.css?v=29">
+<link rel="stylesheet" href="css/wow.css?v=29">
 </head>
 <body class="fam">
 <a class="skip-link" href="#main">דלגו לתוכן הראשי</a>
@@ -82,15 +82,16 @@
       </ol>
     </div>
 
+    <!-- המדורים: שורה נעה של דוגמאות אמיתיות (data.js); הרשימה ב-config.js: intro.gallery. אברהם 16.12: במקום רשימת השמות -->
     <div class="inside-band">
       <div class="wrap inside">
         <h2 class="intro-h" data-rise>מה יש בתוך העלון?</h2>
-        <div class="inside-grid">
-          <div class="note note-ours" data-rise>
-            <h3>מדורים שאנחנו כותבים בכל שבוע</h3>
-            <p>אתם בוחרים עד <span id="maxSections">4</span> מדורים שהילדים שלכם אוהבים, והם מתחדשים בכל שבוע.</p>
-            <ul class="chips" id="sectionChips"></ul>
-          </div>
+        <p class="intro-p" data-rise>מדורים שאנחנו כותבים בכל שבוע. אתם בוחרים עד <span id="maxSections">4</span> מדורים שהילדים שלכם אוהבים, והם מתחדשים בכל שבוע.</p>
+      </div>
+      <div class="gal" id="gal" data-rise><ul class="gal-track" id="galTrack"></ul></div>
+      <button class="btn-text gal-pause" type="button" id="galPause" aria-pressed="false">לעצור את התנועה של הדוגמאות</button>
+      <div class="wrap inside">
+        <div class="inside-solo">
           <div class="note note-yours" data-rise>
             <h3>ומה שקרה אצלכם בבית</h3>
             <p>אם תרצו, נכניס לעלון גם תמונות וסיפורים מהשבוע שלכם. כמה רעיונות:</p>
@@ -379,15 +380,15 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="js/config.js?v=28"></script>
-<script src="js/data.js?v=28"></script>
-<script src="js/placement.js?v=28"></script>
-<script src="js/sections.js?v=28"></script>
-<script src="js/logo_wow.js?v=28"></script>
-<script src="js/logo_photo.js?v=28"></script>
-<script src="js/logo.js?v=28"></script>
-<script src="js/title.js?v=28"></script>
-<script src="js/wizard.js?v=28"></script>
-<script src="js/intro.js?v=28"></script>
+<script src="js/config.js?v=29"></script>
+<script src="js/data.js?v=29"></script>
+<script src="js/placement.js?v=29"></script>
+<script src="js/sections.js?v=29"></script>
+<script src="js/logo_wow.js?v=29"></script>
+<script src="js/logo_photo.js?v=29"></script>
+<script src="js/logo.js?v=29"></script>
+<script src="js/title.js?v=29"></script>
+<script src="js/wizard.js?v=29"></script>
+<script src="js/intro.js?v=29"></script>
 </body>
 </html>

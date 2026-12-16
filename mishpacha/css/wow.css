@@ -253,3 +253,23 @@
 /* כפתור אחרי כל חלק בדף הפתיחה (v28) */
 .mid-cta { margin-top: 30px; text-align: center; }
 .mid-cta .btn { max-width: 100%; white-space: normal; }
+
+/* שורת המדורים הנעה (v29) */
+.gal { margin-top: 24px; padding-block: 14px 24px; overflow-x: auto; }
+.gal.is-moving { overflow: hidden; }
+.gal-track { list-style: none; margin: 0; padding: 0 16px; display: flex; width: max-content; }
+.gal.is-moving .gal-track { padding: 0; }
+.gal-card { flex: none; width: 204px; margin-inline-end: 20px; background: #fff; border-radius: 12px; padding: 10px 10px 13px; box-shadow: var(--sheet-shadow); transform: rotate(-1.2deg); }
+.gal-card:nth-child(even) { transform: rotate(1.1deg) translateY(10px); }
+.gal-card:nth-child(3n) { transform: rotate(-.5deg) translateY(4px); }
+.gal-card img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: top; border-radius: 8px; background: #f1f4f9; }
+.gal-card strong { display: block; margin-top: 10px; text-align: center; font-family: var(--display); font-weight: 800; font-size: 1.08rem; color: var(--navy); }
+@media (min-width: 900px) { .gal-card { width: 244px; margin-inline-end: 26px; } }
+.gal-pause { display: none; margin: 4px auto 0; color: var(--navy); }
+.gal.is-moving + .gal-pause { display: block; }
+.gal.is-moving.is-paused .gal-track { animation-play-state: paused; }
+.inside-solo { max-width: 640px; margin: 26px auto 0; }
+.inside-solo .note-yours { margin-top: 0; transform: none; }
+@media (hover: hover) and (pointer: fine) { .gal.is-moving:hover .gal-track { animation-play-state: paused; } }
+@media (prefers-reduced-motion: no-preference) { .gal.is-moving .gal-track { animation: gal-move 80s linear infinite; } }
+@keyframes gal-move { to { transform: translateX(50%); } }

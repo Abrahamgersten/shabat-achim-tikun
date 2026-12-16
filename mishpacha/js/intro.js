@@ -18,8 +18,28 @@
   });
 
   /* מה יש בעלון */
-  var chips = $('sectionChips');
-  if (chips) (I.sections || []).forEach(function (s) { chips.appendChild(el('li', '', s)); });
+  /* שורת המדורים: דוגמאות אמיתיות מהעלונים, נעה לבד (אברהם 16.12) */
+  var track = $('galTrack'), SD = window.SECTIONS_DATA, still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (track && SD && SD.sections) {
+    var hide = C.HIDDEN_SECTIONS || [], byKey = {};
+    SD.sections.forEach(function (s) { byKey[s.key] = s; });
+    var cards = (I.gallery || []).filter(function (k) { return byKey[k] && hide.indexOf(k) < 0; }).map(function (k) { return byKey[k]; });
+    var card = function (s, copy) {
+      var li = el('li', 'gal-card'); if (copy) li.setAttribute('aria-hidden', 'true');
+      var i = el('img'); i.loading = 'lazy'; i.decoding = 'async'; i.alt = copy ? '' : 'דוגמה למדור ' + s.name; i.width = 420; i.height = 525; i.src = 'assets/sections/thumbs/' + s.imgs[0] + '.webp';
+      li.appendChild(i); li.appendChild(el('strong', '', s.name)); return li;
+    };
+    cards.forEach(function (s) { track.appendChild(card(s, false)); });
+    if (!still && cards.length > 4) {            /* עותק שני, כדי שהשורה תנוע בלי הפסקה */
+      cards.forEach(function (s) { track.appendChild(card(s, true)); });
+      $('gal').classList.add('is-moving');
+    }
+  }
+  var gp = $('galPause');
+  if (gp) gp.addEventListener('click', function () {
+    var on = $('gal').classList.toggle('is-paused'); gp.setAttribute('aria-pressed', on ? 'true' : 'false');
+    gp.textContent = on ? 'להמשיך את התנועה של הדוגמאות' : 'לעצור את התנועה של הדוגמאות';
+  });
   if ($('maxSections') && C.MAX_SECTIONS) $('maxSections').textContent = C.MAX_SECTIONS;
   var ideas = $('ideaList');
   if (ideas) (C.ideas || []).slice(0, I.ideasShown || 4).forEach(function (s) { ideas.appendChild(el('li', '', s)); });
