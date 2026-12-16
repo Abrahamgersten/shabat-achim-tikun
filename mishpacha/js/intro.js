@@ -9,7 +9,9 @@
   var designs = C.designs || [];
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-  function img(src, alt, lazy) { var i = el('img'); i.src = src; i.alt = alt || ''; i.width = 1287; i.height = 910; if (lazy) i.loading = 'lazy'; return i; }
+  /* בדף הפתיחה מוצגות הגרסאות הקלות של הדוגמאות (‎-m.webp, רוחב 960). loading נקבע לפני src, אחרת התמונה נטענת מיד */
+  function light(src) { return String(src || '').replace(/\.webp/, '-m.webp'); }
+  function img(src, alt, lazy) { var i = el('img'); if (lazy) i.loading = 'lazy'; i.decoding = 'async'; i.alt = alt || ''; i.width = 960; i.height = 679; i.src = light(src); return i; }
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var sample = I.sampleName || 'ישראלי';
 
@@ -41,7 +43,7 @@
     var cards = (I.gallery || []).filter(function (k) { return byKey[k] && hide.indexOf(k) < 0; }).map(function (k) { return byKey[k]; });
     var card = function (s, copy) {
       var li = el('li', 'gal-card'); if (copy) li.setAttribute('aria-hidden', 'true');
-      var i = el('img'); i.src = 'assets/sections/thumbs/' + s.imgs[0] + '.webp'; i.alt = copy ? '' : 'דוגמה למדור ' + s.name; i.loading = 'lazy'; i.width = 420; i.height = 525;
+      var i = el('img'); i.loading = 'lazy'; i.decoding = 'async'; i.alt = copy ? '' : 'דוגמה למדור ' + s.name; i.width = 420; i.height = 525; i.src = 'assets/sections/thumbs/' + s.imgs[0] + '.webp';
       li.appendChild(i); li.appendChild(el('strong', '', s.name)); return li;
     };
     cards.forEach(function (s) { track.appendChild(card(s, false)); });
@@ -163,10 +165,10 @@
     var pre = new Image();
     pre.onload = pre.onerror = function () {
       if (cur !== i) return;
-      leafImg.src = d.img; if (leafBack && d.img2) leafBack.src = d.img2;
+      leafImg.src = light(d.img); if (leafBack && d.img2) leafBack.src = light(d.img2);
       if (tilt && !reduce) { tilt.classList.remove('swap'); void tilt.offsetWidth; tilt.classList.add('swap'); }
     };
-    pre.src = d.img;
+    pre.src = light(d.img);
   }
   if (picks && leafImg) {
     designs.forEach(function (d, i) {
