@@ -60,6 +60,12 @@
       });
     });
     select(location.hash === '#archive' ? 'archive' : 'content');
+    // מגיעים מהחלון הקופץ או מהכפתור בסוף ההרשמה (#content): קופצים ישר לטופס, ולא נשארים בראש הדף (אברהם 17.12)
+    if (location.hash === '#content') setTimeout(function () {
+      var h = $('p-content').querySelector('h2');
+      $('p-content').scrollIntoView({ block: 'start', behavior: 'auto' });
+      h.focus({ preventScroll: true });
+    }, 60);
   }
 
   /* ---------- שליחת תכנים ---------- */
