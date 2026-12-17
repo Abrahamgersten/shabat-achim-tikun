@@ -26,9 +26,9 @@ window.SCHOOL = {
 
   // ארבעת העיצובים (אותם ארבעה של הטופס של דוד, ג'אנר 1-4). fixedBg: לעיצוב הזה אין בחירת רקע, והדמויות בו קבועות
   designs: [
-    { id: 'g1', genre: 1, name: 'עננים', hint: 'כותרות המדורים בבועות ענן', img: 'assets/designs/g1-p1.webp?v=5', img2: 'assets/designs/g1-p2.webp?v=5' },
-    { id: 'g2', genre: 2, name: 'מגילה', hint: 'שם העלון על מגילה, כותרות בסרטים', img: 'assets/designs/g2-p1.webp?v=5', img2: 'assets/designs/g2-p2.webp?v=5' },
-    { id: 'g3', genre: 3, name: 'פרחים', hint: 'עיגולים, עלים ופרחים', img: 'assets/designs/g3-p1.webp?v=5', img2: 'assets/designs/g3-p2.webp?v=5' },
+    { id: 'g1', genre: 1, name: 'עננים', hint: 'כותרות המדורים בבועות ענן', img: 'assets/designs/g1-p1.webp?v=6', img2: 'assets/designs/g1-p2.webp?v=6' },
+    { id: 'g2', genre: 2, name: 'מגילה', hint: 'שם העלון על מגילה, כותרות בסרטים', img: 'assets/designs/g2-p1.webp?v=6', img2: 'assets/designs/g2-p2.webp?v=6' },
+    { id: 'g3', genre: 3, name: 'פרחים', hint: 'עיגולים, עלים ופרחים', img: 'assets/designs/g3-p1.webp?v=6', img2: 'assets/designs/g3-p2.webp?v=6' },
     { id: 'g4', genre: 4, name: 'נוף מצויר', hint: 'העיצוב החדש: שלטי עץ ונוף מצויר', img: 'assets/designs/g4-p1.webp', img2: 'assets/designs/g4-p2.webp', fixedBg: true, isNew: true }
   ],
   backgrounds: [
