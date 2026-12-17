@@ -1,0 +1,93 @@
+/* גיוס בתי ספר - תוספות מעל base.css, family.css ו-wow.css (העתקים מאתר העלון המשפחתי, לא עורכים אותם כאן).
+   אותה שפה: Rubik לכותרות, Heebo לטקסט, כחול כהה וצהוב, עלונים אמיתיים. בלי Frank Ruhl. */
+
+/* פתיחה */
+.hero-note { margin-top: -6px; color: var(--ink-soft); font-size: .98rem; font-weight: 500; }
+.blessing { background: var(--navy); color: #fff; padding-block: 14px; text-align: center; }
+.blessing p { font-size: 1.04rem; line-height: 1.5; }
+.blessing strong { color: #ffd466; font-weight: 800; }
+.goals { padding-block: 44px 10px; }
+.goals .inside-grid { margin-top: 22px; }
+@media (min-width: 900px) { .goals { padding-block: 68px 20px; } }
+
+/* עומד או שוכב: שני עלונים אמיתיים זה ליד זה */
+.orient-band { padding-block: 44px; }
+.orient-show { margin-top: 26px; display: grid; gap: 30px; align-items: end; }
+.orient-fig { margin: 0; display: grid; gap: 12px; justify-items: center; text-align: center; }
+.orient-fig img { width: 100%; height: auto; background: var(--paper); border-radius: 3px; box-shadow: var(--sheet-shadow); outline: 1px solid rgba(20, 44, 86, .08); }
+.orient-portrait img { max-width: 230px; transform: rotate(-1.5deg); }
+.orient-landscape img { max-width: 520px; transform: rotate(1deg); }
+.orient-fig strong { display: block; font-family: var(--display); font-weight: 800; font-size: 1.3rem; color: var(--navy); }
+.orient-fig span { color: var(--ink-soft); }
+@media (min-width: 760px) {
+  .orient-band { padding-block: 68px; }
+  .orient-show { grid-template-columns: 0.62fr 1fr; gap: 48px; max-width: 980px; margin-inline: auto; }
+  .orient-portrait img { max-width: 300px; }
+}
+
+/* מחירים: "חינם" במקום מספר */
+.price-word { font-size: 2rem; }
+.price-note { margin-top: 18px; }
+
+/* אשף: הודעת השמירה */
+.save-note { max-width: 66ch; margin: -12px 0 22px; padding: 10px 14px; border-radius: 10px; background: #eef4fb; color: #16335f; font-size: .95rem; line-height: 1.55; }
+
+/* גלולות בחירה (מי לומד, דמויות, תכנים) */
+.pick-row { border: 0; padding: 0; margin: 0; min-width: 0; }
+.pick-row legend { font-weight: 700; color: var(--ink); padding: 0; margin-bottom: 8px; }
+.pills { display: flex; flex-wrap: wrap; gap: 10px; }
+.pills-stack { flex-direction: column; align-items: stretch; max-width: 560px; }
+.pill { position: relative; cursor: pointer; }
+.pill input { position: absolute; opacity: 0; pointer-events: none; }
+.pill span {
+  display: flex; align-items: center; min-height: 48px; padding: 8px 18px; border-radius: 999px;
+  background: var(--surface); border: 2px solid var(--border); font-weight: 700; color: var(--ink);
+  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms var(--ease-out);
+}
+.pills-stack .pill span { border-radius: 14px; }
+.pill.is-on span { border-color: var(--navy-2); background: var(--sky-light); color: var(--heading); box-shadow: 0 0 0 1px var(--navy-2); }
+.pill.is-on span::before { content: "✓"; margin-inline-end: 8px; color: var(--navy-2); font-weight: 800; }
+.pill input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+.pill:active span { transform: scale(.98); }
+@media (hover: hover) and (pointer: fine) { .pill:not(.is-on):hover span { border-color: #9db6cf; } }
+.step[data-step="chars"] .pick-row + .pick-row { margin-top: 22px; }
+.step[data-step="chars"] .fam-help { margin-top: 14px; max-width: 60ch; }
+
+/* עומד או שוכב בתוך האשף */
+.orient-grid { grid-template-columns: 1fr; max-width: 860px; }
+@media (min-width: 640px) { .orient-grid { grid-template-columns: 0.72fr 1fr; align-items: start; } }
+.opt-media-orient { padding: 16px; display: flex; justify-content: center; background: linear-gradient(#eef3fa, #f7f9fc); }
+.opt-media-orient img { width: auto; max-width: 100%; max-height: 380px; box-shadow: 0 8px 18px -10px rgba(20, 44, 86, .45); }
+.orient-undecided { margin-top: 14px; max-width: 860px; cursor: pointer; }
+
+/* לוגו */
+.logo-up { margin-top: 28px; max-width: 720px; padding: 18px 20px; border-radius: 8px; background: var(--paper); box-shadow: 0 0 0 1px var(--paper-edge), 0 10px 22px -16px rgba(20, 44, 86, .45); display: grid; gap: 10px; }
+.logo-up h3 { font-size: 1.15rem; font-weight: 800; color: var(--heading); }
+.logo-up p { margin: 0; }
+.logo-up-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.logo-up-row .btn { cursor: pointer; }
+.logo-up-row label:has(+ input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.logo-preview { padding: 14px; border-radius: 8px; background: repeating-conic-gradient(#f4f7fa 0 25%, #fff 0 50%) 0 0 / 22px 22px; justify-self: start; }
+.logo-preview img { display: block; max-width: 220px; max-height: 140px; width: auto; height: auto; }
+.logo-file { font-weight: 700; color: var(--heading); overflow-wrap: anywhere; }
+
+/* מדורים: אחיד או מדורג, ולשונית לכל שכבה */
+.step[data-step="sections"] .structure-choice { max-width: 860px; margin-bottom: 18px; }
+.tier-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 14px; }
+.tier-tab { min-height: 48px; padding: 8px 18px; border-radius: 10px; border: 0; background: var(--paper); color: var(--navy); font: inherit; font-weight: 800; cursor: pointer; box-shadow: 0 0 0 1px var(--paper-edge); }
+.tier-tab[aria-pressed="true"] { background: var(--navy); color: #fff; box-shadow: 0 10px 18px -12px rgba(20, 44, 86, .8); }
+.tier-tab:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.tier-tab:active { transform: scale(.98); }
+.school-content { margin-top: 30px; max-width: 720px; }
+.school-content .fam-help { margin: -2px 0 10px; }
+
+/* סיכום */
+.summary-extra { margin-top: 22px; }
+.field textarea { min-height: 90px; }
+.fam-pay { margin-top: 18px; max-width: 66ch; font-weight: 500; }
+.fam-done a { font-weight: 700; }
+.fam-done #startOver { justify-self: start; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pill.is-on span::before { animation: stamp 220ms var(--ease-out) both; }
+}

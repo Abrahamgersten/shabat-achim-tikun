@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="he" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>הסרה מרשימת הדיוור - עלון שבת אחים לבתי ספר</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Rubik:wght@500;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css?v=1">
+<link rel="stylesheet" href="css/family.css?v=1">
+<link rel="stylesheet" href="css/wow.css?v=1">
+</head>
+<body class="fam">
+<main class="section"><div class="wrap">
+  <h1 class="section-title">הסרה מרשימת הדיוור</h1>
+  <p class="section-lede" id="msg" role="status">לחצו על הכפתור כדי שלא נשלח לכם יותר עדכונים והצעות במייל.</p>
+  <button class="btn btn-primary" id="go" type="button">הסירו אותי מרשימת הדיוור</button>
+</div></main>
+<script src="js/config.js?v=1"></script>
+<script>
+(function () {
+  var t = new URLSearchParams(location.search).get('f') || '', b = document.getElementById('go'), m = document.getElementById('msg');
+  if (!t) { m.textContent = 'הקישור הזה לא שלם. אפשר להשיב למייל שקיבלתם במילה "הסר", ונסיר אתכם ביד.'; b.hidden = true; return; }
+  b.addEventListener('click', function () {
+    b.disabled = true;
+    var fd = new FormData(); fd.append('action', 'unsub'); fd.append('token', t);
+    fetch(window.SCHOOL.ENDPOINT, { method: 'POST', body: fd }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.ok) throw 0;
+      m.textContent = 'הסרנו אתכם מרשימת הדיוור. לא נשלח לכם יותר עדכונים והצעות במייל.'; b.hidden = true;
+    }).catch(function () { b.disabled = false; m.textContent = 'ההסרה לא הצליחה כרגע. נסו שוב בעוד רגע, או השיבו למייל במילה "הסר".'; });
+  });
+})();
+</script>
+</body>
+</html>
