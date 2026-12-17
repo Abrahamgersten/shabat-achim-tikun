@@ -91,3 +91,85 @@
 @media (prefers-reduced-motion: no-preference) {
   .pill.is-on span::before { animation: stamp 220ms var(--ease-out) both; }
 }
+
+/* ---------- התמונות והחדשות של בית הספר (17.12, אברהם: "זה מה שקונה אנשים כאן") ---------- */
+.sub-ours { color: var(--navy); font-weight: 800; background: linear-gradient(transparent 60%, rgba(255, 180, 0, .4) 0); }
+
+/* תמונה בסגנון פולרויד, עם ציור מ-js/ours.js */
+.pol { margin: 0; background: #fff; padding: 7px 7px 0; border-radius: 3px; box-shadow: 0 1px 2px rgba(20, 44, 86, .12), 0 12px 24px -14px rgba(20, 44, 86, .5); }
+.pol-pic { display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 1px; }
+.ours-scene { display: block; width: 100%; height: 100%; }
+.pol figcaption { font-family: var(--display); font-weight: 500; font-size: .9rem; color: var(--navy); text-align: center; padding: 6px 2px 9px; line-height: 1.25; }
+
+/* בפתיחה: תמונה קטנה על העלונים */
+.hero-pol { position: absolute; z-index: 3; width: 33%; inset-inline-end: 0; inset-block-end: -4%; transform: rotate(6deg); }
+.hero-pol figcaption { font-weight: 800; font-size: clamp(.78rem, 2.6vw, 1rem); }
+@media (prefers-reduced-motion: no-preference) { .hero-pol { animation: pol-drop 620ms var(--ease-out) 1000ms both; } }
+@keyframes pol-drop { from { opacity: 0; transform: translateY(-22px) rotate(16deg) scale(1.08); } }
+
+/* האזור "העלון שמספר מה קורה אצלכם" */
+.ours-band { position: relative; padding-block: 52px 58px; background-color: #fff6e2; background-image: radial-gradient(rgba(201, 139, 79, .16) 1.2px, transparent 1.4px); background-size: 22px 22px; border-block: 1px solid #f1dfb6; }
+.ours-grid { display: grid; gap: 28px; grid-template-areas: "head" "sheet" "rest"; }
+.ours-head { grid-area: head; } .ours-sheet { grid-area: sheet; } .ours-rest { grid-area: rest; }
+.ours-kicker { display: inline-block; background: var(--navy); color: #ffd466; font-weight: 800; font-size: .95rem; padding: 6px 15px; border-radius: 999px; }
+.ours-h { font-family: var(--display); font-weight: 800; color: var(--navy); font-size: clamp(2.05rem, 7vw, 3.4rem); line-height: 1.12; margin-top: 14px; }
+.ours-lede { font-size: 1.13rem; line-height: 1.65; color: var(--ink); margin-top: 14px; max-width: 46ch; }
+.ours-sub { font-family: var(--display); font-weight: 800; font-size: 1.3rem; color: var(--navy); }
+.ours-ideas { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 10px; }
+.ours-ideas li { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 12px; padding: 11px 14px; font-weight: 700; color: var(--ink); line-height: 1.35; box-shadow: 0 0 0 1px #f0dfba, 0 8px 18px -14px rgba(20, 44, 86, .45); }
+.ours-ico { flex: none; width: 36px; height: 36px; padding: 7px; border-radius: 10px; background: #ffe6a6; stroke: var(--navy); stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ours-steps { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 10px; }
+.ours-steps li { display: flex; align-items: center; gap: 12px; font-weight: 700; color: var(--navy); font-size: 1.04rem; }
+.ours-steps span { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--navy); color: #fff; font-family: var(--display); font-weight: 800; }
+.ours-cta { margin-top: 26px; }
+@media (min-width: 560px) { .ours-ideas { grid-template-columns: 1fr 1fr; } }
+
+/* עמוד לדוגמה בעלון */
+.ours-page { position: relative; background: var(--paper); border-radius: 4px; padding: 22px 18px 18px; box-shadow: var(--sheet-shadow); max-width: 440px; margin-inline: auto; transform: rotate(-1.2deg); }
+.ours-stamp { position: absolute; z-index: 2; inset-block-start: 10px; inset-inline-end: 12px; font-size: .8rem; font-weight: 800; color: #a65a14; border: 2px solid #e0a35a; border-radius: 6px; padding: 1px 9px; transform: rotate(-8deg); background: #fff8ec; }
+.ours-ribbon { display: table; margin: 0 auto 16px; background: var(--navy); color: #fff; font-family: var(--display); font-weight: 800; font-size: 1.15rem; padding: 6px 22px; border-radius: 999px; box-shadow: 0 4px 0 #ffb400; }
+.pol-a { transform: rotate(-2deg); }
+.ours-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+.pol-b { transform: rotate(2.5deg); }
+.pol-c { transform: rotate(-3deg); }
+.ours-pair figcaption { font-size: .8rem; }
+.ours-word { margin-top: 18px; padding: 12px 14px; border-radius: 6px; background: #eef4fb; display: grid; gap: 7px; }
+.ours-word b { font-family: var(--display); color: var(--navy); font-size: .95rem; }
+.ours-word i { display: block; height: 7px; border-radius: 4px; background: #c9d6e6; }
+.ours-word i.short { width: 60%; }
+@media (prefers-reduced-motion: no-preference) {
+  .js-rise .ours-page[data-rise].in { transform: rotate(-1.2deg); }
+  .js-rise .ours-page .pol { opacity: 0; translate: 0 -18px; transition: opacity 520ms var(--ease-out), translate 640ms var(--ease-out); }
+  .js-rise .ours-page.in .pol { opacity: 1; translate: 0 0; }
+  .js-rise .ours-page.in .pol-a { transition-delay: 260ms; }
+  .js-rise .ours-page.in .pol-b { transition-delay: 440ms; }
+  .js-rise .ours-page.in .pol-c { transition-delay: 600ms; }
+}
+@media (min-width: 900px) {
+  .ours-band { padding-block: 86px 90px; }
+  .ours-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); grid-template-areas: "head sheet" "rest sheet"; column-gap: 60px; row-gap: 10px; align-items: start; }
+  .ours-sheet { align-self: center; }
+  .ours-page { padding: 28px 26px 24px; }
+  .ours-cta { text-align: start; }
+}
+.closing-sub { color: #ffd466; font-size: 1.15rem; font-weight: 700; margin-top: -8px; }
+
+/* שלב התכנים בטופס */
+.content-top { display: grid; gap: 6px; }
+.content-pols { display: flex; justify-content: center; margin: 0 0 24px; }
+.content-pols .pol { width: 108px; padding-bottom: 7px; margin-inline: -5px; }
+.content-pols .pol-a { position: relative; z-index: 1; transform: translateY(-8px) rotate(-2deg); }
+.school-content { margin-top: 4px; }
+.content-kinds { margin-top: 26px; }
+.content-kinds .pills { max-width: 760px; }
+.photo-up { margin-top: 28px; background: #fff6e2; box-shadow: 0 0 0 2px #ffd27a, 0 10px 22px -16px rgba(20, 44, 86, .45); }
+.photo-row { list-style: none; padding: 0; margin: 2px 0 0; display: flex; flex-wrap: wrap; gap: 14px; }
+.photo-item { display: grid; gap: 2px; justify-items: center; }
+.photo-item img { display: block; width: 120px; height: 90px; object-fit: cover; border-radius: 6px; background: #fff; box-shadow: 0 6px 14px -8px rgba(20, 44, 86, .5); }
+.content-note { margin-top: 18px; max-width: 66ch; }
+@media (max-width: 480px) { .photo-row { gap: 10px; } .photo-item img { width: 88px; height: 66px; } .photo-item .btn-text { font-size: .85rem; } }
+@media (min-width: 760px) {
+  .content-top { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 34px; }
+  .content-pols { margin: 0; }
+  .content-pols .pol { width: 128px; }
+}

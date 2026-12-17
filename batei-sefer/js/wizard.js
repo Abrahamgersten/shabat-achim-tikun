@@ -1,5 +1,5 @@
 /* גיוס בתי ספר - אשף ההרשמה. שלבים: פתיחה, פרטים, עומד או שוכב, עיצוב, רקע (רק בעיצובים שיש בהם בחירת רקע),
-   דמויות, שם העלון והלוגו, מדורים, סיכום, סיום. כל הנוסחים ב-config.js.
+   דמויות, שם העלון והלוגו, מדורים, התמונות והחדשות של בית הספר (17.12), סיכום, סיום. כל הנוסחים ב-config.js.
    המצב נשמר במכשיר (localStorage) כדי שרענון לא ימחק את מה שמולא, ובשרת (track.js) מהרגע שיש טלפון או מייל. */
 (function () {
   'use strict';
@@ -10,12 +10,13 @@
 
   var BLANK = { schoolName: '', city: '', contactName: '', role: '', phone: '', email: '', gender: '', students: '', marketing: false, marketingAt: '',
     orient: '', design: '', bg: '', charGender: '', charLevel: '', title: '', subtitle: '', signature: '', dedication: '', logoName: '',
-    structure: 'unified', tier: 'young', sections: {}, sectionsYoung: {}, sectionsOld: {}, schoolContent: '', heard: '', notes: '', step: '', touched: {} };
+    structure: 'unified', tier: 'young', sections: {}, sectionsYoung: {}, sectionsOld: {}, schoolContent: '', contentKinds: [], photoCount: 0, heard: '', notes: '', step: '', touched: {} };
   var st = JSON.parse(JSON.stringify(BLANK));
   try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) Object.keys(st).forEach(function (k) { if (saved[k] !== undefined) st[k] = saved[k]; }); } catch (e) {}
   var logoFile = null;          // הקובץ עצמו לא נשמר בין טעינות
+  var photos = [];              // תמונות מבית הספר לעלון לדוגמה: { blob, url }. גם הן לא נשמרות בין טעינות
 
-  var ORDER = ['intro', 'details', 'orient', 'design', 'bg', 'chars', 'name', 'sections', 'summary', 'done'];
+  var ORDER = ['intro', 'details', 'orient', 'design', 'bg', 'chars', 'name', 'sections', 'content', 'summary', 'done'];
   var cur = 'intro', busy = false;
   function find(list, id) { return (list || []).filter(function (x) { return x.id === id; })[0] || null; }
   function design() { return find(C.designs, st.design); }
@@ -39,6 +40,7 @@
       structure: st.structure, structureName: st.structure === 'tiered' ? 'עלון מדורג לפי שכבות גיל (' + C.TIERED_PRICE + ')' : 'עלון אחיד לכל הכיתות',
       sections: window.SchoolSections.describe(st),
       schoolContent: st.schoolContent, schoolContentName: sc ? sc.name : '',
+      contentKinds: st.contentKinds.slice(), contentKindsNames: kindNames(), photosAttached: st.schoolContent === 'no' ? 0 : photos.length,
       heard: st.heard, notes: st.notes.trim(), campaign: T.campaign(), page: location.href.split('?')[0]
     };
   }
@@ -64,7 +66,8 @@
     if (name === 'bg') drawBgs();
     if (name === 'chars') drawChars();
     if (name === 'name') drawName();
-    if (name === 'sections') { window.SchoolSections.mount($('sectionsRoot'), st, function () { clearErr('sections'); save(); }); drawContent(); }
+    if (name === 'sections') window.SchoolSections.mount($('sectionsRoot'), st, function () { clearErr('sections'); save(); });
+    if (name === 'content') drawContent();
     if (name === 'summary') drawSummary();
     window.scrollTo(0, 0);
     if (focus !== false) { var h = panel(name).querySelector('[tabindex="-1"]'); if (h) h.focus({ preventScroll: true }); }
@@ -234,10 +237,78 @@
   });
   $('logoRemove').addEventListener('click', function () { logoFile = null; st.logoName = ''; save(); drawLogo(); $('logoPick').focus(); });
 
-  /* ---------- 7. מדורים ---------- */
+  /* ---------- 8. התמונות והחדשות של בית הספר (17.12) ---------- */
+  function kindNames() { return (C.ideas || []).filter(function (x) { return st.contentKinds.indexOf(x.id) >= 0; }).map(function (x) { return x.name; }); }
   function drawContent() {
-    pills($('contentPills'), 'schoolContent', C.schoolContent, st.schoolContent, function (id) { st.schoolContent = id; save(); });
+    pills($('contentPills'), 'schoolContent', C.schoolContent, st.schoolContent, function (id) { st.schoolContent = id; save(); showContentParts(); });
+    var box = $('kindPills'); box.innerHTML = '';
+    (C.ideas || []).forEach(function (x) {
+      var on = st.contentKinds.indexOf(x.id) >= 0, lab = el('label', 'pill' + (on ? ' is-on' : ''));
+      var inp = el('input'); inp.type = 'checkbox'; inp.value = x.id; inp.checked = on;
+      inp.addEventListener('change', function () {
+        var i = st.contentKinds.indexOf(x.id);
+        if (inp.checked && i < 0) st.contentKinds.push(x.id); else if (!inp.checked && i >= 0) st.contentKinds.splice(i, 1);
+        lab.classList.toggle('is-on', inp.checked); save();
+      });
+      lab.appendChild(inp); lab.appendChild(el('span', '', x.name)); box.appendChild(lab);
+    });
+    $('maxPhotos').textContent = C.MAX_PHOTOS;
+    showContentParts(); drawPhotos();
   }
+  function showContentParts() { var no = st.schoolContent === 'no'; $('kindsBox').hidden = no; $('photoUp').hidden = no; }
+  function drawPhotos() {
+    var row = $('photoRow'), s = $('photoStatus'); row.innerHTML = ''; row.hidden = !photos.length;
+    photos.forEach(function (p, i) {
+      var li = el('li', 'photo-item'), im = el('img'); im.src = p.url; im.alt = 'התמונה ה-' + (i + 1) + ' שצירפתם';
+      var b = el('button', 'btn-text', 'הסרת התמונה'); b.type = 'button'; b.setAttribute('aria-label', 'הסרת התמונה ה-' + (i + 1));
+      b.addEventListener('click', function () { URL.revokeObjectURL(p.url); photos.splice(i, 1); st.photoCount = photos.length; save(); drawPhotos(); $('photoPick').focus(); });
+      li.appendChild(im); li.appendChild(b); row.appendChild(li);
+    });
+    var full = photos.length >= C.MAX_PHOTOS;
+    $('photoPick').hidden = full;
+    $('photoPick').textContent = photos.length ? 'צירוף תמונה נוספת' : 'צירוף תמונות מבית הספר';
+    if (photos.length) s.textContent = (photos.length === 1 ? 'צירפתם תמונה אחת' : 'צירפתם ' + photos.length + ' תמונות') + '. נכניס ' + (photos.length === 1 ? 'אותה' : 'אותן') + ' לעלון לדוגמה שנכין לכם.' + (full ? ' זה המספר המקסימלי של תמונות.' : '');
+    else s.textContent = st.photoCount ? 'התמונות שצירפתם קודם לא נשמרו אחרי שהדף נטען מחדש. אפשר לצרף אותן שוב, או להמשיך בלעדיהן.' : '';
+  }
+  /* מקטינים כל תמונה בדפדפן (עד 2000 פיקסלים, JPG), כדי שהשליחה תהיה מהירה גם בטלפון */
+  function shrink(file) {
+    return new Promise(function (res) {
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        try {
+          var k = Math.min(1, 2000 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+          var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(url);
+          c.toBlob(function (b) { res(b && b.size ? b : null); }, 'image/jpeg', 0.86);
+        } catch (e) { URL.revokeObjectURL(url); res(null); }
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); res(null); };
+      im.src = url;
+    });
+  }
+  $('photoFile').addEventListener('change', function () {
+    var files = Array.prototype.slice.call(this.files || []), err = $('photoErr'), room = C.MAX_PHOTOS - photos.length, bad = 0;
+    this.value = ''; err.hidden = true; if (!files.length) return;
+    var extra = files.length > room; files = files.slice(0, room);
+    $('photoStatus').textContent = 'מכינים את התמונות...';
+    files.reduce(function (chain, f) {
+      return chain.then(function () {
+        if (!/^image\//.test(f.type) || f.size > C.MAX_PHOTO_MB * 1000000) { bad++; return; }
+        return shrink(f).then(function (b) {
+          if (!b && /^image\/(jpeg|png|webp)$/.test(f.type) && f.size <= 8000000) b = f;
+          if (!b) { bad++; return; }
+          photos.push({ blob: b, url: URL.createObjectURL(b) });
+        });
+      });
+    }, Promise.resolve()).then(function () {
+      st.photoCount = photos.length; save(); drawPhotos();
+      var msg = [];
+      if (bad) msg.push(bad === 1 ? 'תמונה אחת לא נפתחה אצלנו, ולכן היא לא צורפה. אפשר לנסות תמונה אחרת.' : bad + ' תמונות לא נפתחו אצלנו, ולכן הן לא צורפו. אפשר לנסות תמונות אחרות.');
+      if (extra) msg.push('אפשר לצרף עד ' + C.MAX_PHOTOS + ' תמונות, ולכן צירפנו רק את הראשונות שבחרתם.');
+      if (msg.length) { err.textContent = msg.join(' '); err.hidden = false; }
+    });
+  });
 
   /* ---------- 8. סיכום ---------- */
   function row(dl, term, value, step) {
@@ -265,7 +336,9 @@
       row(dl, 'המדורים של ' + window.SchoolSections.tierName('old'), secList(d.sections.old || []), 'sections');
       row(dl, 'מבנה העלון', d.structureName, 'sections');
     } else row(dl, 'המדורים', secList(d.sections.unified || []), 'sections');
-    if (d.schoolContentName) row(dl, 'תכנים של בית הספר', d.schoolContentName, 'sections');
+    row(dl, 'התמונות והחדשות של בית הספר', d.schoolContentName || 'עוד לא החלטתם. אפשר להחליט גם אחר כך.', 'content');
+    if (st.schoolContent !== 'no' && d.contentKindsNames.length) row(dl, 'מה תרצו לשתף בעלון', secList(d.contentKindsNames.map(function (n) { return { name: n }; })), 'content');
+    if (st.schoolContent !== 'no') row(dl, 'תמונות לעלון לדוגמה', photos.length ? (photos.length === 1 ? 'צירפתם תמונה אחת' : 'צירפתם ' + photos.length + ' תמונות') + ', ונכניס אותן לעלון לדוגמה.' : 'לא צירפתם תמונות.', 'content');
   }
 
   /* ---------- שליחה ---------- */
@@ -275,24 +348,26 @@
     var d = data(); d.sentAt = new Date().toISOString();
     var fd = new FormData(); fd.append('action', 'signup'); fd.append('lead', T.lead()); fd.append('campaign', T.campaign()); fd.append('data', JSON.stringify(d));
     if (logoFile) fd.append('logo', logoFile, logoFile.name);
+    var sendPhotos = st.schoolContent === 'no' ? [] : photos;
+    sendPhotos.forEach(function (p, i) { fd.append('photo' + (i + 1), p.blob, 'photo' + (i + 1) + '.jpg'); });
     fetch(C.ENDPOINT, { method: 'POST', body: fd }).then(function (r) { return r.json(); }).then(function (j) {
       if (!j || !j.ok) throw new Error(j && j.error || 'server');
-      var info = { school: d.schoolName, phone: d.phone };
+      var info = { school: d.schoolName, phone: d.phone, photos: sendPhotos.length };
       try { sessionStorage.setItem(DONE_KEY, JSON.stringify(info)); localStorage.removeItem(KEY); } catch (e) {}
-      T.reset(); logoFile = null;
+      T.reset(); logoFile = null; photos.forEach(function (p) { URL.revokeObjectURL(p.url); }); photos = [];
       finish(info);
     }).catch(function () {
       $('sendErr').textContent = 'השליחה לא הצליחה. כל מה שמילאתם נשמר כאן, ואפשר ללחוץ שוב על הכפתור.'; $('sendErr').hidden = false;
     }).then(function () { busy = false; $('next').disabled = false; if (cur === 'summary') $('next').textContent = 'שליחה, והכינו לנו עלון לדוגמה'; });
   }
   function finish(info) {
-    $('doneText').textContent = 'הפרטים של ' + info.school + ' אצלנו. נכין לכם עלון לדוגמה לפי מה שבחרתם, ונחזור אליכם בוואטסאפ למספר ' + ltr(info.phone)
+    $('doneText').textContent = 'הפרטים של ' + info.school + ' אצלנו. נכין לכם עלון לדוגמה לפי מה שבחרתם' + (info.photos ? ', עם התמונות שצירפתם' : '') + ', ונחזור אליכם בוואטסאפ למספר ' + ltr(info.phone)
       + ' כדי לסגור את שאר הפרטים. החודש הראשון חינם וללא התחייבות.';
     show('done', false); $('doneTitle').focus();
   }
   $('startOver').addEventListener('click', function () {
     try { sessionStorage.removeItem(DONE_KEY); } catch (e) {}
-    st = JSON.parse(JSON.stringify(BLANK));
+    st = JSON.parse(JSON.stringify(BLANK)); photos = [];
     FIELDS.concat(['role', 'title', 'subtitle', 'signature', 'dedication', 'heard', 'notes']).forEach(function (f) { $(f).value = ''; });
     $('marketing').checked = false; drawGender();
     show('details');

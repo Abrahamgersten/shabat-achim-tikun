@@ -47,8 +47,7 @@
     gp.textContent = on ? 'להמשיך את התנועה של הדוגמאות' : 'לעצור את התנועה של הדוגמאות';
   });
   if ($('maxSections') && C.MAX_SECTIONS) $('maxSections').textContent = C.MAX_SECTIONS;
-  var ideas = $('ideaList');
-  if (ideas) (C.ideas || []).forEach(function (s) { ideas.appendChild(el('li', '', s)); });
+  /* הרעיונות לתכנים של בית הספר: js/ours.js */
 
   /* המחירים: רק מה שמאומת (config.js) */
   var prices = $('priceList');
