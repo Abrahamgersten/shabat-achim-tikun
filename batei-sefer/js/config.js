@@ -4,7 +4,7 @@
 window.SCHOOL = {
   ENDPOINT: 'https://nuadpewhrhpdgznbbqbs.supabase.co/functions/v1/school-signup',
   MAX_SECTIONS: 4,              // לכל עלון (בעלון מדורג: לכל שכבה)
-  HIDDEN_SECTIONS: [],          // מדורים שלא מציעים לבתי ספר. כרגע מציעים את כולם, כמו באתר בחירת המדורים
+  HIDDEN_SECTIONS: ['chida-dvar-torah', 'milta'],   // מדורים שלא מציעים לבתי ספר. אברהם 17.12: בלי השאלה (חידה על דבר התורה) ובלי הבדיחה (מלתא דבדיחותא)
   MAX_LOGO_MB: 8,
 
   // ההסכמה לקבל מיילים. לא מסומנת מראש (חוק התקשורת, סעיף 30א), וכל מייל שיווקי כולל קישור הסרה (unsub.html).
