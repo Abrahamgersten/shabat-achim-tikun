@@ -49,15 +49,51 @@
   if ($('maxSections') && C.MAX_SECTIONS) $('maxSections').textContent = C.MAX_SECTIONS;
   /* הרעיונות לתכנים של בית הספר: js/ours.js */
 
-  /* המחירים: רק מה שמאומת (config.js) */
+  /* ההמלצות (config.js: proof). מוצגות כמה, והשאר בלחיצה */
+  var P = C.proof, pl = $('proofList');
+  if (P && pl && P.quotes && P.quotes.length) {
+    $('proofKicker').textContent = P.kicker || ''; $('proofTitle').textContent = P.title || ''; $('proofLede').textContent = P.lede || '';
+    (P.stats || []).forEach(function (s, i) {
+      var li = el('li'); li.setAttribute('data-rise', ''); li.style.setProperty('--d', (i * 80) + 'ms');
+      li.appendChild(el('strong', '', s.num)); li.appendChild(el('span', '', s.text)); $('proofStats').appendChild(li);
+    });
+    var shown = P.show || P.quotes.length;
+    P.quotes.forEach(function (q, i) {
+      var li = el('li', 'proof-card'); if (i < shown) li.setAttribute('data-rise', ''); else li.hidden = true;
+      var fig = el('figure'), bq = el('blockquote'); bq.appendChild(el('p', '', q.text));
+      fig.appendChild(bq); fig.appendChild(el('figcaption', '', q.who)); li.appendChild(fig); pl.appendChild(li);
+    });
+    var more = $('proofMore');
+    if (P.quotes.length > shown) {
+      more.textContent = P.more; more.hidden = false;
+      more.addEventListener('click', function () {
+        var first = null;
+        [].forEach.call(pl.children, function (li) { if (li.hidden) { li.hidden = false; if (!first) first = li; } });
+        more.parentNode.hidden = true;
+        if (first) { first.setAttribute('tabindex', '-1'); first.focus({ preventScroll: true }); }
+      });
+    }
+    $('proof').hidden = false;
+  }
+
+  /* המחירים: שלושה מסלולים, ואחד מודגש. רק מה שאברהם קבע (config.js) */
+  if ($('priceStart')) { $('priceStart').textContent = I.priceStart || ''; $('priceStart').hidden = !I.priceStart; }
   var prices = $('priceList');
-  if (prices) (I.prices || []).forEach(function (p, i) {
-    var li = el('li'); li.setAttribute('data-rise', ''); li.style.setProperty('--d', (i * 70) + 'ms');
-    var num = el('span', 'price-num' + (p.cur ? '' : ' price-word'), p.num); if (p.cur) num.appendChild(el('small', '', p.cur));
-    var name = el('span', 'price-name', p.name); if (p.per) name.appendChild(el('em', '', p.per));
-    li.appendChild(num); li.appendChild(name); li.appendChild(el('span', 'price-text', p.text));
-    prices.appendChild(li);
+  if (prices) (I.plans || []).forEach(function (p, i) {
+    var li = el('li', 'plan-card-x' + (p.best ? ' is-best' : '')); li.setAttribute('data-rise', ''); li.style.setProperty('--d', (i * 70) + 'ms');
+    if (p.tag) li.appendChild(el('span', 'price-tag', p.tag));
+    li.appendChild(el('h3', 'plan-x-name', p.name));
+    var num = el('p', 'plan-x-price'); num.appendChild(el('span', 'price-num', p.num));
+    if (p.cur) num.appendChild(el('span', 'plan-x-cur', p.cur));
+    li.appendChild(num);
+    if (p.per) li.appendChild(el('p', 'price-per', p.per));
+    li.appendChild(el('p', 'price-text', p.text));
+    var b = el('button', 'btn ' + (p.best ? 'btn-primary' : 'btn-outline'), p.cta); b.type = 'button';
+    b.setAttribute('data-next', ''); b.setAttribute('data-plan', p.id); b.setAttribute('data-cta', 'plan-' + p.id);
+    li.appendChild(b); prices.appendChild(li);
   });
+  var pm = $('priceMore');
+  if (pm) (I.priceExtras || []).forEach(function (t) { var li = el('li', '', t); li.setAttribute('data-rise', ''); pm.appendChild(li); });
   if ($('priceNote')) { $('priceNote').textContent = I.priceNote || ''; $('priceNote').hidden = !I.priceNote; }
 
   /* הכפתורים לאורך הדף: הנוסח של כל אחד מ-config.js, intro.ctas, לפי data-cta */

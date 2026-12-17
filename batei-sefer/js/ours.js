@@ -43,7 +43,10 @@
     star: '<path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>',
     pen: '<path d="M4 20l4.5-1L19 8.5 15.5 5 5 15.5z"/><path d="M13.5 7l3.5 3.5"/>',
     heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
-    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    board: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20l4-4 4 4"/><path d="M7 8h6M7 11h10"/>',
+    book: '<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/>'
   };
   function svg(view, body, cls) { return '<svg class="' + cls + '" viewBox="' + view + '" aria-hidden="true" focusable="false">' + body + '</svg>'; }
   window.SchoolOurs = {
@@ -51,9 +54,23 @@
     scene: function (name) { return SCENES[name] ? svg('0 0 160 120', SCENES[name], 'ours-scene') : ''; }
   };
   [].forEach.call(document.querySelectorAll('[data-scene]'), function (n) { n.insertAdjacentHTML('afterbegin', window.SchoolOurs.scene(n.getAttribute('data-scene'))); });
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  /* רעיונות למדורים אישיים: שם, הסבר קצר, ותג "הכי נבחר" / "מומלץ ביותר" (מהטופס של אברהם) */
   var list = document.getElementById('ideaList');
   if (list) (C.ideas || []).forEach(function (x, i) {
-    var li = document.createElement('li'); li.setAttribute('data-rise', ''); li.style.setProperty('--d', (i * 60) + 'ms');
-    li.innerHTML = window.SchoolOurs.icon(x.icon); li.appendChild(document.createTextNode(x.name)); list.appendChild(li);
+    var li = el('li'); li.setAttribute('data-rise', ''); li.style.setProperty('--d', (i * 60) + 'ms');
+    li.innerHTML = window.SchoolOurs.icon(x.icon);
+    var t = el('span', 'idea-t'), h = el('strong', '', x.name);
+    if (x.top) h.appendChild(el('em', 'idea-tag', 'הכי נבחר'));
+    if (x.rec) h.appendChild(el('em', 'idea-tag idea-tag-rec', 'מומלץ ביותר'));
+    t.appendChild(h); if (x.desc) t.appendChild(el('span', 'idea-d', x.desc));
+    li.appendChild(t); list.appendChild(li);
   });
+  var note = document.getElementById('ideasNote');
+  if (note) { note.textContent = C.ideasNote || ''; note.hidden = !C.ideasNote; }
+  var q = document.getElementById('oursQuote');
+  if (q && C.oursQuote) {
+    q.querySelector('blockquote').appendChild(el('p', '', C.oursQuote.text));
+    q.querySelector('figcaption').textContent = C.oursQuote.who; q.hidden = false;
+  }
 })();

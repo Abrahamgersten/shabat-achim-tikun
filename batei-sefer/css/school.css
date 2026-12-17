@@ -173,3 +173,54 @@
   .content-pols { margin: 0; }
   .content-pols .pol { width: 128px; }
 }
+
+/* רעיונות למדורים אישיים: שם, הסבר ותג (17.12) */
+.ours-ideas li { align-items: flex-start; }
+.idea-t { display: grid; gap: 3px; min-width: 0; }
+.idea-t strong { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--navy); font-weight: 800; }
+.idea-d { font-weight: 500; font-size: .95rem; color: var(--ink-soft); line-height: 1.45; }
+.idea-tag { font-style: normal; font-size: .76rem; font-weight: 800; padding: 2px 9px; border-radius: 999px; background: var(--navy); color: #ffd466; white-space: nowrap; }
+.idea-tag-rec { background: #ffb400; color: var(--navy); }
+.ours-note { margin-top: 12px; font-weight: 700; color: var(--navy); }
+.ours-quote { margin: 22px 0 0; padding: 18px 20px 16px; background: var(--paper); border-radius: 6px; box-shadow: var(--sheet-shadow); border-inline-start: 5px solid #ffb400; }
+.ours-quote blockquote { margin: 0; font-family: var(--display); font-weight: 500; font-size: 1.12rem; line-height: 1.5; color: var(--navy); }
+.ours-quote blockquote p::before { content: "\201D"; color: #ffb400; font-weight: 800; margin-inline-end: 2px; }
+.ours-quote blockquote p::after { content: "\201C"; color: #ffb400; font-weight: 800; margin-inline-start: 2px; }
+.ours-quote figcaption { margin-top: 8px; font-size: .92rem; font-weight: 700; color: var(--ink-soft); }
+
+/* ההמלצות */
+.proof-band { padding-block: 52px 56px; background: linear-gradient(180deg, #eef4fb, #f7faff); border-block: 1px solid var(--paper-edge); }
+.proof-h { margin-top: 12px; }
+.proof-stats { list-style: none; padding: 0; margin: 26px 0 0; display: grid; gap: 14px; }
+.proof-stats li { display: grid; gap: 4px; padding: 16px 18px; background: var(--navy); color: #fff; border-radius: 10px; line-height: 1.5; }
+.proof-stats strong { font-family: var(--display); font-weight: 800; font-size: 2.1rem; line-height: 1.05; color: #ffd466; }
+.proof-list { list-style: none; padding: 0; margin: 26px 0 0; columns: 1; column-gap: 20px; }
+.proof-card { break-inside: avoid; margin: 0 0 18px; }
+.proof-card figure { margin: 0; background: var(--paper); border-radius: 6px; padding: 20px 20px 16px; box-shadow: var(--sheet-shadow); position: relative; }
+.proof-card figure::before { content: "\201D"; position: absolute; inset-block-start: -6px; inset-inline-start: 14px; font-family: var(--display); font-weight: 800; font-size: 3.4rem; line-height: 1; color: #ffb400; }
+.proof-card blockquote { margin: 0; padding-top: 14px; font-size: 1.04rem; line-height: 1.65; color: var(--ink); }
+.proof-card figcaption { margin-top: 12px; padding-top: 10px; border-top: 2px dashed var(--paper-edge); font-weight: 800; font-size: .93rem; color: var(--navy); }
+.proof-card[tabindex="-1"]:focus { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
+.proof-more-row { text-align: center; margin-top: 6px; }
+@media (min-width: 700px) { .proof-list { columns: 2; } .proof-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .proof-list { columns: 3; } .proof-band { padding-block: 80px 84px; } }
+
+/* המסלולים: שלושה כרטיסים, האמצעי מודגש (17.12, המחירים של אברהם) */
+.price-start { margin-top: 10px; font-size: 1.12rem; font-weight: 700; color: var(--navy); max-width: 60ch; }
+.plan-cards { list-style: none; padding: 0; margin: 26px 0 0; display: grid; gap: 22px; }
+.plan-card-x { position: relative; display: flex; flex-direction: column; gap: 6px; background: var(--paper); border-radius: 10px; padding: 26px 22px 22px; box-shadow: 0 1px 1px rgba(20, 44, 86, .08), 0 12px 26px -16px rgba(20, 44, 86, .4); }
+.plan-card-x.is-best { box-shadow: 0 0 0 3px #ffb400, 0 18px 34px -18px rgba(20, 44, 86, .55); order: -1; }
+.plan-x-name { font-family: var(--display); font-weight: 800; font-size: 1.3rem; color: var(--navy); }
+.plan-x-price { display: flex; align-items: baseline; gap: 4px; margin: 2px 0 0; }
+.plan-x-price .price-num { grid-row: auto; text-align: start; min-width: 0; font-size: 2.9rem; }
+.plan-x-cur { font-weight: 800; font-size: 1.25rem; color: var(--navy); }
+.price-per { font-weight: 700; color: var(--ink-soft); margin: 0; }
+.plan-card-x .price-text { flex: 1; line-height: 1.6; margin: 6px 0 12px; }
+.plan-card-x .btn { width: 100%; }
+.price-more { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 8px; }
+.price-more li { font-weight: 700; color: var(--ink); }
+@media (min-width: 1000px) {
+  .plan-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }
+  .plan-card-x.is-best { order: 0; translate: 0 -10px; }
+}
+.plan-pick { margin-top: 26px; }

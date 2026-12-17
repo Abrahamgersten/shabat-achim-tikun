@@ -10,7 +10,7 @@
 
   var BLANK = { schoolName: '', city: '', contactName: '', role: '', phone: '', email: '', gender: '', students: '', marketing: false, marketingAt: '',
     orient: '', design: '', bg: '', charGender: '', charLevel: '', title: '', subtitle: '', signature: '', dedication: '', logoName: '',
-    structure: 'unified', tier: 'young', sections: {}, sectionsYoung: {}, sectionsOld: {}, schoolContent: '', contentKinds: [], photoCount: 0, heard: '', notes: '', step: '', touched: {} };
+    structure: 'unified', tier: 'young', sections: {}, sectionsYoung: {}, sectionsOld: {}, schoolContent: '', contentKinds: [], photoCount: 0, plan: '', heard: '', notes: '', step: '', touched: {} };
   var st = JSON.parse(JSON.stringify(BLANK));
   try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) Object.keys(st).forEach(function (k) { if (saved[k] !== undefined) st[k] = saved[k]; }); } catch (e) {}
   var logoFile = null;          // הקובץ עצמו לא נשמר בין טעינות
@@ -26,7 +26,7 @@
 
   /* ---------- שמירה ---------- */
   function data() {
-    var d = design(), o = find(C.orients, st.orient), g = find(C.genders, st.gender), cg = find(C.charGenders, st.charGender), cl = find(C.charLevels, st.charLevel), sc = find(C.schoolContent, st.schoolContent);
+    var d = design(), o = find(C.orients, st.orient), g = find(C.genders, st.gender), cg = find(C.charGenders, st.charGender), cl = find(C.charLevels, st.charLevel), sc = find(C.schoolContent, st.schoolContent), pc = find(C.planChoices, st.plan);
     return {
       schoolName: st.schoolName.trim(), city: st.city.trim(), contactName: st.contactName.trim(), role: st.role,
       phone: st.phone.trim(), email: st.email.trim(), gender: st.gender, genderName: g ? g.name : '', students: st.students.trim(),
@@ -41,6 +41,7 @@
       sections: window.SchoolSections.describe(st),
       schoolContent: st.schoolContent, schoolContentName: sc ? sc.name : '',
       contentKinds: st.contentKinds.slice(), contentKindsNames: kindNames(), photosAttached: st.schoolContent === 'no' ? 0 : photos.length,
+      plan: pc ? st.plan : '', planName: pc ? pc.name : '',
       heard: st.heard, notes: st.notes.trim(), campaign: T.campaign(), page: location.href.split('?')[0]
     };
   }
@@ -337,9 +338,12 @@
       row(dl, 'מבנה העלון', d.structureName, 'sections');
     } else row(dl, 'המדורים', secList(d.sections.unified || []), 'sections');
     row(dl, 'התמונות והחדשות של בית הספר', d.schoolContentName || 'עוד לא החלטתם. אפשר להחליט גם אחר כך.', 'content');
-    if (st.schoolContent !== 'no' && d.contentKindsNames.length) row(dl, 'מה תרצו לשתף בעלון', secList(d.contentKindsNames.map(function (n) { return { name: n }; })), 'content');
+    if (st.schoolContent !== 'no' && d.contentKindsNames.length) row(dl, 'המדורים האישיים שבחרתם', secList(d.contentKindsNames.map(function (n) { return { name: n }; })), 'content');
     if (st.schoolContent !== 'no') row(dl, 'תמונות לעלון לדוגמה', photos.length ? (photos.length === 1 ? 'צירפתם תמונה אחת' : 'צירפתם ' + photos.length + ' תמונות') + ', ונכניס אותן לעלון לדוגמה.' : 'לא צירפתם תמונות.', 'content');
+    drawPlans();
   }
+  /* המסלול אחרי חודש ההתנסות (לא חובה). כפתור של מסלול בדף המחירים בוחר אותו מראש */
+  function drawPlans() { pills($('planPills'), 'plan', C.planChoices || [], st.plan, function (id) { st.plan = id; save(); }); }
 
   /* ---------- שליחה ---------- */
   function send() {
@@ -396,8 +400,11 @@
   }
   $('next').addEventListener('click', function () { if (!valid()) return; if (cur === 'summary') send(); else go(1); });
   $('back').addEventListener('click', function () { go(-1); });
-  [].forEach.call(document.querySelectorAll('[data-next]'), function (b) {
-    b.addEventListener('click', function () { T.event('start', b.getAttribute('data-cta') || ''); show('details'); $('schoolName').focus(); });
+  /* כל כפתור [data-next] בדף הפתיחה, גם אלה ש-intro.js מוסיף (כפתורי המסלולים, עם data-plan) */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-next]'); if (!b) return;
+    var plan = b.getAttribute('data-plan'); if (plan && find(C.planChoices, plan)) st.plan = plan;
+    T.event('start', b.getAttribute('data-cta') || ''); show('details'); $('schoolName').focus();
   });
 
   var doneInfo = null; try { doneInfo = JSON.parse(sessionStorage.getItem(DONE_KEY) || 'null'); } catch (e) {}

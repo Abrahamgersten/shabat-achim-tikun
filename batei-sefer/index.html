@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="css/base.css?v=2">
 <link rel="stylesheet" href="css/family.css?v=2">
 <link rel="stylesheet" href="css/wow.css?v=2">
-<link rel="stylesheet" href="css/school.css?v=3">
+<link rel="stylesheet" href="css/school.css?v=4">
 </head>
 <body class="fam school">
 <a class="skip-link" href="#main">דלגו לתוכן הראשי</a>
@@ -99,8 +99,10 @@
           </div>
         </div>
         <div class="ours-rest">
-          <h3 class="ours-sub" data-rise>מה אפשר לשלוח לנו?</h3>
+          <h3 class="ours-sub" data-rise>רעיונות למדורים אישיים של בית הספר</h3>
           <ul class="ours-ideas" id="ideaList"></ul>
+          <p class="ours-note" id="ideasNote" data-rise></p>
+          <figure class="ours-quote" id="oursQuote" data-rise hidden><blockquote></blockquote><figcaption></figcaption></figure>
           <ol class="ours-steps">
             <li data-rise><span aria-hidden="true">1</span>מצלמים או כותבים</li>
             <li data-rise style="--d:80ms"><span aria-hidden="true">2</span>שולחים לנו מהטלפון, באתר פשוט</li>
@@ -144,7 +146,7 @@
     <div class="inside-band">
       <div class="wrap inside">
         <h2 class="intro-h" data-rise>מה יש בתוך העלון?</h2>
-        <p class="intro-p" data-rise>מדורים שאנחנו כותבים ומעדכנים בכל שבוע. אתם בוחרים עד <span id="maxSections">4</span> מדורים, ואפשר גם עלון מדורג: עלון נפרד לכיתות א'-ב' ולכיתות ג'-ו'.</p>
+        <p class="intro-p" data-rise>מדורים שאנחנו כותבים ומעדכנים בכל שבוע. אתם בוחרים עד <span id="maxSections">4</span> מדורים שמתאימים לתלמידים שלכם.</p>
       </div>
       <div class="gal" id="gal" data-rise><ul class="gal-track" id="galTrack"></ul></div>
       <button class="btn-text gal-pause" type="button" id="galPause" aria-pressed="false">לעצור את התנועה של הדוגמאות</button>
@@ -159,9 +161,23 @@
       </div>
     </div>
 
-    <div class="wrap plans-intro">
+    <!-- ההמלצות: הכול מ-config.js (proof), אמיתי ובלי שמות פרטיים -->
+    <div class="proof-band" id="proof" hidden>
+      <div class="wrap wrap-wide">
+        <p class="ours-kicker" id="proofKicker" data-rise></p>
+        <h2 class="intro-h proof-h" id="proofTitle" data-rise></h2>
+        <p class="intro-p" id="proofLede" data-rise></p>
+        <ul class="proof-stats" id="proofStats"></ul>
+        <ul class="proof-list" id="proofList"></ul>
+        <p class="proof-more-row"><button class="btn btn-outline" type="button" id="proofMore" hidden></button></p>
+      </div>
+    </div>
+
+    <div class="wrap wrap-wide plans-intro">
       <h2 class="intro-h" data-rise>כמה זה עולה?</h2>
-      <ul class="price-list" id="priceList"></ul>
+      <p class="price-start" id="priceStart" data-rise></p>
+      <ul class="plan-cards" id="priceList"></ul>
+      <ul class="price-more" id="priceMore"></ul>
       <p class="intro-p price-note" id="priceNote" data-rise></p>
       <p class="mid-cta" data-rise><button class="btn btn-primary btn-lg" type="button" data-next data-cta="plans">אני רוצה להתחיל חודש התנסות חינם</button></p>
     </div>
@@ -367,7 +383,7 @@
         <div class="pills pills-stack" id="contentPills"></div>
       </fieldset>
       <fieldset class="field pick-row content-kinds" id="kindsBox">
-        <legend>מה תרצו לשתף בעלון? אפשר לסמן כמה דברים <span class="opt">(לא חובה)</span></legend>
+        <legend>אילו מדורים אישיים תרצו בעלון? אפשר לסמן כמה <span class="opt">(לא חובה)</span></legend>
         <div class="pills" id="kindPills"></div>
       </fieldset>
       <div class="logo-up photo-up" id="photoUp">
@@ -381,7 +397,7 @@
         <p class="fam-help" id="photoStatus" role="status" aria-live="polite"></p>
         <p class="field-error" id="photoErr" hidden></p>
       </div>
-      <p class="fam-help content-note">בשבוע ששולחים תכנים, הם מקבלים בעלון את המקום של אחד המדורים. אפשר להחליט על זה גם אחר כך.</p>
+      <p class="fam-help content-note">בשבוע ששולחים תכנים, הם מקבלים בעלון את המקום של אחד המדורים. אפשר להחליט על זה גם אחר כך. במסלול הפרימיום אנחנו גם מגיהים ומנקדים את כל מה שאתם שולחים.</p>
     </div>
   </section>
 
@@ -391,6 +407,11 @@
       <h2 class="section-title" tabindex="-1">רגע לפני ששולחים: זה העלון שבחרתם</h2>
       <p class="section-lede">עברו על הפרטים. אם משהו לא מדויק, אפשר לחזור ולשנות אותו.</p>
       <dl class="fam-summary" id="summary"></dl>
+      <fieldset class="field pick-row plan-pick">
+        <legend>איזה מסלול מתאים לכם אחרי חודש ההתנסות? <span class="opt">(לא חובה)</span></legend>
+        <div class="pills pills-stack" id="planPills"></div>
+        <p class="fam-help">אפשר להחליט גם בסוף חודש ההתנסות. עד אז לא משלמים כלום.</p>
+      </fieldset>
       <div class="fields fam-fields summary-extra">
         <div class="field">
           <label for="heard">איך שמעתם עלינו? <span class="opt">(לא חובה)</span></label>
@@ -439,12 +460,12 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="js/config.js?v=3"></script>
+<script src="js/config.js?v=4"></script>
 <script src="js/data.js?v=3"></script>
 <script src="js/sections.js?v=3"></script>
 <script src="js/track.js?v=3"></script>
-<script src="js/wizard.js?v=3"></script>
-<script src="js/ours.js?v=1"></script>
-<script src="js/intro.js?v=3"></script>
+<script src="js/wizard.js?v=4"></script>
+<script src="js/ours.js?v=2"></script>
+<script src="js/intro.js?v=4"></script>
 </body>
 </html>
