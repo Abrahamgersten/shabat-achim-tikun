@@ -214,7 +214,7 @@
         }
         card.appendChild(lab); card.appendChild(ta);
         ta.addEventListener('input', function () { o.set(i, ta.value); changed(); });
-        if (q.photo) card.appendChild(photoForStep(q, function () { return ta.value; }));
+        if (q.photo !== false) card.appendChild(photoForStep(q, function () { return ta.value; }, function () { draw(); }));
         var praise = el('p', 'st-praise'); praise.setAttribute('role', 'status'); card.appendChild(praise);
         if (o.praise) { praise.textContent = o.praise; o.praise = ''; }
         box.appendChild(card);
@@ -234,14 +234,14 @@
       function focusQ() { var h = o.box.querySelector('.st-q'); if (h) h.focus({ preventScroll: true }); }
       return { open: function (k) { i = Math.max(0, Math.min(k || 0, o.list.length - 1)); draw(); }, redraw: function () { draw(); } };
     }
-    // תמונה לשאלה: מצרפים כמה תמונות לרגע הזה, והכותרת מוצעת מהתשובה
+    // תמונה לכל שאלה (אברהם 20.12: "בכל אחת מהשאלות יש אפשרות לשלב גם תמונה"): הכותרת מוצעת מהתשובה, after מצייר שוב את השאלה עם התמונה
     var stepPick = null;
-    function photoForStep(q, answer) {
-      var wrap = el('div', 'st-photo'), b = btn('btn btn-outline', 'הוספת תמונה לרגע הזה'), mine = el('div', 'st-thumbs');
+    function photoForStep(q, answer, after) {
+      var wrap = el('div', 'st-photo'), b = btn('btn btn-outline', 'הוספת תמונה לתשובה'), mine = el('div', 'st-thumbs');
       photos.filter(function (p) { return p.step === q.id; }).forEach(function (p) { var im = el('img'); im.src = p.url; im.alt = 'תמונה שצירפתם לשאלה הזו'; mine.appendChild(im); });
       b.addEventListener('click', function () {
         if (photos.length >= maxPhotos()) { wrap.querySelector('.st-photo-note').textContent = 'אין עוד מקום לתמונות במדור. אפשר להסיר תמונה בכתיבה החופשית, או לקצר את הטקסט.'; return; }
-        stepPick = { step: q.id, cap: answer().trim().split(/\s+/).slice(0, 12).join(' ') }; $('file').click();
+        stepPick = { step: q.id, cap: answer().trim().split(/\s+/).slice(0, 12).join(' '), after: after, view: view }; $('file').click();
       });
       wrap.appendChild(b); wrap.appendChild(mine); wrap.appendChild(el('p', 'fam-help st-photo-note'));
       return wrap;
@@ -295,6 +295,7 @@
         var add = btn('btn btn-outline', 'הוספת תשובה של עוד מישהו');
         add.addEventListener('click', function () { S.weekly.push({ name: '', text: '' }); draw(); var ins = box.querySelectorAll('.wk-row input'); ins[ins.length - 1].focus(); });
         card.appendChild(add);
+        card.appendChild(photoForStep({ id: 'weekly' }, function () { var w = S.weekly.filter(function (x) { return (x.text || '').trim(); })[0]; return w ? w.text : ''; }, draw));
         box.appendChild(card);
         var nav = el('div', 'st-nav'), ok = btn('btn btn-primary', 'שמרנו את התשובות');
         ok.addEventListener('click', function () { done('weekly'); });
@@ -350,7 +351,7 @@
       }
       function ask() {
         var sk = sketchOf(S.interview.sketch);
-        var list = sk.q.map(function (q) { return { q: sk.legend ? q + ' (סיפור קצר, אמיתי או לא)' : q }; });
+        var list = sk.q.map(function (q, k) { return { id: 'iv' + k, q: sk.legend ? q + ' (סיפור קצר, אמיתי או לא)' : q }; });
         var s = stepper({ box: box, list: list, title: sk.name + (S.interview.name ? ' עם ' + S.interview.name : ''),
           get: function (k) { return S.interview.a[k]; }, set: function (k, v) { S.interview.a[k] = v; }, key: function () { return 'interview'; },
           onDone: function () { if (sk.legend) legend(); else done('interview'); } });
@@ -419,7 +420,7 @@
       Promise.all(files.slice(0, room).map(ctx.resize)).then(function (blobs) {
         blobs.forEach(function (b) { photos.push({ id: ++seq, blob: b, url: URL.createObjectURL(b), cap: ctxPick ? ctxPick.cap : '', same: false, step: ctxPick ? ctxPick.step : '' }); });
         renderPhotos(); paint();
-        if (ctxPick && view === 'guided') guided.open(Q.map(function (q) { return q.id; }).indexOf(ctxPick.step));
+        if (ctxPick && ctxPick.after && ctxPick.view === view) ctxPick.after();
       });
     });
 
