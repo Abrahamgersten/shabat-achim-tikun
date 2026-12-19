@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="css/base.css?v=32">
 <link rel="stylesheet" href="css/family.css?v=32">
 <link rel="stylesheet" href="css/wow.css?v=32">
+<link rel="stylesheet" href="css/fill.css?v=34">
 </head>
 <body class="fam">
 <a class="skip-link" href="#main">דלגו לתוכן הראשי</a>
@@ -49,43 +50,96 @@
 
       <div class="home-tabs" role="tablist" aria-label="מה תרצו לעשות?">
         <button class="home-tab" role="tab" type="button" id="tab-content" aria-controls="p-content" aria-selected="true">הוספת תכנים משלכם (לא חובה)</button>
+        <button class="home-tab" role="tab" type="button" id="tab-houses" aria-controls="p-houses" aria-selected="false" hidden>הבתים במשפחה</button>
         <button class="home-tab" role="tab" type="button" id="tab-sections" aria-controls="p-sections" aria-selected="false">החלפת מדורים</button>
         <button class="home-tab" role="tab" type="button" id="tab-design" aria-controls="p-design" aria-selected="false">שינוי העיצוב של העלון</button>
         <button class="home-tab" role="tab" type="button" id="tab-fix" aria-controls="p-fix" aria-selected="false">תיקון בעלון שקיבלנו</button>
         <button class="home-tab" role="tab" type="button" id="tab-archive" aria-controls="p-archive" aria-selected="false">כל העלונים שלנו</button>
       </div>
 
-      <!-- שליחת תכנים -->
+      <!-- שליחת תכנים: ארבע דרכים, והמדור מתמלא לידן (js/fill.js, 20.12) -->
       <section class="home-card" role="tabpanel" id="p-content" aria-labelledby="tab-content">
-        <h2 tabindex="-1">רוצים להוסיף לעלון משהו משלכם?</h2>
+        <h2 tabindex="-1" id="cTitle">רוצים להוסיף לעלון משהו משלכם?</h2>
         <p class="fam-help" id="contentWhere"></p>
         <div class="home-sent" id="cSent" role="status" hidden></div>
-        <div class="fields" style="margin-top:14px">
-          <div class="field">
-            <label for="cText">הטקסט שתרצו שיופיע בעלון</label>
-            <textarea id="cText" rows="6" placeholder="כותבים כאן, בחופשיות. אנחנו נסדר את זה יפה בעלון."></textarea>
+        <div class="home-sent" id="cDraft" role="status" hidden>שמרנו כאן את מה שהתחלתם למלא, והוא עוד לא נשלח. <button type="button" class="btn-text" id="cDraftDrop">למחוק את הטיוטה</button></div>
+
+        <div class="cw" id="cWork">
+          <div class="cw-main">
+            <div id="cHub">
+              <div class="cw-done" id="cDone" role="status" hidden>
+                <p id="cDoneText"></p>
+                <div class="home-actions"><button type="button" class="btn btn-primary" id="cDoneSend">שליחה לעלון</button><button type="button" class="btn btn-outline" id="cDoneMore">להוסיף עוד משהו</button></div>
+              </div>
+              <button type="button" class="cw-week" id="goWeekly">
+                <span class="cw-week-kicker" id="weeklyKicker">שאלת השבוע</span>
+                <span class="cw-week-q" id="weeklyQ"></span>
+                <span class="cw-week-foot"><span class="cw-go">כל אחד במשפחה עונה</span><span class="cw-state" id="weeklyState"></span></span>
+              </button>
+              <div class="cw-doors">
+                <button type="button" class="cw-door" id="goGuided"><span class="cw-door-name" id="guidedName">עזרו לנו למלא</span><span class="cw-door-text" id="guidedText"></span><span class="cw-state" id="guidedState"></span></button>
+                <button type="button" class="cw-door" id="goInterview" hidden><span class="cw-door-name">ריאיון עם בן משפחה</span><span class="cw-door-text">בוחרים סקיצה, והשאלות מוכנות: סבא מספר, נעים להכיר, אמת או אגדה.</span><span class="cw-state" id="interviewState"></span></button>
+                <button type="button" class="cw-door" id="goFree"><span class="cw-door-name">אנחנו יודעים מה לשלוח</span><span class="cw-door-text">כותבים בחופשיות ומוסיפים תמונות מהשבוע.</span><span class="cw-state" id="freeState"></span></button>
+              </div>
+            </div>
+            <div class="cw-flow" id="fGuided" hidden></div>
+            <div class="cw-flow" id="fWeekly" hidden></div>
+            <div class="cw-flow" id="fInterview" hidden></div>
+            <div class="cw-flow" id="fFree" hidden>
+              <div class="st-top"><button type="button" class="btn-text" id="freeBack">חזרה לכל האפשרויות</button></div>
+              <h3 class="st-q">כתיבה חופשית ותמונות</h3>
+              <div class="fields" style="margin-top:10px">
+                <div class="field">
+                  <label for="cText">הטקסט שתרצו שיופיע בעלון</label>
+                  <textarea id="cText" rows="6" placeholder="כותבים כאן, בחופשיות. אנחנו נסדר את זה יפה בעלון."></textarea>
+                </div>
+              </div>
+              <details class="fam-ideas" style="margin-top:14px">
+                <summary class="fs-h" style="cursor:pointer;margin-top:12px">צריכים רעיון? הנה כמה דברים שמשפחות שולחות</summary>
+                <ul class="fam-ideas-list" id="ideasList"></ul>
+              </details>
+              <div class="home-drop">
+                <strong id="photoLimit"></strong>
+                <button type="button" class="btn btn-navy" id="pick">הוספת תמונות מהגלריה</button>
+              </div>
+              <p class="fam-help" id="groupHelp" hidden>לכמה תמונות מאותו אירוע אפשר לתת כותרת אחת: כותבים אותה בתמונה הראשונה, ומסמנים בתמונות שאחריה "אותה כותרת כמו התמונה שלפניה".</p>
+              <ul class="home-photos" id="photos"></ul>
+              <div class="fields" style="margin-top:14px">
+                <div class="field">
+                  <label for="cNotes">הערות בשבילנו <span class="opt">(לא חובה)</span></label>
+                  <textarea id="cNotes" rows="2"></textarea>
+                </div>
+              </div>
+              <div class="st-nav"><button type="button" class="btn btn-primary" id="freeDone">סיימנו</button></div>
+            </div>
+            <input type="file" id="file" accept="image/*" multiple hidden>
           </div>
-        </div>
-        <details class="fam-ideas" style="margin-top:14px">
-          <summary class="fs-h" style="cursor:pointer;margin-top:12px">צריכים רעיון? הנה כמה דברים שמשפחות שולחות</summary>
-          <ul class="fam-ideas-list" id="ideasList"></ul>
-        </details>
-        <div class="home-drop">
-          <strong id="photoLimit"></strong>
-          <button type="button" class="btn btn-navy" id="pick">הוספת תמונות מהגלריה</button>
-          <input type="file" id="file" accept="image/*" multiple hidden>
-        </div>
-        <p class="fam-help" id="groupHelp" hidden>לכמה תמונות מאותו אירוע אפשר לתת כותרת אחת: כותבים אותה בתמונה הראשונה, ומסמנים בתמונות שאחריה "אותה כותרת כמו התמונה שלפניה".</p>
-        <ul class="home-photos" id="photos"></ul>
-        <div class="fields" style="margin-top:14px">
-          <div class="field">
-            <label for="cNotes">הערות בשבילנו <span class="opt">(לא חובה)</span></label>
-            <textarea id="cNotes" rows="2"></textarea>
-          </div>
+          <aside class="cw-sheet" aria-label="כך המדור שלכם ייראה בעלון">
+            <p class="cw-sheet-h">כך זה ייכנס לעלון</p>
+            <div class="cw-paper" id="sheet" aria-live="off"></div>
+            <p class="fam-help cw-meta" id="sheetMeta"></p>
+          </aside>
         </div>
         <p class="form-error" id="cErr" role="alert" hidden></p>
         <div class="home-ok" id="cOk" role="status" hidden></div>
         <div class="home-actions"><button class="btn btn-primary btn-lg" type="button" id="cSend">שליחת התכנים לעלון</button></div>
+      </section>
+
+      <!-- הבתים במשפחה המורחבת (20.12): לכל בית קישור משלו -->
+      <section class="home-card" role="tabpanel" id="p-houses" aria-labelledby="tab-houses" hidden>
+        <h2 tabindex="-1">הבתים במשפחה</h2>
+        <p class="fam-help">לכל בית במשפחה יש קישור משלו. שולחים לו את הקישור, ומשם הוא עונה על כמה שאלות קצרות ומוסיף תמונה מהשבוע שלו. כל מה שהבתים שולחים נכנס יחד לעלון של השבוע.</p>
+        <ul class="hs-list" id="houses"></ul>
+        <p id="housesEmpty" class="fam-help" style="margin-top:12px" hidden>עוד לא הוספתם בתים. כתבו למטה את השם של הבית הראשון, למשל "סבא וסבתא" או "משפחת כהן מחיפה".</p>
+        <div class="fields hs-add">
+          <div class="field">
+            <label for="houseName">השם של הבית</label>
+            <input id="houseName" type="text" maxlength="40" aria-describedby="houseErr">
+            <p class="field-error" id="houseErr" hidden></p>
+          </div>
+        </div>
+        <div class="home-actions"><button type="button" class="btn btn-primary" id="houseAdd">הוספת הבית וקבלת קישור</button></div>
+        <p class="fam-help" id="housesStatus" role="status" aria-live="polite"></p>
       </section>
 
       <!-- החלפת מדורים -->
@@ -186,7 +240,7 @@
   <div class="wrap footer-row"><p>שבת אחים - העלון המשפחתי</p></div>
 </footer>
 
-<script src="js/config.js?v=33"></script>
+<script src="js/config.js?v=34"></script>
 <script src="js/data.js?v=32"></script>
 <script src="js/placement.js?v=32"></script>
 <script src="js/sections.js?v=32"></script>
@@ -194,6 +248,7 @@
 <script src="js/logo_photo.js?v=32"></script>
 <script src="js/logo.js?v=32"></script>
 <script src="js/title.js?v=32"></script>
-<script src="js/home.js?v=32"></script>
+<script src="js/fill.js?v=34"></script>
+<script src="js/home.js?v=34"></script>
 </body>
 </html>

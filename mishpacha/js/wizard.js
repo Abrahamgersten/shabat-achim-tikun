@@ -7,7 +7,7 @@
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
 
   var st = { first: '', last: '', phone: '', email: '', title: '', subtitle: '', logoText: '', logoStyle: '', logoSpec: null, logoRound: 0, logoSet: 'lux', titleStyle: '', titleSpec: null, titleRound: 0, design: '', bg: '',
-    sections: {}, contentTarget: '', plan: '', cta: '', marketing: false,
+    sections: {}, contentTarget: '', plan: '', cta: '', marketing: false, track: 'home',
     city: '', cityCustom: '', salutation: 'משפחה יקרה', salutationCustom: '', dedication: '', step: '', touched: {} };
   try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) Object.keys(st).forEach(function (k) { if (saved[k] !== undefined) st[k] = saved[k]; }); } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
@@ -60,7 +60,7 @@
     var last = st.last.trim();
     if (!last) return;
     if (!st.touched.title) { st.title = C.titleDefault(last); $('title').value = st.title; }
-    if (!st.touched.subtitle) { st.subtitle = C.subtitleDefault(last); $('subtitle').value = st.subtitle; }
+    if (!st.touched.subtitle) { st.subtitle = st.track === 'extended' ? C.subtitleExtended(last) : C.subtitleDefault(last); $('subtitle').value = st.subtitle; }
     if (!st.touched.logoText) { st.logoText = C.logoDefault(last); $('logoText').value = st.logoText; }
   }
   FIELDS.forEach(function (f) {
@@ -271,6 +271,24 @@
   }
   /* ההנעה לפעולה (אברהם 16.12). "לסירוגין" מוצע רק במסלול של יותר מעלון אחד */
   function ctaOf(id) { return C.cta.filter(function (c) { return c.id === id; })[0] || null; }
+  function trackOf(id) { return C.tracks.filter(function (t) { return t.id === id; })[0] || C.tracks[0]; }
+  // למי העלון (20.12): המשפחה שלנו או המשפחה המורחבת. משנה את כותרת המשנה המוצעת, כל עוד לא שינו אותה ביד
+  function drawTracks() {
+    var g = $('trackGrid'); if (!g) return; g.innerHTML = '';
+    C.tracks.forEach(function (t) {
+      var lab = el('label', 'plan-card' + (st.track === t.id ? ' is-selected' : ''));
+      var inp = el('input'); inp.type = 'radio'; inp.name = 'track'; inp.value = t.id; inp.checked = st.track === t.id;
+      inp.addEventListener('change', function () {
+        st.track = t.id;
+        var last = st.last.trim();
+        if (last && !st.touched.subtitle) { st.subtitle = st.track === 'extended' ? C.subtitleExtended(last) : C.subtitleDefault(last); $('subtitle').value = st.subtitle; }
+        save(); drawTracks(); g.querySelector('input:checked').focus({ preventScroll: true });
+      });
+      lab.appendChild(inp); lab.appendChild(el('span', 'plan-name', t.name)); lab.appendChild(el('span', 'plan-text', t.text));
+      g.appendChild(lab);
+    });
+  }
+  drawTracks();
   function multiWeek() { return C.MULTI_WEEK_PLANS.indexOf(st.plan) >= 0; }
   function drawCta() {
     if (st.cta === 'alt' && !multiWeek()) { st.cta = ''; save(); }
@@ -296,7 +314,8 @@
 
   function drawSummary() {
     var dl = $('summary'); dl.innerHTML = '';
-    row(dl, 'המשפחה', st.first.trim() + ' ' + st.last.trim() + ', וואטסאפ ' + st.phone.trim() + ', מייל ' + st.email.trim(), 'details');
+    row(dl, 'המשפחה', st.first.trim() + ' ' + st.last.trim() + ', טלפון ' + st.phone.trim() + ', מייל ' + st.email.trim(), 'details');
+    row(dl, 'למי העלון', trackOf(st.track).name, 'details');
     row(dl, 'שם העלון', st.title.trim() + (st.subtitle.trim() ? ' (כותרת משנה: ' + st.subtitle.trim() + ')' : ''), 'details');
     var cityDisplay = st.city === '__other__' ? st.cityCustom.trim() : st.city;
     row(dl, 'עיר לזמני שבת', cityDisplay, 'details');
@@ -321,8 +340,8 @@
     if (st.cta === 'alt' && !multiWeek()) st.cta = '';
     row(dl, 'ההנעה לפעולה', ctaOf(st.cta) ? ctaOf(st.cta).name : 'עוד לא בחרתם', 'cta');
     $('payNote').textContent = C.TEST_MODE
-      ? 'האתר נמצא עכשיו בתקופת בדיקה, ולכן לא נגבה תשלום. אחרי השליחה נכין את העלון הראשון שלכם ונשלח אותו אליכם בוואטסאפ.'
-      : 'בלחיצה על הכפתור תעברו לדף תשלום מאובטח. אחרי התשלום נכין את העלון הראשון שלכם ונשלח אותו אליכם בוואטסאפ.';
+      ? 'האתר נמצא עכשיו בתקופת בדיקה, ולכן לא נגבה תשלום. אחרי השליחה נכין את העלון הראשון שלכם ונשלח אותו אליכם במייל.'
+      : 'בלחיצה על הכפתור תעברו לדף תשלום מאובטח. אחרי התשלום נכין את העלון הראשון שלכם ונשלח אותו אליכם במייל.';
   }
 
   /* ---------- שליחה ---------- */
@@ -339,6 +358,7 @@
       layout: 'landscape', sections: st.sections, sectionsList: window.FamilySections.describe(st),
       contentTarget: st.contentTarget, contentTargetName: st.contentTarget ? window.FamilySections.name(st.contentTarget) : '',
       plan: p.id, planName: p.name, price: p.price, paid: false, testMode: !!C.TEST_MODE,
+      track: st.track, trackName: trackOf(st.track).name,
       cta: st.cta, ctaName: ctaOf(st.cta).name, marketing: !!st.marketing, marketingAt: st.marketing ? new Date().toISOString() : '', marketingText: st.marketing ? C.MARKETING_CONSENT : '',
       maxPhotos: C.MAX_PHOTOS_PER_WEEK, sentAt: new Date().toISOString()
     };
@@ -363,9 +383,9 @@
   var DONE_KEY = 'fam-leaflet:done';
   function finish(token, info) {
     var url = homeUrl(token), fresh = !info;
-    info = info || { last: st.last.trim(), phone: st.phone.trim() };
-    try { sessionStorage.setItem(DONE_KEY, JSON.stringify({ token: token, last: info.last, phone: info.phone })); } catch (e) {}
-    $('doneText').textContent = 'משפחת ' + info.last + ', העלון שלכם בדרך. נכין אותו לפי מה שבחרתם, ונשלח אותו אליכם בוואטסאפ למספר ' + info.phone + '.';
+    info = info || { last: st.last.trim(), phone: st.phone.trim(), email: st.email.trim() };
+    try { sessionStorage.setItem(DONE_KEY, JSON.stringify({ token: token, last: info.last, phone: info.phone, email: info.email })); } catch (e) {}
+    $('doneText').textContent = 'משפחת ' + info.last + ', העלון שלכם בדרך. נכין אותו לפי מה שבחרתם, ונשלח אותו אליכם במייל' + (info.email ? ' לכתובת ' + info.email : '') + '.';
     $('contentNow').href = url + '#content'; $('contentLaterNote').hidden = true;
     $('personalLink').value = url; $('goHome').href = url;
     $('waLink').href = 'https://wa.me/?text=' + encodeURIComponent('האזור האישי של העלון המשפחתי שלנו: ' + url);
