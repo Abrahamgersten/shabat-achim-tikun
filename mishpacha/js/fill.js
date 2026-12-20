@@ -402,7 +402,7 @@
         var card = el('div', 'st-card wk-card');
         card.appendChild(icon('red-question-mark', 'st-ic'));
         var h = el('h3', 'st-q wk-q', wqText()); h.tabIndex = -1; card.appendChild(h);
-        card.appendChild(el('p', 'fam-help', S.wq.own ? 'השאלה שכתבתם. היא תיכנס לעלון שלכם.' : (S.wq.q ? 'שאלה מהמאגר של אתגר השבת.' : 'השאלה של השבוע' + (PAR ? ', פרשת ' + PAR : '') + '. אותה שאלה בכל המשפחות.')));
+        card.appendChild(el('p', 'fam-help', S.wq.own ? 'השאלה שכתבתם. היא תיכנס לעלון שלכם.' : (S.wq.q ? 'שאלה מהמאגר של אתגר השבת.' : 'שאלת השבוע' + (PAR ? ', פרשת ' + PAR : '') + ', מתוך כרטיסיות אתגר השבת.')));
         var tools = el('div', 'wk-tools'), other = btn('btn btn-outline btn-sm', 'שאלה אחרת'), own = btn('btn btn-outline btn-sm', S.wq.own ? 'חזרה לשאלה של השבוע' : 'נכתוב שאלה משלנו');
         other.addEventListener('click', function () {
           var list = [WQ].concat(C.weeklyFallback.filter(function (x) { return x !== WQ; })), k = list.indexOf(wqText());
