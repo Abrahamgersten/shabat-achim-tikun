@@ -325,13 +325,14 @@
           card.appendChild(ch);
         }
         card.appendChild(lab); card.appendChild(ta);
-        ta.addEventListener('input', function () { o.set(i, ta.value); changed(); });
-        if (q.photo !== false) card.appendChild(photoForStep(q, function () { return ta.value; }, function () { draw(); }));
+        var ph = q.photo !== false ? photoForStep(q, function () { return ta.value; }, function () { draw(); }) : null;
+        ta.addEventListener('input', function () { o.set(i, ta.value); changed(); if (ph) ph.refresh(); });
+        if (ph) card.appendChild(ph);
         var praise = el('p', 'st-praise'); praise.setAttribute('role', 'status'); card.appendChild(praise);
         if (o.praise) { praise.textContent = o.praise; o.praise = ''; }
         box.appendChild(card);
         var last = i === list.length - 1, nav = el('div', 'st-nav');
-        var prev = btn('btn btn-outline', 'לשאלה הקודמת'), next = btn('btn btn-primary', last ? 'סיימנו' : 'לשאלה הבאה');
+        var prev = btn('btn btn-outline', 'לשאלה הקודמת'), next = btn('btn btn-primary', last ? (o.lastText || 'סיימנו') : 'לשאלה הבאה');
         prev.hidden = i === 0;
         prev.addEventListener('click', function () { i -= 1; draw('back'); focusQ(); });
         next.addEventListener('click', function () {
@@ -353,16 +354,31 @@
       function focusQ() { var h = o.box.querySelector('.st-q'); if (h) h.focus({ preventScroll: true }); }
       return { open: function (k) { i = Math.max(0, Math.min(k || 0, o.list().length - 1)); draw(); }, redraw: function () { draw(); } };
     }
+    // כפתור התמונה (אברהם 20.12: "יותר בולט ומזמין, אולי עם הברק הזה"): כרטיס צהוב עם המצלמה והבזק שלה,
+    // שאומר כמה תמונות עוד נכנסות במדור. refresh מעדכן אותו כשהטקסט משתנה (טקסט ארוך = פחות מקום לתמונות).
+    function photoInvite(mine) {
+      var b = btn('ph-invite'), t = el('span', 'ph-invite-t'), name = el('span', 'ph-invite-name'), text = el('span', 'ph-invite-text');
+      var fl = el('span', 'ph-invite-flash'); fl.setAttribute('aria-hidden', 'true');
+      b.appendChild(icon('camera-with-flash', 'ph-invite-ic')); t.appendChild(name); t.appendChild(text); b.appendChild(t); b.appendChild(fl);
+      b.refresh = function () {
+        var room = Math.max(0, maxPhotos() - photos.length);
+        name.textContent = room ? (mine() ? U.photoMore : U.photoName) : U.photoFullName;
+        text.textContent = room ? U.photoRoom(room) : U.photoFull;
+        b.disabled = !room; b.classList.toggle('is-full', !room);
+      };
+      b.refresh(); return b;
+    }
     // תמונה לכל שאלה (אברהם 20.12): הכותרת מוצעת מהתשובה, after מצייר שוב את השאלה עם התמונה
     var stepPick = null;
     function photoForStep(q, answer, after) {
-      var wrap = el('div', 'st-photo'), b = btn('btn btn-outline', 'הוספת תמונה לתשובה'), mine = el('div', 'st-thumbs');
-      photos.filter(function (p) { return p.step === q.id; }).forEach(function (p) { var im = el('img'); im.src = p.url; im.alt = 'תמונה שצירפתם לשאלה הזו'; mine.appendChild(im); });
+      var mineOf = function () { return photos.filter(function (p) { return p.step === q.id; }); };
+      var wrap = el('div', 'st-photo'), b = photoInvite(function () { return mineOf().length; }), mine = el('div', 'st-thumbs');
+      mineOf().forEach(function (p) { var im = el('img'); im.src = p.url; im.alt = 'תמונה שצירפתם לשאלה הזו'; mine.appendChild(im); });
       b.addEventListener('click', function () {
-        if (photos.length >= maxPhotos()) { wrap.querySelector('.st-photo-note').textContent = 'אין עוד מקום לתמונות במדור. אפשר להסיר תמונה בכתיבה החופשית, או לקצר את הטקסט.'; return; }
+        if (photos.length >= maxPhotos()) { b.refresh(); return; }
         stepPick = { step: q.id, cap: answer().trim().split(/\s+/).slice(0, 12).join(' '), after: after, view: view }; $('file').click();
       });
-      wrap.appendChild(b); wrap.appendChild(mine); wrap.appendChild(el('p', 'fam-help st-photo-note'));
+      wrap.appendChild(b); wrap.appendChild(mine); wrap.refresh = b.refresh;
       return wrap;
     }
 
@@ -390,7 +406,60 @@
           if (!probe) { var pick = free.filter(function (x) { return !(S.guided[x.id] || '').trim(); })[0] || free[0]; S.round[k] = pick.id; saveDraft(); }
           return true;
         },
-        onDone: function () { done(before); } });
+        lastText: U.lastNext,
+        onDone: function () { end(); } });
+      // סוף השאלות (אברהם 20.12): כתיבה חופשית ותמונות, לפי המקום שנשאר במדור. אותו טקסט כמו בכתיבה החופשית (S.free)
+      function general() { return photos.filter(function (p) { return !p.step; }); }
+      function end() {
+        var box = $('fGuided'), last = round().length - 1; box.innerHTML = '';
+        var top = el('div', 'st-top'), back = btn('btn-text', 'חזרה לשאלות');
+        back.addEventListener('click', function () { s.open(last); var q = box.querySelector('.st-q'); if (q) q.focus({ preventScroll: true }); });
+        top.appendChild(back); top.appendChild(el('span', 'st-count', 'עוד משהו משלכם')); box.appendChild(top);
+        var dots = el('ol', 'st-dots'); dots.setAttribute('aria-hidden', 'true');
+        round().forEach(function (id) { dots.appendChild(el('li', (S.guided[id] || '').trim() ? 'done' : '')); });
+        box.appendChild(dots);
+        var card = el('div', 'st-card st-end' + (reduce ? '' : ' in-next'));
+        card.appendChild(icon('sparkles', 'st-ic'));
+        var h = el('h3', 'st-q', U.endTitle); h.tabIndex = -1; card.appendChild(h);
+        card.appendChild(el('p', 'fam-help', U.endText));
+        var ta = el('textarea'); ta.id = 'endFree'; ta.rows = 4; ta.value = S.free; ta.placeholder = 'כותבים כאן, בחופשיות. אנחנו נסדר את זה יפה בעלון.';
+        var lab = el('label', 'visually-hidden', 'כתיבה חופשית לעלון'); lab.htmlFor = 'endFree';
+        card.appendChild(lab); card.appendChild(ta);
+        var room = el('p', 'st-room'); card.appendChild(room);
+        var inv = photoInvite(function () { return general().length; });
+        inv.addEventListener('click', function () {
+          if (photos.length >= maxPhotos()) { inv.refresh(); return; }
+          stepPick = { step: '', cap: '', after: end, view: view }; $('file').click();
+        });
+        card.appendChild(inv);
+        var mine = general();
+        if (mine.length) {
+          var ul = el('ul', 'end-thumbs');
+          mine.forEach(function (p, k) {
+            var li = el('li'), im = el('img'), del = btn('btn-text', 'הסרה'); im.src = p.url; im.alt = 'תמונה ' + (k + 1) + ' שצירפתם';
+            del.setAttribute('aria-label', 'הסרת תמונה ' + (k + 1));
+            del.addEventListener('click', function () {
+              var at = photos.indexOf(p); if (at < 0) return;
+              if (!p.path) URL.revokeObjectURL(p.url); photos.splice(at, 1); renderPhotos(); paint(); end();
+            });
+            li.appendChild(im); li.appendChild(del); ul.appendChild(li);
+          });
+          card.appendChild(ul);
+        }
+        function upd() {
+          inv.refresh();
+          var left = maxWords ? maxWords - words(compose()) : null;
+          room.textContent = left == null ? '' : left >= 0 ? U.endWords(left) : U.endOver(-left);
+          room.classList.toggle('over', left != null && left < 0);
+        }
+        ta.addEventListener('input', function () { S.free = ta.value; $('cText').value = ta.value; changed(); upd(); });
+        upd(); box.appendChild(card);
+        var nav = el('div', 'st-nav'), prev = btn('btn btn-outline', 'לשאלה הקודמת'), fin = btn('btn btn-primary', U.endDone);
+        prev.addEventListener('click', function () { s.open(last); var q = box.querySelector('.st-q'); if (q) q.focus({ preventScroll: true }); });
+        fin.addEventListener('click', function () { done(before); });
+        nav.appendChild(prev); nav.appendChild(fin); box.appendChild(nav);
+        h.focus({ preventScroll: true });
+      }
       return { open: function () { before = before && view === 'guided' ? before : mark(); var r = round(), k = 0; while (k < r.length - 1 && (S.guided[r[k]] || '').trim()) k++; s.open(k); } };
     })();
 

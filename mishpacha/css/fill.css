@@ -43,7 +43,7 @@
 .chip:active { transform: scale(.97); }
 .chip:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .chip[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
-.st-photo { display: grid; gap: 8px; justify-items: start; }
+.st-photo { display: grid; gap: 8px; }
 .st-thumbs { display: flex; gap: 6px; flex-wrap: wrap; }
 .st-thumbs img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 2px solid #fff; box-shadow: var(--shadow-sm); }
 .st-praise { min-height: 1.4em; color: var(--leaf); font-weight: 700; }
@@ -251,3 +251,65 @@
 
 /* בטלפון: "הקודמת" ו"הבאה" ממלאות את השורה, כך שהכפתור הראשי תמיד באותו מקום */
 @media (max-width: 699px) { .st-nav .btn { flex: 1 1 0; min-width: 0; } .st-nav .btn-primary { min-width: 0; } }
+
+/* ============================================================
+   20.12 ג: כפתור התמונה המזמין, עם הבזק של המצלמה, ושלב הסיום של השאלות
+   אברהם: "שהכפתור שמזמין למלא תמונה יהיה יותר בולט ומזמין אולי עם הברק הזה"
+   ============================================================ */
+.ph-invite {
+  position: relative; overflow: hidden; width: 100%; min-height: 78px;
+  display: flex; align-items: center; gap: 14px; padding: 12px 16px; text-align: start;
+  border: 2px solid var(--yellow); border-radius: 16px; cursor: pointer; font: inherit; color: var(--navy);
+  background: linear-gradient(135deg, #fff7da 0%, #ffe6a0 100%);
+  box-shadow: 0 12px 22px -16px rgba(176, 110, 0, .9);
+}
+.ph-invite-ic { width: 60px; height: 60px; flex: none; transform: rotate(-8deg); }
+.ph-invite-t { display: grid; gap: 2px; }
+.ph-invite-name { font-family: var(--display); font-weight: 800; font-size: 1.12rem; line-height: 1.25; }
+.ph-invite-text { color: #5b4200; font-size: .95rem; font-weight: 600; line-height: 1.35; }
+.ph-invite:hover { border-color: var(--yellow-dark); }
+.ph-invite:focus-visible { outline: 3px solid var(--navy-2); outline-offset: 3px; }
+.ph-invite:disabled { cursor: default; background: var(--surface); border-style: dashed; border-color: var(--border); box-shadow: none; }
+.ph-invite:disabled .ph-invite-ic { filter: grayscale(1); opacity: .55; }
+.ph-invite:disabled .ph-invite-text { color: var(--ink-soft); }
+/* ההבזק: פרץ אור לבן במקום הפלאש של המצלמה (המצלמה בצד ימין, בתחילת השורה), ואחריו פס אור רך שחוצה את הכרטיס */
+.ph-invite-flash {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at calc(100% - 40px) 30%, rgba(255, 255, 255, 1) 0 5%, rgba(255, 255, 255, .6) 11%, rgba(255, 255, 255, 0) 30%);
+}
+.ph-invite::after {
+  content: ''; position: absolute; inset-block: -30%; left: 0; width: 34%; pointer-events: none; opacity: 0;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .75), rgba(255, 255, 255, 0));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ph-invite { transition: transform 160ms var(--ease-out), border-color 160ms var(--ease-out); }
+  .ph-invite:not(:disabled):hover { transform: translateY(-2px); }
+  .ph-invite:not(:disabled):active { transform: scale(.98); }
+  .ph-invite:not(:disabled) .ph-invite-flash { animation: ph-flash 900ms ease-out 450ms both; }
+  .ph-invite:not(:disabled) .ph-invite-ic { animation: ph-ic 900ms var(--ease-out) 450ms both; }
+  .ph-invite:not(:disabled)::after { animation: ph-sweep 1100ms var(--ease-out) 600ms both; }
+  .ph-invite:not(:disabled):hover .ph-invite-flash, .ph-invite:not(:disabled):focus-visible .ph-invite-flash { animation: ph-flash-2 900ms ease-out both; }
+  .ph-invite:not(:disabled):hover .ph-invite-ic, .ph-invite:not(:disabled):focus-visible .ph-invite-ic { animation: ph-ic-2 900ms var(--ease-out) both; }
+}
+@keyframes ph-flash { 0% { opacity: 0; } 10% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes ph-flash-2 { 0% { opacity: 0; } 10% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes ph-ic { 0% { transform: rotate(-8deg) scale(1); } 12% { transform: rotate(-3deg) scale(1.1); } 100% { transform: rotate(-8deg) scale(1); } }
+@keyframes ph-ic-2 { 0% { transform: rotate(-8deg) scale(1); } 12% { transform: rotate(-3deg) scale(1.1); } 100% { transform: rotate(-8deg) scale(1); } }
+@keyframes ph-sweep { 0% { opacity: 1; transform: translateX(300%); } 100% { opacity: 1; transform: translateX(-110%); } }
+.home-drop .ph-invite { margin-top: 6px; }
+
+/* שלב הסיום: כתיבה חופשית ותמונות לפי המקום שנשאר */
+.st-room { color: var(--ink-soft); font-weight: 600; }
+.st-room:empty { display: none; }
+.st-room.over { color: var(--danger); }
+.end-thumbs { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.end-thumbs li { display: grid; justify-items: center; }
+.end-thumbs img { width: 84px; height: 84px; object-fit: cover; border-radius: 10px; border: 2px solid #fff; box-shadow: var(--shadow-sm); }
+.end-thumbs .btn-text { min-height: 44px; font-size: .92rem; }
+
+@media (max-width: 420px) {
+  .ph-invite { gap: 10px; padding: 10px 12px; min-height: 72px; }
+  .ph-invite-ic { width: 48px; height: 48px; }
+  .ph-invite-name { font-size: 1.04rem; }
+  .ph-invite-text { font-size: .9rem; }
+}
