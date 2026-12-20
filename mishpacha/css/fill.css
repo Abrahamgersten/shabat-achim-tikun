@@ -313,3 +313,8 @@
   .ph-invite-name { font-size: 1.04rem; }
   .ph-invite-text { font-size: .9rem; }
 }
+
+/* 20.12 ד: אברהם: "תגדיל קצת את הכתב בהכוונה שלנו". השורות שמסבירות מה לכתוב, בכל האזור האישי */
+#app .fam-help { font-size: 1.06rem; line-height: 1.55; }
+#app .st-starters-h { font-size: 1rem; }
+#app .st-room { font-size: 1.02rem; }
