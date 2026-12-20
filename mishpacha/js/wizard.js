@@ -61,6 +61,7 @@
   // ברירות המחדל לשם העלון, לכותרת המשנה וללוגו. שכנים או חברים לא מקבלים "משפחת X" (אברהם 20.12). שדה ששונה ביד לא נדרס
   function autofill() {
     var last = st.last.trim(), friends = st.track === 'extended' && st.group === 'friends';
+    if (!st.touched.salutation) { st.salutation = friends ? C.salutationFriends : 'משפחה יקרה'; $('salutation').value = st.salutation; }
     if (!last && !friends) return;
     if (!st.touched.title) { st.title = friends ? C.titleFriends : C.titleDefault(last); $('title').value = st.title; }
     if (!st.touched.subtitle) { st.subtitle = friends ? C.subtitleFriends : st.track === 'extended' ? C.subtitleExtended(last) : C.subtitleDefault(last); $('subtitle').value = st.subtitle; }
@@ -126,7 +127,7 @@
   });
   $('cityCustom').addEventListener('input', function () { st.cityCustom = $('cityCustom').value; mark('city', true); save(); });
   $('salutation').addEventListener('change', function () {
-    st.salutation = $('salutation').value;
+    st.salutation = $('salutation').value; st.touched.salutation = true;
     var isCustom = st.salutation === '__custom__'; $('salutationCustom').hidden = !isCustom;
     if (!isCustom) st.salutationCustom = '';
     save();
