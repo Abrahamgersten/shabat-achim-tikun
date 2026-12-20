@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="css/base.css?v=32">
 <link rel="stylesheet" href="css/family.css?v=32">
 <link rel="stylesheet" href="css/wow.css?v=44">
-<link rel="stylesheet" href="css/fill.css?v=46">
+<link rel="stylesheet" href="css/fill.css?v=48">
 </head>
 <body class="fam">
 <a class="skip-link" href="#main">דלגו לתוכן הראשי</a>
@@ -366,12 +366,22 @@
   <section class="step section" data-step="done" hidden>
     <div class="wrap">
       <div class="send-success fam-done">
-        <p class="success-title" id="doneTitle" tabindex="-1">קיבלנו, תודה רבה!</p>
-        <p id="doneText"></p>
+        <p class="success-title" id="doneTitle" tabindex="-1">סיימתם למלא את פרטי העלון!</p>
+        <!-- מתי ואיפה מקבלים את העלון, ושתמיד אפשר לחזור ולתקן (אברהם 21.12) -->
+        <div class="done-when">
+          <p id="doneText"></p>
+          <p id="doneWeekly" hidden></p>
+          <p id="doneEdit"></p>
+        </div>
         <!-- עלון משותף: קודם מזמינים את המשפחות, ורק אחר כך שואלים על החלק שלכם (אברהם 20.12) -->
         <div class="done-invite" id="doneInvite" hidden>
           <h3>עכשיו מזמינים את המשפחות</h3>
-          <p>כל משפחה שתרצו שתכתוב בעלון צריכה קישור משלה. כתבו את השם שלה, ושלחו לה את הקישור בוואטסאפ. הכנו לכם הודעה קצרה שמסבירה מה עושים עם הקישור.</p>
+          <p>כל משפחה שתרצו שתכתוב בעלון צריכה קישור משלה. הכנו לכם הודעת וואטסאפ שמסבירה לה הכול.</p>
+          <div class="invite-how">
+            <p class="invite-how-title" id="inviteHowTitle"></p>
+            <ol class="who-steps" id="inviteHowList"></ol>
+            <p class="invite-warn" id="inviteWarn"></p>
+          </div>
           <div class="field">
             <label for="inviteName">את מי מזמינים?</label>
             <div class="invite-row">
@@ -419,8 +429,13 @@
   </div>
 </div>
 
-<dialog class="ask-dialog" id="askDlg" aria-labelledby="askTitle">
-  <h2 id="askTitle">רוצים שבעלון יהיו גם תמונות וסיפורים שלכם?</h2>
+<dialog class="ask-dialog" id="askDlg" aria-labelledby="askDoneTitle">
+  <div class="ask-done">
+    <h2 id="askDoneTitle">סיימתם למלא את פרטי העלון!</h2>
+    <p id="askDoneText"></p>
+    <p id="askDoneEdit"></p>
+  </div>
+  <h3 id="askTitle">רוצים שבעלון יהיו גם תמונות וסיפורים שלכם?</h3>
   <p>זה מה שהופך את העלון לעלון של המשפחה שלכם. אפשר לשלוח רק תמונות, רק כמה מילים, או גם וגם, וזה לוקח דקה או שתיים. מה שלא תספיקו עכשיו, תוכלו להוסיף אחר כך.</p>
   <p class="fam-help">זו לא חובה: גם בלי זה העלון שלכם יוצא מלא, עם המדורים שבחרתם.</p>
   <div class="done-ask-btns">
@@ -441,7 +456,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="js/config.js?v=47"></script>
+<script src="js/config.js?v=48"></script>
 <script src="js/data.js?v=32"></script>
 <script src="js/placement.js?v=32"></script>
 <script src="js/sections.js?v=32"></script>
@@ -449,7 +464,7 @@
 <script src="js/logo_photo.js?v=32"></script>
 <script src="js/logo.js?v=32"></script>
 <script src="js/title.js?v=32"></script>
-<script src="js/wizard.js?v=47"></script>
+<script src="js/wizard.js?v=48"></script>
 <script src="js/intro.js?v=35"></script>
 </body>
 </html>

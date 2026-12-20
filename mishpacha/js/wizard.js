@@ -465,24 +465,37 @@
   var DONE_KEY = 'fam-leaflet:done';
   function finish(token, info) {
     var url = homeUrl(token), fresh = !info;
-    info = info || { last: st.last.trim(), phone: st.phone.trim(), email: st.email.trim(), track: st.track, group: st.group };
+    info = info || { last: st.last.trim(), phone: st.phone.trim(), email: st.email.trim(), track: st.track, group: st.group, plan: st.plan };
     var isShared = info.track === 'extended';
-    try { sessionStorage.setItem(DONE_KEY, JSON.stringify({ token: token, last: info.last, phone: info.phone, email: info.email, track: info.track, group: info.group })); } catch (e) {}
-    $('doneText').textContent = (isShared && info.group === 'friends' ? 'תודה, ' : 'משפחת ' + info.last + ', ') + 'העלון שלכם בדרך. נכין אותו לפי מה שבחרתם, ונשלח אותו אליכם במייל' + (info.email ? ' לכתובת ' + info.email : '') + '.';
+    try { sessionStorage.setItem(DONE_KEY, JSON.stringify({ token: token, last: info.last, phone: info.phone, email: info.email, track: info.track, group: info.group, plan: info.plan })); } catch (e) {}
+    // מתי ואיפה מקבלים את העלון, ושתמיד אפשר לחזור (אברהם 21.12): בדף, ובחלון שקופץ מעליו
+    var weekly = (C.MULTI_WEEK_PLANS || []).indexOf(info.plan) >= 0;
+    $('doneTitle').textContent = C.done.title;
+    $('doneText').textContent = C.done.first(info.email);
+    $('doneWeekly').textContent = C.done.weekly; $('doneWeekly').hidden = !weekly;
+    $('doneEdit').textContent = C.done.edit;
+    $('askDoneTitle').textContent = C.done.title;
+    $('askDoneText').textContent = C.done.first(info.email) + (weekly ? ' ' + C.done.weekly : '');
+    $('askDoneEdit').textContent = C.done.edit;
     $('contentNow').href = url + '#content'; $('contentLaterNote').hidden = true;
     $('personalLink').value = url; $('goHome').href = url;
     $('waLink').href = 'https://wa.me/?text=' + encodeURIComponent('האזור האישי של העלון המשפחתי שלנו: ' + url);
     show('done', false); $('doneTitle').focus();
     $('askNow').href = url + '#content';
-    if (isShared) { invites(token, info.group); return; }
+    if (isShared) { invites(token, info.group, info.last ? 'משפחת ' + info.last : ''); return; }
     // חלון קופץ מיד אחרי ההרשמה: מזמין לשלוח תמונות וכמה מילים (בקשת אברהם 16.12). לא חובה, ואפשר לסגור
     if (fresh && !(!C.TEST_MODE && C.PAYMENT_URL) && $('askDlg').showModal) $('askDlg').showModal();
     if (fresh && !C.TEST_MODE && C.PAYMENT_URL) location.href = C.PAYMENT_URL;
   }
   // עלון משותף (אברהם 20.12): דבר ראשון מזמינים את המשפחות, כל אחת עם קישור משלה, ורק אחר כך שואלים על החלק שלכם
-  function invites(token, group) {
+  function invites(token, group, from) {
     var list = [];
     $('doneInvite').hidden = false; $('doneAsk').hidden = true;
+    // ההדרכה למי שמזמין (אברהם 21.12: "הדרכה מדוקדקת איך זה הולך לעבוד ואיזה קישור בדיוק לשלוח")
+    $('inviteHowTitle').textContent = C.inviteHowTitle;
+    var how = $('inviteHowList'); how.innerHTML = '';
+    C.inviteHow.forEach(function (t) { how.appendChild(el('li', '', t)); });
+    $('inviteWarn').textContent = C.inviteWarn;
     $('doneInvite').parentNode.insertBefore($('doneAsk'), $('doneInvite').nextSibling);   // השאלה על החלק שלכם באה מיד אחרי ההזמנות
     $('inviteName').placeholder = group === 'friends' ? 'למשל: משפחת כהן מהקומה השנייה' : 'למשל: סבא וסבתא';
     $('askHead').textContent = 'ועכשיו, רוצים למלא גם את החלק שלכם?';
@@ -498,7 +511,7 @@
     function draw() {
       var ul = $('inviteList'); ul.innerHTML = '';
       list.forEach(function (h) {
-        var li = el('li', 'invite-item'), link = homeUrl(h.token), msg = C.inviteText(group, link);
+        var li = el('li', 'invite-item'), link = homeUrl(h.token), msg = C.inviteText(group, link, from);
         li.appendChild(el('strong', 'invite-name', h.name));
         var acts = el('div', 'invite-acts');
         var wa = el('a', 'btn btn-navy btn-sm', 'שליחה בוואטסאפ'); wa.target = '_blank'; wa.rel = 'noopener';
@@ -559,7 +572,8 @@
   }
   $('next').addEventListener('click', function () { if (!valid()) return; if (cur === 'summary') send(); else go(1); });
   $('back').addEventListener('click', function () { go(-1); });
-  [].forEach.call(document.querySelectorAll('[data-next]'), function (b) { b.addEventListener('click', function () { show('details'); $('first').focus(); }); });
+  // הכפתור "מתחילים" פותח את השלב הראשון: "למי העלון" (21.12: עד עכשיו הוא קפץ ישר לפרטים, ואברהם לא ראה את השאלה)
+  [].forEach.call(document.querySelectorAll('[data-next]'), function (b) { b.addEventListener('click', function () { show(steps().filter(function (s) { return s !== 'intro'; })[0]); }); });
 
   try { var tk = localStorage.getItem(TOKEN_KEY); if (tk) { $('homeLink').href = homeUrl(tk); $('homeLink').hidden = false; } } catch (e) {}
   var doneInfo = null; try { doneInfo = JSON.parse(sessionStorage.getItem(DONE_KEY) || 'null'); } catch (e) {}

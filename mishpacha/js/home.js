@@ -178,6 +178,11 @@
   function houses(list, week, offList) {
     var status = week || {}, off = (offList || []).slice();
     function link(h) { return new URL('home.html?f=' + h.token, location.href).href; }
+    // ההדרכה למי שמזמין (אברהם 21.12), פתוחה כשעוד אין בתים
+    var how = $('hHowList'); how.innerHTML = '';
+    C.inviteHow.forEach(function (t) { how.appendChild(el('li', '', t)); });
+    $('hWarn').textContent = C.inviteWarn;
+    $('hHow').open = !list.length;
     function count() {
       housesInfo.n = list.length;
       housesInfo.sent = list.filter(function (h) { return status[h.id]; }).length;
@@ -224,7 +229,7 @@
           if (navigator.clipboard) navigator.clipboard.writeText(inp.value).then(done, function () { inp.select(); document.execCommand('copy'); done(); }); else { inp.select(); document.execCommand('copy'); done(); }
         });
         var share = el('a', 'btn btn-navy btn-sm', 'שליחת הקישור בוואטסאפ'); share.target = '_blank'; share.rel = 'noopener';
-        share.href = 'https://wa.me/?text=' + encodeURIComponent(C.inviteText(fam.group, inp.value));
+        share.href = 'https://wa.me/?text=' + encodeURIComponent(C.inviteText(fam.group, inp.value, fam.lastName ? 'משפחת ' + fam.lastName : ''));
         var del = el('button', 'btn-text hs-del', 'הסרת הבית'); del.type = 'button';
         del.addEventListener('click', function () {
           if (!confirm('להסיר את "' + h.name + '"? הקישור שלהם יפסיק לעבוד.')) return;

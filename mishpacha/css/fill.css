@@ -360,3 +360,22 @@
 .house-mail .field { margin: 0; }
 .house-mail input[type=email] { width: 100%; max-width: 28em; }
 .hs-mail { margin: 4px 0 0; font-size: .92rem; color: #2f6f3e; font-weight: 500; }
+
+/* סוף ההרשמה (אברהם 21.12): מתי ואיפה מקבלים את העלון, ושתמיד אפשר לחזור. ובעלון משותף: איך זה עובד ואיזה קישור שולחים */
+.done-when { display: grid; gap: 8px; }
+.done-when p { margin: 0; line-height: 1.6; }
+#doneEdit { font-weight: 700; }
+.invite-how { padding: 14px 16px; border-radius: 12px; background: var(--sky-light, #eaf3fb); border: 1px solid #c5d9ec; }
+.invite-how-title { margin: 0; font-weight: 800; color: var(--heading, var(--navy)); }
+.invite-warn { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: #fff3cf; border: 1.5px solid var(--yellow-dark); color: #5a3d00; font-weight: 700; line-height: 1.55; }
+.invite-how-box { margin-top: 14px; }
+.invite-how-box > summary { cursor: pointer; font-weight: 800; color: var(--heading, var(--navy)); min-height: 44px; display: flex; align-items: center; }
+.invite-how-box > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
+.ask-done { display: grid; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid #d9e2ec; }
+.ask-done p { line-height: 1.6; }
+#askDoneEdit { font-weight: 700; }
+.ask-dialog h3 { margin: 0; font-size: 1.12rem; line-height: 1.35; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .invite-warn { background: #3a2c08; color: #ffe2a6; }
+  :root:not([data-theme="light"]) .invite-how { border-color: #2c4a6b; }
+}

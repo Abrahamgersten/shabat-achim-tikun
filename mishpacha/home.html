@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="css/base.css?v=32">
 <link rel="stylesheet" href="css/family.css?v=32">
 <link rel="stylesheet" href="css/wow.css?v=44">
-<link rel="stylesheet" href="css/fill.css?v=46">
+<link rel="stylesheet" href="css/fill.css?v=48">
 <link rel="stylesheet" href="css/fun.css?v=37">
 </head>
 <body class="fam">
@@ -159,6 +159,12 @@
         <div class="vw-back"><a class="btn-text" href="#">חזרה לבית העלון</a></div>
         <h2 tabindex="-1" id="hTitle">המשפחות שכותבות בעלון</h2>
         <p class="fam-help">לכל בית במשפחה יש קישור משלו. שולחים לו את הקישור, ומשם הוא עונה על שתי שאלות קצרות ומוסיף תמונה. כאן רואים מה כל בית שלח השבוע, ובוחרים מה נכנס לעלון.</p>
+        <!-- ההדרכה למי שמזמין (אברהם 21.12), אותו נוסח כמו בסוף ההרשמה: C.inviteHow -->
+        <details class="invite-how invite-how-box" id="hHow">
+          <summary>איך זה עובד, ואיזה קישור שולחים</summary>
+          <ol class="who-steps" id="hHowList"></ol>
+          <p class="invite-warn" id="hWarn"></p>
+        </details>
         <ul class="hs-list" id="houses"></ul>
         <p id="housesEmpty" class="fam-help" style="margin-top:12px" hidden>עוד לא הוספתם בתים. כתבו למטה את השם של הבית הראשון, למשל "סבא וסבתא" או "משפחת כהן מחיפה".</p>
         <div class="fields hs-add">
@@ -278,7 +284,7 @@
 <!-- דף הריאיון להדפסה: מתמלא רק כשלוחצים "הדפסת דף הריאיון" -->
 <div id="printSheet" class="print-sheet"></div>
 
-<script src="js/config.js?v=47"></script>
+<script src="js/config.js?v=48"></script>
 <script src="js/data.js?v=32"></script>
 <script src="js/placement.js?v=32"></script>
 <script src="js/sections.js?v=32"></script>
@@ -288,6 +294,6 @@
 <script src="js/title.js?v=32"></script>
 <script src="js/fun.js?v=36"></script>
 <script src="js/fill.js?v=46"></script>
-<script src="js/home.js?v=47"></script>
+<script src="js/home.js?v=48"></script>
 </body>
 </html>
