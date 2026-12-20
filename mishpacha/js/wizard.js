@@ -1,4 +1,4 @@
-/* עלון משפחתי - אשף ההרשמה. שלבים: פתיחה, למי העלון, פרטים, עיצוב, מדורים, מסלול, סיכום, סיום. לוגו, רקע, עיצוב השם והפתקית מקבלים ברירת מחדל (C.SIGNUP_SKIP).
+/* עלון משפחתי - אשף ההרשמה. שלבים: פתיחה, למי העלון, פרטים, לוגו, עיצוב, רקע, שם העלון, מדורים, מסלול, סיכום, סיום. רק הפתקית לא נשאלת: היא מתחלפת בכל שבוע (C.SIGNUP_SKIP, אברהם 21.12).
    כל הנוסחים והמחירים ב-config.js. המצב נשמר במכשיר (localStorage) כדי שרענון לא ימחק את מה שמולא. */
 (function () {
   'use strict';
@@ -26,7 +26,7 @@
     var d = design(); if (!d) return;
     if (skipped('bg') && !d.fixedBg && !bgOf(st.bg)) st.bg = d.bgDefault || C.backgrounds[0].id;
     if (skipped('title') && !d.plainTitle && !st.titleSpec && d.titleDefault) { st.titleSpec = d.titleDefault; st.titleStyle = d.titleDefault.style + '-' + d.titleDefault.palette; }
-    if (skipped('cta') && (!ctaOf(st.cta) || (st.cta === 'alt' && !multiWeek()))) st.cta = C.CTA_DEFAULT;
+    if (skipped('cta') && !ctaOf(st.cta)) st.cta = C.CTA_DEFAULT;
     save();
   }
   function panel(name) { return document.querySelector('.step[data-step="' + name + '"]'); }
@@ -415,9 +415,8 @@
     row(dl, 'תכנים משלכם (לא חובה)', st.contentTarget ? 'ייכנסו במקום המדור "' + window.FamilySections.name(st.contentTarget) + '"' : 'נבחר להם אנחנו את המקום הכי מתאים', 'sections');
     var p = planOf(st.plan);
     row(dl, 'המסלול', p.name + ': ' + p.price + ' ₪ ' + p.per, 'plan');
-    if (st.cta === 'alt' && !multiWeek()) st.cta = '';
-    row(dl, 'ההנעה לפעולה', ctaOf(st.cta) ? ctaOf(st.cta).name : 'עוד לא בחרתם', 'cta');
-    if ((C.SIGNUP_SKIP || []).length) row(dl, 'מה בחרנו לכם', C.signupDefaultsNote);
+    if (skipped('cta')) row(dl, 'הפתקית בסוף העלון', C.signupDefaultsNote);
+    else row(dl, 'ההנעה לפעולה', ctaOf(st.cta) ? ctaOf(st.cta).name : 'עוד לא בחרתם', 'cta');
     $('payNote').textContent = C.TEST_MODE
       ? 'האתר נמצא עכשיו בתקופת בדיקה, ולכן לא נגבה תשלום. אחרי השליחה נכין את העלון הראשון שלכם ונשלח אותו אליכם במייל.'
       : 'בלחיצה על הכפתור תעברו לדף תשלום מאובטח. אחרי התשלום נכין את העלון הראשון שלכם ונשלח אותו אליכם במייל.';
