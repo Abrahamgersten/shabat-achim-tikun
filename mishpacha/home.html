@@ -14,7 +14,8 @@
 <link rel="stylesheet" href="css/base.css?v=32">
 <link rel="stylesheet" href="css/family.css?v=32">
 <link rel="stylesheet" href="css/wow.css?v=32">
-<link rel="stylesheet" href="css/fill.css?v=35">
+<link rel="stylesheet" href="css/fill.css?v=36">
+<link rel="stylesheet" href="css/fun.css?v=36">
 </head>
 <body class="fam">
 <a class="skip-link" href="#main">דלגו לתוכן הראשי</a>
@@ -25,6 +26,28 @@
       <img src="assets/img/logo.webp" alt="שבת אחים" width="104" height="58">
       <span class="brand-name">העלון המשפחתי</span>
     </a>
+    <!-- צלילים וגלגל שיניים (20.12): בכל מסך, רק למשפחה (בית במשפחה המורחבת לא רואה אותם) -->
+    <div class="hd-tools" id="hdTools" hidden>
+      <button class="hd-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="צלילים של חגיגה">
+        <img id="soundIc" src="assets/fun/speaker.webp" alt="" width="26" height="26">
+      </button>
+      <div class="gear">
+        <button class="hd-btn" id="gearBtn" type="button" aria-expanded="false" aria-controls="gearMenu" aria-label="ההגדרות של העלון">
+          <img src="assets/fun/gear.webp" alt="" width="26" height="26">
+        </button>
+        <nav class="gear-menu" id="gearMenu" aria-label="ההגדרות של העלון" hidden>
+          <ul>
+            <li><a href="#"><img src="assets/fun/house-with-garden.webp" alt="" width="28" height="28">לבית העלון</a></li>
+            <li><a href="#design"><img src="assets/fun/framed-picture.webp" alt="" width="28" height="28">שינוי העיצוב</a></li>
+            <li><a href="#sections"><img src="assets/fun/books.webp" alt="" width="28" height="28">בחירת מדורים</a></li>
+            <li><a href="#table"><img src="assets/fun/red-question-mark.webp" alt="" width="28" height="28">שאלה לשולחן השבת</a></li>
+            <li data-iv><a href="#interview"><img src="assets/fun/microphone.webp" alt="" width="28" height="28">ריאיון משפחתי</a></li>
+            <li data-ext hidden><a href="#houses"><img src="assets/fun/houses.webp" alt="" width="28" height="28">ניהול המשפחות</a></li>
+            <li><a href="#archive"><img src="assets/fun/newspaper.webp" alt="" width="28" height="28">הגיליונות הקודמים</a></li>
+          </ul>
+        </nav>
+      </div>
+    </div>
   </div>
 </header>
 
@@ -40,53 +63,46 @@
     </div>
 
     <div id="app" hidden>
-      <div class="home-card home-head">
-        <img id="famLogo" alt="" hidden>
-        <div>
-          <h1 class="section-title" id="hello"></h1>
-          <p class="fam-help" id="helloSub"></p>
+
+      <!-- בית העלון (20.12): שם העלון, הפרשה, ברכה, וכפתור אחד גדול -->
+      <section class="view" id="vHome" aria-labelledby="homeTitle">
+        <div class="hm-hero">
+          <div class="hm-top">
+            <img id="famLogo" alt="" hidden>
+            <div class="hm-id">
+              <p class="hm-leaflet" id="hmLeaflet"></p>
+              <p class="hm-par" id="hmPar"></p>
+            </div>
+          </div>
+          <h1 class="hm-title" id="homeTitle" tabindex="-1"></h1>
+          <p class="hm-lead" id="hmLead" hidden></p>
+          <a class="btn btn-primary btn-lg hm-cta" id="goMake" href="#make"></a>
+          <p class="hm-state" id="hmState"></p>
+          <img class="hm-art" src="assets/fun/newspaper.webp" alt="" width="192" height="192">
         </div>
-      </div>
+        <ul class="hm-tiles" id="hmTiles">
+          <li><a class="hm-tile" href="#archive"><img src="assets/fun/newspaper.webp" alt="" width="56" height="56"><span class="hm-tile-t"><span class="hm-tile-name">הגיליונות הקודמים</span><span class="hm-tile-text" id="tArchive"></span></span></a></li>
+          <li data-ext hidden><a class="hm-tile" href="#houses"><img src="assets/fun/houses.webp" alt="" width="56" height="56"><span class="hm-tile-t"><span class="hm-tile-name">ניהול המשפחות</span><span class="hm-tile-text" id="tHouses"></span></span></a></li>
+          <li><a class="hm-tile" href="#settings"><img src="assets/fun/gear.webp" alt="" width="56" height="56"><span class="hm-tile-t"><span class="hm-tile-name">ההגדרות של העלון</span><span class="hm-tile-text">עיצוב, מדורים, שאלה לשולחן השבת וצלילים</span></span></a></li>
+        </ul>
+      </section>
 
-      <div class="home-tabs" role="tablist" aria-label="מה תרצו לעשות?">
-        <button class="home-tab" role="tab" type="button" id="tab-content" aria-controls="p-content" aria-selected="true">הוספת תכנים משלכם (לא חובה)</button>
-        <button class="home-tab" role="tab" type="button" id="tab-houses" aria-controls="p-houses" aria-selected="false" hidden>הבתים במשפחה</button>
-        <button class="home-tab" role="tab" type="button" id="tab-sections" aria-controls="p-sections" aria-selected="false">החלפת מדורים</button>
-        <button class="home-tab" role="tab" type="button" id="tab-design" aria-controls="p-design" aria-selected="false">שינוי העיצוב של העלון</button>
-        <button class="home-tab" role="tab" type="button" id="tab-fix" aria-controls="p-fix" aria-selected="false">תיקון בעלון שקיבלנו</button>
-        <button class="home-tab" role="tab" type="button" id="tab-archive" aria-controls="p-archive" aria-selected="false">כל העלונים שלנו</button>
-      </div>
-
-      <!-- שליחת תכנים: ארבע דרכים, והמדור מתמלא לידן (js/fill.js, 20.12) -->
-      <section class="home-card" role="tabpanel" id="p-content" aria-labelledby="tab-content">
-        <h2 tabindex="-1" id="cTitle">רוצים להוסיף לעלון משהו משלכם?</h2>
-        <p class="fam-help" id="contentWhere"></p>
+      <!-- התכנים של השבוע: בחירה, שאלות, סיכום ושליחה (js/fill.js, 20.12) -->
+      <section class="home-card view" id="p-content" aria-labelledby="cTitle" hidden>
+        <div class="vw-back"><a class="btn-text" href="#">חזרה לבית העלון</a></div>
+        <h2 class="visually-hidden" id="cTitle" tabindex="-1">התכנים שלכם לעלון של השבוע</h2>
         <div class="home-sent" id="cSent" role="status" hidden></div>
         <div class="home-sent" id="cDraft" role="status" hidden>שמרנו כאן את מה שהתחלתם למלא, והוא עוד לא נשלח. <button type="button" class="btn-text" id="cDraftDrop">למחוק את הטיוטה</button></div>
 
         <div class="cw" id="cWork">
           <div class="cw-main">
-            <div id="cHub">
-              <div class="cw-done" id="cDone" role="status" hidden>
-                <p id="cDoneText"></p>
-                <div class="home-actions"><button type="button" class="btn btn-primary" id="cDoneSend">שליחה לעלון</button><button type="button" class="btn btn-outline" id="cDoneMore">להוסיף עוד משהו</button></div>
-              </div>
-              <button type="button" class="cw-week" id="goWeekly">
-                <span class="cw-week-kicker" id="weeklyKicker">שאלת השבוע</span>
-                <span class="cw-week-q" id="weeklyQ"></span>
-                <span class="cw-week-foot"><span class="cw-go">כל אחד במשפחה עונה</span><span class="cw-state" id="weeklyState"></span></span>
-              </button>
-              <div class="cw-doors">
-                <button type="button" class="cw-door" id="goGuided"><span class="cw-door-name" id="guidedName">עזרו לנו למלא</span><span class="cw-door-text" id="guidedText"></span><span class="cw-state" id="guidedState"></span></button>
-                <button type="button" class="cw-door" id="goInterview" hidden><span class="cw-door-name">ריאיון עם בן משפחה</span><span class="cw-door-text">בוחרים סקיצה, והשאלות מוכנות: סבא מספר, נעים להכיר, אמת או אגדה.</span><span class="cw-state" id="interviewState"></span></button>
-                <button type="button" class="cw-door" id="goFree"><span class="cw-door-name">אנחנו יודעים מה לשלוח</span><span class="cw-door-text">כותבים בחופשיות ומוסיפים תמונות מהשבוע.</span><span class="cw-state" id="freeState"></span></button>
-              </div>
-            </div>
+            <div class="cw-flow" id="fChoose" hidden></div>
+            <div class="cw-flow" id="cHub" hidden></div>
             <div class="cw-flow" id="fGuided" hidden></div>
             <div class="cw-flow" id="fWeekly" hidden></div>
             <div class="cw-flow" id="fInterview" hidden></div>
             <div class="cw-flow" id="fFree" hidden>
-              <div class="st-top"><button type="button" class="btn-text" id="freeBack">חזרה לכל האפשרויות</button></div>
+              <div class="st-top"><button type="button" class="btn-text" id="freeBack">חזרה</button></div>
               <h3 class="st-q">כתיבה חופשית ותמונות</h3>
               <div class="fields" style="margin-top:10px">
                 <div class="field">
@@ -120,15 +136,17 @@
             <p class="fam-help cw-meta" id="sheetMeta"></p>
           </aside>
         </div>
+        <p class="fam-help cw-where" id="contentWhere"></p>
         <p class="form-error" id="cErr" role="alert" hidden></p>
         <div class="home-ok" id="cOk" role="status" hidden></div>
-        <div class="home-actions"><button class="btn btn-primary btn-lg" type="button" id="cSend">שליחת התכנים לעלון</button></div>
+        <div class="cw-sendbar" id="cSendBar" hidden><button class="btn btn-primary btn-lg" type="button" id="cSend">שליחה לעלון</button></div>
       </section>
 
-      <!-- הבתים במשפחה המורחבת (20.12): לכל בית קישור משלו -->
-      <section class="home-card" role="tabpanel" id="p-houses" aria-labelledby="tab-houses" hidden>
-        <h2 tabindex="-1">הבתים במשפחה</h2>
-        <p class="fam-help">לכל בית במשפחה יש קישור משלו. שולחים לו את הקישור, ומשם הוא עונה על כמה שאלות קצרות ומוסיף תמונה מהשבוע שלו. כל מה שהבתים שולחים נכנס יחד לעלון של השבוע.</p>
+      <!-- הבתים במשפחה המורחבת: קישור לכל בית, ומה נכנס לעלון של השבוע -->
+      <section class="home-card view" id="p-houses" aria-labelledby="hTitle" hidden>
+        <div class="vw-back"><a class="btn-text" href="#">חזרה לבית העלון</a></div>
+        <h2 tabindex="-1" id="hTitle">המשפחות שכותבות בעלון</h2>
+        <p class="fam-help">לכל בית במשפחה יש קישור משלו. שולחים לו את הקישור, ומשם הוא עונה על שתי שאלות קצרות ומוסיף תמונה. כאן רואים מה כל בית שלח השבוע, ובוחרים מה נכנס לעלון.</p>
         <ul class="hs-list" id="houses"></ul>
         <p id="housesEmpty" class="fam-help" style="margin-top:12px" hidden>עוד לא הוספתם בתים. כתבו למטה את השם של הבית הראשון, למשל "סבא וסבתא" או "משפחת כהן מחיפה".</p>
         <div class="fields hs-add">
@@ -143,9 +161,10 @@
       </section>
 
       <!-- החלפת מדורים -->
-      <section class="home-card" role="tabpanel" id="p-sections" aria-labelledby="tab-sections" hidden>
-        <h2 tabindex="-1">המדורים של העלון שלכם</h2>
-        <p class="fam-help">כאן רואים את המדורים שבחרתם. אפשר להסיר מדור ולבחור מדור אחר במקומו (עד ארבעה מדורים), ואז לשמור. השינוי ייכנס לעלון הבא.</p>
+      <section class="home-card view" id="p-sections" aria-labelledby="sTitle" hidden>
+        <div class="vw-back"><a class="btn-text" href="#">חזרה לבית העלון</a></div>
+        <h2 tabindex="-1" id="sTitle">המדורים של העלון שלכם</h2>
+        <p class="fam-help">כאן רואים את המדורים שבחרתם. אפשר להסיר מדור ולבחור מדור אחר במקומו (עד ארבעה מדורים), ואז לשמור. אנחנו נכין לכם את העלון מחדש עם המדורים שבחרתם.</p>
         <div id="sectionsRoot" style="margin-top:16px"></div>
         <p class="form-error" id="sErr" role="alert" hidden></p>
         <div class="home-ok" id="sOk" role="status" hidden></div>
@@ -153,8 +172,9 @@
       </section>
 
       <!-- שינוי העיצוב -->
-      <section class="home-card" role="tabpanel" id="p-design" aria-labelledby="tab-design" hidden>
-        <h2 tabindex="-1">רוצים לשנות את העיצוב של העלון?</h2>
+      <section class="home-card view" id="p-design" aria-labelledby="desTitle" hidden>
+        <div class="vw-back"><a class="btn-text" href="#">חזרה לבית העלון</a></div>
+        <h2 tabindex="-1" id="desTitle">רוצים לשנות את העיצוב של העלון?</h2>
         <p class="fam-help">כאן רואים את העיצוב שבחרתם בהרשמה. אפשר לבחור עיצוב אחר, רקע אחר, עיצוב אחר לשם העלון ולוגו אחר, ואז לשמור. אנחנו נכין לכם את העלון בעיצוב החדש.</p>
 
         <h3 class="home-sub">העיצוב של העלון</h3>
@@ -208,29 +228,28 @@
         <div class="home-actions"><button class="btn btn-primary btn-lg" type="button" id="dSend">שמירת העיצוב החדש</button></div>
       </section>
 
-      <!-- תיקון -->
-      <section class="home-card" role="tabpanel" id="p-fix" aria-labelledby="tab-fix" hidden>
-        <h2 tabindex="-1">משהו בעלון צריך תיקון?</h2>
-        <p class="fam-help">כתבו לנו מה כתוב עכשיו בעלון ומה אתם רוצים שיהיה כתוב במקומו. נתקן ונשלח אליכם עלון מעודכן.</p>
-        <div id="fixes"></div>
-        <div class="home-actions"><button class="btn btn-outline" type="button" id="fixAdd">הוספת תיקון נוסף</button></div>
-        <div class="fields" style="margin-top:14px">
-          <div class="field">
-            <label for="fNotes">משהו נוסף שחשוב שנדע <span class="opt">(לא חובה)</span></label>
-            <textarea id="fNotes" rows="2"></textarea>
-          </div>
-        </div>
-        <p class="form-error" id="fErr" role="alert" hidden></p>
-        <div class="home-ok" id="fOk" role="status" hidden></div>
-        <div class="home-actions"><button class="btn btn-primary btn-lg" type="button" id="fSend">שליחת בקשת התיקון</button></div>
-      </section>
-
-      <!-- ארכיון -->
-      <section class="home-card" role="tabpanel" id="p-archive" aria-labelledby="tab-archive" hidden>
-        <h2 tabindex="-1">כל העלונים שקיבלתם</h2>
+      <!-- הגיליונות הקודמים -->
+      <section class="home-card view" id="p-archive" aria-labelledby="aTitle" hidden>
+        <div class="vw-back"><a class="btn-text" href="#">חזרה לבית העלון</a></div>
+        <h2 tabindex="-1" id="aTitle">הגיליונות הקודמים שלכם</h2>
         <p class="fam-help">כל עלון שהכנו לכם נשמר כאן. אפשר לפתוח אותו, להדפיס אותו שוב או לשמור אותו במכשיר.</p>
         <p id="archiveEmpty" style="margin-top:12px" hidden>העלון הראשון שלכם עוד בהכנה. ברגע שהוא יהיה מוכן, הוא יופיע כאן.</p>
         <ul class="home-archive" id="archive"></ul>
+      </section>
+
+      <!-- ההגדרות: אותו תפריט כמו גלגל השיניים, במסך מלא -->
+      <section class="home-card view" id="vSettings" aria-labelledby="setTitle" hidden>
+        <div class="vw-back"><a class="btn-text" href="#">חזרה לבית העלון</a></div>
+        <h2 tabindex="-1" id="setTitle">ההגדרות של העלון</h2>
+        <ul class="set-list">
+          <li><a class="hm-tile" href="#design"><img src="assets/fun/framed-picture.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">שינוי העיצוב</span><span class="hm-tile-text">עיצוב, רקע, שם העלון והלוגו</span></span></a></li>
+          <li><a class="hm-tile" href="#sections"><img src="assets/fun/books.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">בחירת מדורים</span><span class="hm-tile-text">אילו מדורים יהיו בעלון שלכם</span></span></a></li>
+          <li><a class="hm-tile" href="#table"><img src="assets/fun/red-question-mark.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">שאלה לשולחן השבת</span><span class="hm-tile-text">השאלה של השבוע, או שאלה משלכם</span></span></a></li>
+          <li data-iv><a class="hm-tile" href="#interview"><img src="assets/fun/microphone.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">ריאיון משפחתי</span><span class="hm-tile-text">סבא מספר, נעים להכיר, אמת או אגדה</span></span></a></li>
+          <li data-ext hidden><a class="hm-tile" href="#houses"><img src="assets/fun/houses.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">ניהול המשפחות</span><span class="hm-tile-text">קישור לכל בית, ומה נכנס לעלון</span></span></a></li>
+          <li><a class="hm-tile" href="#archive"><img src="assets/fun/newspaper.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">הגיליונות הקודמים</span><span class="hm-tile-text">כל העלונים שקיבלתם</span></span></a></li>
+          <li><button class="hm-tile set-sound" type="button" id="soundRow" aria-pressed="true"><img id="soundRowIc" src="assets/fun/speaker.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">צלילים של חגיגה</span><span class="hm-tile-text" id="soundRowText">פועלים: מחיאות כפיים קצרות כשמסיימים</span></span></button></li>
+        </ul>
       </section>
     </div>
   </div>
@@ -240,7 +259,10 @@
   <div class="wrap footer-row"><p>שבת אחים - העלון המשפחתי</p></div>
 </footer>
 
-<script src="js/config.js?v=35"></script>
+<!-- דף הריאיון להדפסה: מתמלא רק כשלוחצים "הדפסת דף הריאיון" -->
+<div id="printSheet" class="print-sheet"></div>
+
+<script src="js/config.js?v=36"></script>
 <script src="js/data.js?v=32"></script>
 <script src="js/placement.js?v=32"></script>
 <script src="js/sections.js?v=32"></script>
@@ -248,7 +270,8 @@
 <script src="js/logo_photo.js?v=32"></script>
 <script src="js/logo.js?v=32"></script>
 <script src="js/title.js?v=32"></script>
-<script src="js/fill.js?v=35"></script>
-<script src="js/home.js?v=35"></script>
+<script src="js/fun.js?v=36"></script>
+<script src="js/fill.js?v=36"></script>
+<script src="js/home.js?v=36"></script>
 </body>
 </html>

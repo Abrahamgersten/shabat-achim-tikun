@@ -1,0 +1,148 @@
+/* ============================================================
+   העלון המשפחתי - בית העלון, גלגל השיניים והחגיגות (20.12.2026)
+   בתוך שפת "שולחן השבת": נייר לבן על מפה, כחול כהה, צהוב-אלמוג לכפתור הראשי.
+   החגיגה גרה בפרטים: איור אחד גדול בבית העלון, קונפטי רק כשמסיימים ושולחים.
+   ============================================================ */
+
+/* ---------- הכפתורים בכותרת ---------- */
+.hd-tools { display: flex; align-items: center; gap: 8px; }
+.hd-btn {
+  display: inline-grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; border: 0; cursor: pointer;
+  background: var(--paper); box-shadow: 0 0 0 1px var(--paper-edge), 0 6px 14px -10px rgba(20, 44, 86, .6);
+  transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+}
+.hd-btn img { width: 26px; height: 26px; }
+@media (hover: hover) { .hd-btn:hover { transform: translateY(-1px); box-shadow: 0 0 0 1px #c9d6e6, 0 8px 16px -10px rgba(20, 44, 86, .7); } }
+.hd-btn:active { transform: scale(.94); }
+.hd-btn:focus-visible { outline: 3px solid var(--navy-2); outline-offset: 2px; }
+.hd-btn[aria-pressed="false"] img { opacity: .75; }
+#gearBtn[aria-expanded="true"] { box-shadow: 0 0 0 2px var(--navy-2); }
+@media (prefers-reduced-motion: no-preference) {
+  #gearBtn img { transition: transform 420ms cubic-bezier(.2, .8, .2, 1); }
+  #gearBtn[aria-expanded="true"] img { transform: rotate(-90deg); }
+}
+
+.gear { position: relative; }
+.gear-menu {
+  position: absolute; inset-block-start: calc(100% + 10px); inset-inline-end: 0; width: min(290px, calc(100vw - 24px)); z-index: 110;
+  background: var(--paper); border-radius: 14px; padding: 6px; box-shadow: 0 0 0 1px var(--paper-edge), var(--sheet-shadow);
+  transform-origin: top left;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gear-menu:not([hidden]) { animation: gear-in 180ms var(--ease-out) both; }
+}
+@keyframes gear-in { from { opacity: 0; transform: translateY(-6px) scale(.97); } to { opacity: 1; transform: none; } }
+.gear-menu ul { list-style: none; padding: 0; margin: 0; }
+.gear-menu a {
+  display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 12px; border-radius: 10px;
+  color: var(--navy); font-weight: 700; text-decoration: none;
+}
+.gear-menu a img { width: 28px; height: 28px; flex: none; }
+.gear-menu a:hover { background: var(--sky-light); }
+.gear-menu a:focus-visible { outline: 3px solid var(--navy-2); outline-offset: -3px; }
+.gear-menu li:first-child a { color: var(--ink-soft); }
+
+/* ---------- מעבר בין מסכים ---------- */
+.view[hidden] { display: none; }
+.view { scroll-margin-top: 84px; }   /* הכותרת הדביקה לא מסתירה את ראש המסך */
+.vw-back { margin: -6px 0 6px; }
+.vw-back .btn-text { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .view:not([hidden]) { animation: vw-in 280ms var(--ease-out) both; }
+}
+@keyframes vw-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ---------- בית העלון ---------- */
+.hm-hero {
+  position: relative; overflow: hidden; margin-top: 16px; padding: 22px 20px 24px; border-radius: 14px;
+  display: grid; gap: 12px; justify-items: start;
+  /* מפה חגיגית: כמה נקודות קונפטי רכות על הנייר, ושטיפה צהובה עדינה למעלה */
+  background:
+    radial-gradient(circle at 8% 14%, rgba(255, 180, 0, .55) 0 4px, transparent 5px),
+    radial-gradient(circle at 22% 6%, rgba(63, 169, 245, .5) 0 3px, transparent 4px),
+    radial-gradient(circle at 4% 46%, rgba(255, 111, 89, .45) 0 3px, transparent 4px),
+    radial-gradient(circle at 30% 22%, rgba(24, 114, 78, .35) 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 16% 32%, rgba(255, 180, 0, .4) 0 2.5px, transparent 3.5px),
+    linear-gradient(180deg, #fff7dc 0%, var(--paper) 58%);
+  box-shadow: 0 0 0 1px var(--paper-edge), 0 18px 34px -22px rgba(20, 44, 86, .55);
+}
+.hm-top { display: flex; align-items: center; gap: 12px; padding-inline-end: 84px; }
+.hm-top img { width: 58px; height: 58px; object-fit: contain; flex: none; }
+.hm-id { display: grid; gap: 2px; }
+.hm-leaflet { font-family: var(--display); font-weight: 800; color: var(--navy); font-size: 1.08rem; line-height: 1.25; }
+.hm-par { color: var(--ink-soft); font-size: .95rem; font-weight: 600; }
+.hm-title { font-family: var(--display); font-weight: 800; color: var(--navy); font-size: clamp(1.6rem, 6.4vw, 2.5rem); line-height: 1.18; text-wrap: balance; max-width: 18ch; margin-top: 6px; }
+.hm-title:focus { outline: none; }
+.hm-lead { color: var(--ink); max-width: 52ch; }
+.hm-cta { width: 100%; min-height: 60px; font-size: 1.16rem; margin-top: 6px; }
+.hm-state { color: var(--ink-soft); font-size: .95rem; max-width: 52ch; }
+.hm-art {
+  position: absolute; inset-block-start: 12px; inset-inline-end: 10px; width: 76px; height: 76px;
+  transform: rotate(-8deg); pointer-events: none;
+}
+@media (min-width: 700px) {
+  .hm-hero { padding: 32px 34px 34px; gap: 14px; }
+  .hm-top { padding-inline-end: 0; }
+  .hm-cta { width: auto; min-width: 20em; }
+  .hm-art { inset-block-start: auto; inset-block-end: 26px; inset-inline-end: 34px; width: 172px; height: 172px; }
+  .hm-hero > :not(.hm-art) { max-width: calc(100% - 200px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hm-art { animation: hm-art-in 700ms cubic-bezier(.34, 1.56, .64, 1) 120ms both; }
+  .hm-cta { transition: transform 180ms var(--ease-out), box-shadow 180ms var(--ease-out); }
+  .hm-cta:hover { transform: translateY(-2px); }
+}
+@keyframes hm-art-in { from { opacity: 0; transform: rotate(-24deg) scale(.6); } to { opacity: 1; transform: rotate(-8deg) scale(1); } }
+
+.hm-tiles { list-style: none; padding: 0; display: grid; gap: 12px; margin-top: 16px; }
+@media (min-width: 700px) { .hm-tiles { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; } }
+.hm-tile {
+  display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; width: 100%; min-height: 84px; padding: 14px 16px;
+  background: var(--paper); border: 0; border-radius: 12px; color: inherit; text-decoration: none; font: inherit; text-align: start; cursor: pointer;
+  box-shadow: 0 0 0 1px var(--paper-edge), 0 10px 22px -18px rgba(20, 44, 86, .5);
+  transition: transform 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+}
+.hm-tile img { width: 56px; height: 56px; }
+.hm-tile-t { display: grid; gap: 2px; }
+.hm-tile-name { font-weight: 800; color: var(--heading); font-size: 1.06rem; }
+.hm-tile-text { color: var(--ink-soft); font-size: .92rem; }
+@media (hover: hover) { .hm-tile:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px #c9d6e6, 0 14px 26px -18px rgba(20, 44, 86, .6); } }
+.hm-tile:active { transform: scale(.985); }
+.hm-tile:focus-visible { outline: 3px solid var(--navy-2); outline-offset: 2px; }
+
+/* ההגדרות: אותן שורות, ברשימה אחת */
+.set-list { list-style: none; padding: 0; display: grid; gap: 10px; margin-top: 14px; }
+@media (min-width: 700px) { .set-list { grid-template-columns: 1fr 1fr; } }
+.set-list .hm-tile { min-height: 76px; box-shadow: 0 0 0 1px var(--paper-edge); }
+.set-list .hm-tile img { width: 48px; height: 48px; }
+.set-sound[aria-pressed="false"] img { opacity: .7; }
+
+/* ---------- חגיגות (js/fun.js) ---------- */
+.fun-confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 250; }
+.fun-stars { position: fixed; width: 0; height: 0; pointer-events: none; z-index: 250; }
+.fun-stars i {
+  position: absolute; left: 0; top: 0; width: 12px; height: 12px; background: var(--c);
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  animation: fun-star 820ms cubic-bezier(.2, .8, .2, 1) forwards;
+}
+@keyframes fun-star {
+  from { opacity: 1; transform: translate(-50%, -50%) scale(.3); }
+  70% { opacity: 1; }
+  to { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(80deg); }
+}
+
+/* ---------- הדפסת דף הריאיון ---------- */
+.print-sheet { display: none; }
+@media print {
+  body:has(#printSheet:not(:empty)) > *:not(#printSheet) { display: none !important; }
+  body:has(#printSheet:not(:empty)) { background: #fff !important; }
+  #printSheet:not(:empty) { display: block; color: #000; font-family: "Heebo", Arial, sans-serif; padding: 0 6mm; }
+  #printSheet h1 { font-family: "Rubik", "Heebo", sans-serif; font-weight: 800; font-size: 22pt; margin: 0 0 4pt; }
+  #printSheet .ps-meta { font-size: 11pt; margin: 0 0 12pt; }
+  #printSheet .ps-line { font-size: 12pt; margin: 10pt 0; }
+  #printSheet ol { padding-inline-start: 18pt; margin: 14pt 0 0; }
+  #printSheet li { margin-bottom: 14pt; break-inside: avoid; }
+  #printSheet .ps-q { font-weight: 700; font-size: 13pt; margin: 0 0 6pt; }
+  #printSheet .ps-rule { border-bottom: 1px solid #888; height: 24pt; }
+  #printSheet .ps-foot { margin-top: 18pt; font-size: 10pt; color: #333; }
+}

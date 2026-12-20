@@ -1,0 +1,2 @@
+Illustrations: Fluent Emoji 3D by Microsoft (https://github.com/microsoft/fluentui-emoji), MIT License.
+Resized to 192px WebP for the family leaflet site (20.12.2026).
