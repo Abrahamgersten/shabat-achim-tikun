@@ -263,7 +263,8 @@
 
   /* ---------- שינוי העיצוב: עיצוב, רקע ועיצוב שם העלון (אברהם 15.12) ---------- */
   function design() {
-    var T = window.FamilyTitle, ds = { design: fam.design || '', bg: fam.background || '', titleStyle: fam.titleStyle || '', titleSpec: fam.titleSpec || null, round: 0 };
+    var T = window.FamilyTitle, ds = { design: fam.design || '', bg: fam.background || '', titleStyle: fam.titleStyle || '', titleSpec: fam.titleSpec || null, round: 0,
+      cta: fam.cta || C.CTA_DEFAULT };
     var titles = [], current = null, drawn = false;
     function dOf(id) { return C.designs.filter(function (d) { return d.id === id; })[0] || null; }
     function bOf(id) { return C.backgrounds.filter(function (b) { return b.id === id; })[0] || null; }
@@ -366,7 +367,21 @@
       }).catch(function () { err.textContent = 'לא הצלחנו לפתוח את התמונה הזו. נסו בבקשה קובץ אחר.'; err.hidden = false; });
       this.value = '';
     });
-    function drawAll() { drawDesigns(); drawBgs(); drawTitles(); if (!drawAll.logos) { drawAll.logos = true; drawLogos(); } }
+    /* הפתקית (אברהם 20.12: ההרשמה הקצרה כבר לא שואלת עליה, ולכן משנים אותה כאן). "לסירוגין" רק במסלול של כמה שבועות */
+    function ctaOf(id) { return C.cta.filter(function (c) { return c.id === id; })[0] || null; }
+    function multi() { return C.MULTI_WEEK_PLANS.indexOf(fam.plan) >= 0; }
+    function drawCta() {
+      var g = $('dCtaGrid'); g.innerHTML = '';
+      C.cta.forEach(function (c) {
+        if (c.multiWeekOnly && !multi()) return;
+        var lab = el('label', 'plan-card' + (ds.cta === c.id ? ' is-selected' : '')), inp = el('input');
+        inp.type = 'radio'; inp.name = 'dCta'; inp.value = c.id; inp.checked = ds.cta === c.id;
+        inp.addEventListener('change', function () { $('dOk').hidden = true; $('dErr').hidden = true; ds.cta = c.id; drawCta(); refocus(g); });
+        lab.appendChild(inp); lab.appendChild(el('span', 'plan-name', c.name)); lab.appendChild(el('span', 'plan-text', c.text));
+        g.appendChild(lab);
+      });
+    }
+    function drawAll() { drawDesigns(); drawBgs(); drawTitles(); drawCta(); if (!drawAll.logos) { drawAll.logos = true; drawLogos(); } }
     $('dTitleMore').addEventListener('click', function () { ds.round += 1; drawTitles(); $('dTitleStatus').textContent = 'הנה שלוש כותרות אחרות.'; });
     design.open = function () { if (!drawn) { drawn = true; drawAll(); } };
     $('dSend').addEventListener('click', function () {
@@ -375,11 +390,13 @@
       if (!d.fixedBg && !b) { fail('dErr', 'בעיצוב שבחרתם צריך לבחור גם צבע רקע.'); $('dBgBox').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
       if (!d.plainTitle && !ds.titleSpec) { fail('dErr', 'בעיצוב שבחרתם צריך לבחור גם עיצוב לשם העלון.'); $('dTitleBox').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
       var data = { design: d.id, designName: d.name, background: d.fixedBg ? '' : b.id, backgroundName: d.fixedBg ? '' : b.name,
-        titleStyle: d.plainTitle ? '' : ds.titleStyle, titleSpec: d.plainTitle ? null : ds.titleSpec, titleStyleName: d.plainTitle ? '' : T.name(ds.titleSpec) };
-      var same = data.design === (fam.design || '') && data.background === (fam.background || '') && JSON.stringify(data.titleSpec || null) === JSON.stringify(fam.titleSpec || null);
+        titleStyle: d.plainTitle ? '' : ds.titleStyle, titleSpec: d.plainTitle ? null : ds.titleSpec, titleStyleName: d.plainTitle ? '' : T.name(ds.titleSpec),
+        cta: ds.cta, ctaName: ctaOf(ds.cta) ? ctaOf(ds.cta).name : '' };
+      var same = data.design === (fam.design || '') && data.background === (fam.background || '') && JSON.stringify(data.titleSpec || null) === JSON.stringify(fam.titleSpec || null)
+        && data.cta === (fam.cta || C.CTA_DEFAULT);
       var newLogo = lg.picked;
       if (newLogo) { data.logoStyle = newLogo.id; data.logoName = newLogo.id === 'own' ? 'לוגו שהמשפחה העלתה' : L.name(newLogo.spec); if (newLogo.id !== 'own') data.logoText = lwords().join(' '); }
-      if (same && !newLogo) { fail('dErr', 'זה העיצוב שכבר יש לעלון שלכם. כדי לשנות אותו, בחרו עיצוב, רקע, כותרת או לוגו אחרים, ואז לחצו על שמירה.'); return; }
+      if (same && !newLogo) { fail('dErr', 'זה העיצוב שכבר יש לעלון שלכם. כדי לשנות אותו, בחרו עיצוב, רקע, כותרת, לוגו או פתקית אחרים, ואז לחצו על שמירה.'); return; }
       submit($('dSend'), 'dErr', 'dOk', function () {
         return (newLogo ? L.toBlob(newLogo.canvas) : Promise.resolve(null)).then(function (blob) {
           if (newLogo && !blob) throw new Error('logo');

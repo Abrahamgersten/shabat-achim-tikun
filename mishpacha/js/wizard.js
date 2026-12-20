@@ -1,4 +1,4 @@
-/* עלון משפחתי - אשף ההרשמה. שלבים: פתיחה, פרטים, לוגו, עיצוב, רקע (רק בעיצובים שיש להם בחירת רקע), מדורים, מסלול, סיכום, סיום.
+/* עלון משפחתי - אשף ההרשמה. שלבים: פתיחה, למי העלון, פרטים, עיצוב, מדורים, מסלול, סיכום, סיום. לוגו, רקע, עיצוב השם והפתקית מקבלים ברירת מחדל (C.SIGNUP_SKIP).
    כל הנוסחים והמחירים ב-config.js. המצב נשמר במכשיר (localStorage) כדי שרענון לא ימחק את מה שמולא. */
 (function () {
   'use strict';
@@ -19,7 +19,16 @@
   function bgOf(id) { return C.backgrounds.filter(function (b) { return b.id === id; })[0] || null; }
   function planOf(id) { return C.plans.filter(function (p) { return p.id === id; })[0] || null; }
   // בעיצוב מגילה שם העלון נכתב על המגילה כמו שהוא, ולכן אין שם שלב של בחירת עיצוב לכותרת (אברהם 14.12)
-  function steps() { var d = design(); return ORDER.filter(function (s) { return (s !== 'bg' || !(d && d.fixedBg)) && (s !== 'title' || !(d && d.plainTitle)); }); }
+  function steps() { var d = design(), skip = C.SIGNUP_SKIP || []; return ORDER.filter(function (s) { return skip.indexOf(s) < 0 && (s !== 'bg' || !(d && d.fixedBg)) && (s !== 'title' || !(d && d.plainTitle)); }); }
+  function skipped(s) { return (C.SIGNUP_SKIP || []).indexOf(s) >= 0; }
+  // הרשמה קצרה (אברהם 20.12): מה שלא נשאל בהרשמה מקבל ברירת מחדל לפי העיצוב, ואפשר לשנות אותו באזור האישי
+  function defaults() {
+    var d = design(); if (!d) return;
+    if (skipped('bg') && !d.fixedBg && !bgOf(st.bg)) st.bg = d.bgDefault || C.backgrounds[0].id;
+    if (skipped('title') && !d.plainTitle && !st.titleSpec && d.titleDefault) { st.titleSpec = d.titleDefault; st.titleStyle = d.titleDefault.style + '-' + d.titleDefault.palette; }
+    if (skipped('cta') && (!ctaOf(st.cta) || (st.cta === 'alt' && !multiWeek()))) st.cta = C.CTA_DEFAULT;
+    save();
+  }
   function panel(name) { return document.querySelector('.step[data-step="' + name + '"]'); }
   function toast(t) { var n = $('toast'); n.textContent = t; n.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { n.hidden = true; }, 2600); }
 
@@ -280,7 +289,7 @@
       var zoom = el('button', 'btn-text opt-zoom', 'הגדלת הדוגמה, שני העמודים'); zoom.type = 'button';
       zoom.addEventListener('click', function (e) { e.preventDefault(); lightbox('עיצוב ' + d.name, [d.img, d.img2], 'דוגמה לעיצוב ' + d.name); });
       g.appendChild(optCard({ group: 'design', id: d.id, name: 'עיצוב ' + d.name, tag: d.isNew ? 'חדש' : '', selected: st.design === d.id, media: im, mediaClass: 'opt-media-design',
-        hint: d.hint + '. ' + (d.fixedBg ? 'הרקע של העיצוב הזה קבוע, ואין בו בחירת רקע.' : 'את צבע הרקע שלכם תבחרו בשלב הבא.'),
+        hint: d.hint + '. ' + (d.fixedBg ? 'הרקע של העיצוב הזה קבוע, ואין בו בחירת רקע.' : skipped('bg') ? 'את צבע הרקע אפשר לשנות אחר כך באזור האישי.' : 'את צבע הרקע שלכם תבחרו בשלב הבא.'),
         extra: zoom,
         onPick: function () { st.design = d.id; if (d.fixedBg) st.bg = ''; save(); clearErr('design'); drawDesigns(); } }));
     });
@@ -321,8 +330,10 @@
     var w = el('div', 'fam-sum-row'); w.appendChild(el('dt', '', term));
     var dd = el('dd'); if (typeof value === 'string') dd.textContent = value; else dd.appendChild(value);
     w.appendChild(dd);
-    var b = el('button', 'btn-text', 'שינוי'); b.type = 'button'; b.setAttribute('aria-label', 'שינוי: ' + term);
-    b.addEventListener('click', function () { show(step); }); w.appendChild(b);
+    if (step && steps().indexOf(step) >= 0) {   // מה שלא נשאל בהרשמה משתנה באזור האישי, ולא כאן
+      var b = el('button', 'btn-text', 'שינוי'); b.type = 'button'; b.setAttribute('aria-label', 'שינוי: ' + term);
+      b.addEventListener('click', function () { show(step); }); w.appendChild(b);
+    }
     dl.appendChild(w);
   }
   /* ההנעה לפעולה (אברהם 16.12). "לסירוגין" מוצע רק במסלול של יותר מעלון אחד */
@@ -379,6 +390,7 @@
   })();
 
   function drawSummary() {
+    defaults();
     var dl = $('summary'); dl.innerHTML = '';
     row(dl, 'המשפחה', st.first.trim() + ' ' + st.last.trim() + ', טלפון ' + st.phone.trim() + ', מייל ' + st.email.trim(), 'details');
     row(dl, 'למי העלון', trackOf(st.track).name + (shared() ? ': ' + groupOf(st.group).name : ''), 'who');
@@ -405,6 +417,7 @@
     row(dl, 'המסלול', p.name + ': ' + p.price + ' ₪ ' + p.per, 'plan');
     if (st.cta === 'alt' && !multiWeek()) st.cta = '';
     row(dl, 'ההנעה לפעולה', ctaOf(st.cta) ? ctaOf(st.cta).name : 'עוד לא בחרתם', 'cta');
+    if ((C.SIGNUP_SKIP || []).length) row(dl, 'מה בחרנו לכם', C.signupDefaultsNote);
     $('payNote').textContent = C.TEST_MODE
       ? 'האתר נמצא עכשיו בתקופת בדיקה, ולכן לא נגבה תשלום. אחרי השליחה נכין את העלון הראשון שלכם ונשלח אותו אליכם במייל.'
       : 'בלחיצה על הכפתור תעברו לדף תשלום מאובטח. אחרי התשלום נכין את העלון הראשון שלכם ונשלח אותו אליכם במייל.';
@@ -415,7 +428,7 @@
     var d = design(), p = planOf(st.plan);
     return {
       firstName: st.first.trim(), lastName: st.last.trim(), phone: st.phone.trim(), email: st.email.trim(),
-      title: st.title.trim(), subtitle: st.subtitle.trim(), logoText: window.FamilyLogo.words(st.logoText).join(' '), logoStyle: st.logoStyle, logoName: st.logoStyle === 'own' ? 'לוגו שהמשפחה העלתה' : window.FamilyLogo.name(st.logoSpec),
+      title: st.title.trim(), subtitle: st.subtitle.trim(), logoText: window.FamilyLogo.words(st.logoText).join(' '), logoStyle: st.logoStyle, logoName: st.logoStyle === 'own' ? 'לוגו שהמשפחה העלתה' : st.logoSpec ? window.FamilyLogo.name(st.logoSpec) : 'זר, בכחול (ברירת המחדל)',
       titleStyle: d.plainTitle ? '' : st.titleStyle, titleSpec: d.plainTitle ? null : st.titleSpec, titleStyleName: d.plainTitle ? '' : window.FamilyTitle.name(st.titleSpec),
       design: d.id, designName: d.name, background: d.fixedBg ? '' : st.bg, backgroundName: d.fixedBg ? '' : bgOf(st.bg).name,
       city: zmanim() === 'none' ? '' : zmanim() === 'many' ? (st.cities[0] || '') : st.city === '__other__' ? st.cityCustom.trim() : st.city,
@@ -434,6 +447,7 @@
   }
   function send() {
     if (busy) return;
+    defaults();
     busy = true; $('next').disabled = true; $('sendErr').hidden = true; $('next').textContent = 'שולחים...';
     var ready = ensureLogo().then(function (l) { return l || window.FamilyLogo.render(logoWords(), { layout: 'wreath', palette: 'navy' }).then(function (c) { return { canvas: c }; }); });
     ready.then(function (l) { return window.FamilyLogo.toBlob(l.canvas); }).then(function (blob) {
@@ -541,7 +555,7 @@
     if (cur === 'sections') return need(window.FamilySections.count(st) > 0);
     if (cur === 'plan') return need(!!planOf(st.plan));
     if (cur === 'cta') return need(!!ctaOf(st.cta) && (st.cta !== 'alt' || multiWeek()));
-    if (cur === 'summary') { if (!ctaOf(st.cta) || (st.cta === 'alt' && !multiWeek())) { show('cta', true); return false; } return true; }
+    if (cur === 'summary') { defaults(); if (!ctaOf(st.cta) || (st.cta === 'alt' && !multiWeek())) { show('cta', true); return false; } return true; }
     return true;
   }
   $('next').addEventListener('click', function () { if (!valid()) return; if (cur === 'summary') send(); else go(1); });
