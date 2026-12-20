@@ -378,7 +378,7 @@
         if (photos.length >= maxPhotos()) { b.refresh(); return; }
         stepPick = { step: q.id, cap: answer().trim().split(/\s+/).slice(0, 12).join(' '), after: after, view: view }; $('file').click();
       });
-      wrap.appendChild(b); wrap.appendChild(mine); wrap.refresh = b.refresh;
+      wrap.appendChild(b); wrap.appendChild(el('p', 'ph-privacy', U.photoPrivacy)); wrap.appendChild(mine); wrap.refresh = b.refresh;
       return wrap;
     }
 
@@ -431,7 +431,7 @@
           if (photos.length >= maxPhotos()) { inv.refresh(); return; }
           stepPick = { step: '', cap: '', after: end, view: view }; $('file').click();
         });
-        card.appendChild(inv);
+        card.appendChild(inv); card.appendChild(el('p', 'ph-privacy', U.photoPrivacy));
         var mine = general();
         if (mine.length) {
           var ul = el('ul', 'end-thumbs');

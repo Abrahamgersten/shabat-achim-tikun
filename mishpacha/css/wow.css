@@ -37,6 +37,7 @@
   background: var(--yellow); border-radius: .2em .5em .25em .45em; transform-origin: right center;
 }
 .tbl-sub { font-size: 1.14rem; line-height: 1.6; color: var(--ink); max-width: 34ch; }
+.tbl-shared { font-size: 1rem; line-height: 1.55; color: var(--ink); max-width: 38ch; margin-top: -.35rem; padding-inline-start: .8rem; border-inline-start: 3px solid var(--yellow); }
 .tbl-cta { box-shadow: 0 12px 22px -12px rgba(20, 44, 86, .55); }
 
 .tbl-sheets { position: relative; aspect-ratio: 10 / 8.2; width: min(100%, 560px); margin-inline: auto; }
@@ -223,7 +224,7 @@
   .kin-2 > span { animation-delay: 200ms; }
   .kin { animation: kin-unmask 1ms linear 1000ms both; }
   .mark::after { animation: mark-draw 520ms var(--ease-out) 820ms both; }
-  .tbl-sub, .tbl-cta { animation: soft-rise 560ms var(--ease-out) 420ms both; }
+  .tbl-sub, .tbl-shared, .tbl-cta { animation: soft-rise 560ms var(--ease-out) 420ms both; }
   .tbl-cta { animation-delay: 520ms; }
   .sheet { animation: sheet-land 760ms var(--ease-out) both; }
   .sheet-3 { animation-delay: 120ms; } .sheet-2 { animation-delay: 260ms; } .sheet-1 { animation-delay: 400ms; }
