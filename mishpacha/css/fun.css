@@ -55,7 +55,7 @@
 /* ---------- בית העלון ---------- */
 .hm-hero {
   position: relative; overflow: hidden; margin-top: 16px; padding: 22px 20px 24px; border-radius: 14px;
-  display: grid; gap: 12px; justify-items: start;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; justify-items: start;
   /* מפה חגיגית: כמה נקודות קונפטי רכות על הנייר, ושטיפה צהובה עדינה למעלה */
   background:
     radial-gradient(circle at 8% 14%, rgba(255, 180, 0, .55) 0 4px, transparent 5px),
@@ -74,7 +74,9 @@
 .hm-title { font-family: var(--display); font-weight: 800; color: var(--navy); font-size: clamp(1.6rem, 6.4vw, 2.5rem); line-height: 1.18; text-wrap: balance; max-width: 18ch; margin-top: 6px; }
 .hm-title:focus { outline: none; }
 .hm-lead { color: var(--ink); max-width: 52ch; }
-.hm-cta { width: 100%; min-height: 60px; font-size: 1.16rem; margin-top: 6px; }
+.hm-cta { width: 100%; min-height: 60px; font-size: 1.16rem; margin-top: 6px; white-space: normal; text-wrap: balance; text-align: center; }
+/* 20.12: באזור האישי כל כפתור קטן בגובה 44 לפחות, כדי שיהיה נוח ללחוץ בטלפון */
+#app .btn-sm { min-height: 44px; }
 .hm-state { color: var(--ink-soft); font-size: .95rem; max-width: 52ch; }
 .hm-art {
   position: absolute; inset-block-start: 12px; inset-inline-end: 10px; width: 76px; height: 76px;
@@ -88,7 +90,7 @@
   .hm-hero > :not(.hm-art) { max-width: calc(100% - 200px); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .hm-art { animation: hm-art-in 700ms cubic-bezier(.34, 1.56, .64, 1) 120ms both; }
+  .hm-art { animation: hm-art-in 700ms cubic-bezier(.22, 1, .36, 1) 120ms both; }
   .hm-cta { transition: transform 180ms var(--ease-out), box-shadow 180ms var(--ease-out); }
   .hm-cta:hover { transform: translateY(-2px); }
 }
