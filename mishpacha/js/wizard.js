@@ -7,12 +7,12 @@
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
 
   var st = { first: '', last: '', phone: '', email: '', title: '', subtitle: '', logoText: '', logoStyle: '', logoSpec: null, logoRound: 0, logoSet: 'lux', titleStyle: '', titleSpec: null, titleRound: 0, design: '', bg: '',
-    sections: {}, contentTarget: '', plan: '', cta: '', marketing: false, track: 'home',
+    sections: {}, contentTarget: '', plan: '', cta: '', marketing: false, track: 'home', group: 'family', zmanim: 'one', cities: [],
     city: '', cityCustom: '', salutation: 'משפחה יקרה', salutationCustom: '', dedication: '', step: '', touched: {} };
   try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) Object.keys(st).forEach(function (k) { if (saved[k] !== undefined) st[k] = saved[k]; }); } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
 
-  var ORDER = ['intro', 'details', 'logo', 'design', 'bg', 'title', 'sections', 'plan', 'cta', 'summary', 'done'];
+  var ORDER = ['intro', 'who', 'details', 'logo', 'design', 'bg', 'title', 'sections', 'plan', 'cta', 'summary', 'done'];
   var cur = 'intro', busy = false, logos = [], logosFor = '', ownLogo = null, titles = [], titlesFor = '';
   if (st.logoStyle === 'own') st.logoStyle = '';   // לוגו שהועלה לא נשמר בין טעינות; מבקשים לבחור שוב
   function design() { return C.designs.filter(function (d) { return d.id === st.design; })[0] || null; }
@@ -34,6 +34,8 @@
     $('nav').hidden = name === 'intro' || name === 'done';
     document.body.classList.toggle('has-nav', !$('nav').hidden);
     $('next').textContent = name === 'summary' ? (C.TEST_MODE ? 'שליחה, והכינו לנו את העלון' : 'המשך לתשלום מאובטח') : 'המשך';
+    if (name === 'who') drawTracks();
+    if (name === 'details') cityFields();
     if (name === 'logo') drawLogos();
     if (name === 'title') drawTitles();
     if (name === 'design') drawDesigns();
@@ -56,13 +58,57 @@
   $('salutation').value = st.salutation || 'משפחה יקרה';
   if (st.salutation === '__custom__') { $('salutationCustom').hidden = false; $('salutationCustom').value = st.salutationCustom || ''; }
   $('dedication').value = st.dedication || '';
+  // ברירות המחדל לשם העלון, לכותרת המשנה וללוגו. שכנים או חברים לא מקבלים "משפחת X" (אברהם 20.12). שדה ששונה ביד לא נדרס
   function autofill() {
-    var last = st.last.trim();
-    if (!last) return;
-    if (!st.touched.title) { st.title = C.titleDefault(last); $('title').value = st.title; }
-    if (!st.touched.subtitle) { st.subtitle = st.track === 'extended' ? C.subtitleExtended(last) : C.subtitleDefault(last); $('subtitle').value = st.subtitle; }
-    if (!st.touched.logoText) { st.logoText = C.logoDefault(last); $('logoText').value = st.logoText; }
+    var last = st.last.trim(), friends = st.track === 'extended' && st.group === 'friends';
+    if (!last && !friends) return;
+    if (!st.touched.title) { st.title = friends ? C.titleFriends : C.titleDefault(last); $('title').value = st.title; }
+    if (!st.touched.subtitle) { st.subtitle = friends ? C.subtitleFriends : st.track === 'extended' ? C.subtitleExtended(last) : C.subtitleDefault(last); $('subtitle').value = st.subtitle; }
+    if (!st.touched.logoText) { st.logoText = friends ? C.logoFriends : C.logoDefault(last); $('logoText').value = st.logoText; }
   }
+  /* זמני שבת. עלון של משפחה אחת: העיר שלה. עלון משותף: עיר אחת, כמה ערים, או בלי זמנים (אברהם 20.12) */
+  function shared() { return st.track === 'extended'; }
+  function zmanim() { return shared() ? st.zmanim : 'one'; }
+  function cityFields() {
+    var z = zmanim();
+    $('zmanimField').hidden = !shared();
+    $('cityField').hidden = z !== 'one';
+    $('citiesField').hidden = z !== 'many';
+    $('cityLabel').firstChild.textContent = shared() ? 'העיר לזמני השבת בעלון ' : 'עיר המגורים שלכם (לזמני שבת בעלון) ';
+    if (shared()) drawZmanim();
+    if (z === 'many') drawCities();
+  }
+  function drawZmanim() {
+    var g = $('zmanimGrid'); g.innerHTML = '';
+    C.zmanimModes.forEach(function (m) {
+      var lab = el('label', 'plan-card' + (st.zmanim === m.id ? ' is-selected' : ''));
+      var inp = el('input'); inp.type = 'radio'; inp.name = 'zmanim'; inp.value = m.id; inp.checked = st.zmanim === m.id;
+      inp.addEventListener('change', function () { st.zmanim = m.id; save(); cityFields(); g.querySelector('input:checked').focus({ preventScroll: true }); });
+      lab.appendChild(inp); lab.appendChild(el('span', 'plan-name', m.name)); lab.appendChild(el('span', 'plan-text', m.text));
+      g.appendChild(lab);
+    });
+  }
+  function drawCities() {
+    var box = $('citiesChips'); box.innerHTML = '';
+    C.CITIES.concat(st.cities.filter(function (c) { return C.CITIES.indexOf(c) < 0; })).forEach(function (c) {
+      var on = st.cities.indexOf(c) >= 0, b = el('button', 'chip', c); b.type = 'button'; b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.addEventListener('click', function () {
+        if (on) st.cities = st.cities.filter(function (x) { return x !== c; });
+        else if (st.cities.length >= C.MAX_CITIES) { $('cities_err').textContent = 'אפשר לבחור עד ' + C.MAX_CITIES + ' ערים. כדי להוסיף עיר, הסירו קודם אחת.'; $('cities_err').hidden = false; return; }
+        else st.cities = st.cities.concat([c]);
+        $('cities_err').hidden = true; save(); drawCities(); box.querySelectorAll('.chip')[Math.min(idx, box.children.length - 1)].focus();
+      });
+      var idx = box.children.length; box.appendChild(b);
+    });
+  }
+  $('cityAdd').addEventListener('click', function () {
+    var name = $('cityAddName').value.trim(), e = $('cities_err');
+    if (!name) { e.textContent = 'נא לכתוב את שם העיר.'; e.hidden = false; $('cityAddName').focus(); return; }
+    if (st.cities.indexOf(name) >= 0) { $('cityAddName').value = ''; return; }
+    if (st.cities.length >= C.MAX_CITIES) { e.textContent = 'אפשר לבחור עד ' + C.MAX_CITIES + ' ערים. כדי להוסיף עיר, הסירו קודם אחת.'; e.hidden = false; return; }
+    st.cities = st.cities.concat([name]); $('cityAddName').value = ''; e.hidden = true; save(); drawCities();
+  });
+  $('cityAddName').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); $('cityAdd').click(); } });
   FIELDS.forEach(function (f) {
     $(f).addEventListener('input', function () {
       st[f] = $(f).value;
@@ -98,12 +144,21 @@
     ['first', 'last', 'title'].forEach(function (f) { var ok = !!st[f].trim(); mark(f, ok); if (!ok) bad.push(f); });
     var digits = st.phone.replace(/\D/g, ''), pok = digits.length >= 9 && digits.length <= 13; mark('phone', pok); if (!pok) bad.push('phone');
     var eok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(st.email.trim()); mark('email', eok); if (!eok) bad.push('email');
-    var cok = st.city === '__other__' ? !!st.cityCustom.trim() : !!st.city; mark('city', cok); if (!cok) bad.push('city');
+    if (zmanim() === 'one') { var cok = st.city === '__other__' ? !!st.cityCustom.trim() : !!st.city; mark('city', cok); if (!cok) bad.push('city'); }
+    if (zmanim() === 'many') {
+      var mok = st.cities.length >= 2 && st.cities.length <= C.MAX_CITIES;
+      $('cities_err').textContent = 'נא לבחור לפחות שתי ערים, ועד ' + C.MAX_CITIES + '.'; $('cities_err').hidden = mok;
+      if (!mok) bad.push('cities');
+    }
     var n = window.FamilyLogo.words(st.logoText).length, lok = n >= 1 && n <= C.MAX_LOGO_WORDS;
     mark('logoText', lok, n ? 'כתבתם ' + n + ' מילים. בלוגו אפשר עד ' + C.MAX_LOGO_WORDS + ' מילים, כדי שהוא יישאר ברור וקריא.' : 'נא לכתוב את המילים שיופיעו בלוגו.');
     if (!lok) bad.push('logoText');
     if (C.MARKETING_REQUIRED && $('marketing')) { var mok = !!st.marketing; mark('marketing', mok); if (!mok) bad.push('marketing'); }   // אברהם 16.12: חובה לאשר קבלת מיילים
-    if (bad.length) { var firstBad = FIELDS.concat(['city', 'marketing']).filter(function (f) { return bad.indexOf(f) >= 0; })[0]; $(firstBad).focus(); return false; }
+    if (bad.length) {
+      var firstBad = FIELDS.concat(['city', 'cities', 'marketing']).filter(function (f) { return bad.indexOf(f) >= 0; })[0];
+      if (firstBad === 'cities') { var ch = $('citiesChips').querySelector('.chip'); if (ch) ch.focus(); $('citiesField').scrollIntoView({ block: 'center' }); } else $(firstBad).focus();
+      return false;
+    }
     return true;
   }
 
@@ -272,21 +327,31 @@
   /* ההנעה לפעולה (אברהם 16.12). "לסירוגין" מוצע רק במסלול של יותר מעלון אחד */
   function ctaOf(id) { return C.cta.filter(function (c) { return c.id === id; })[0] || null; }
   function trackOf(id) { return C.tracks.filter(function (t) { return t.id === id; })[0] || C.tracks[0]; }
-  // למי העלון (20.12): המשפחה שלנו או המשפחה המורחבת. משנה את כותרת המשנה המוצעת, כל עוד לא שינו אותה ביד
+  function groupOf(id) { return C.groups.filter(function (g) { return g.id === id; })[0] || C.groups[0]; }
+  // למי העלון: שלב בפני עצמו (אברהם 20.12). עלון משותף: מי כותבים בו (משפחה או שכנים וחברים) ואיך זה עובד
   function drawTracks() {
     var g = $('trackGrid'); if (!g) return; g.innerHTML = '';
     C.tracks.forEach(function (t) {
-      var lab = el('label', 'plan-card' + (st.track === t.id ? ' is-selected' : ''));
+      var lab = el('label', 'plan-card who-card' + (st.track === t.id ? ' is-selected' : ''));
       var inp = el('input'); inp.type = 'radio'; inp.name = 'track'; inp.value = t.id; inp.checked = st.track === t.id;
-      inp.addEventListener('change', function () {
-        st.track = t.id;
-        var last = st.last.trim();
-        if (last && !st.touched.subtitle) { st.subtitle = st.track === 'extended' ? C.subtitleExtended(last) : C.subtitleDefault(last); $('subtitle').value = st.subtitle; }
-        save(); drawTracks(); g.querySelector('input:checked').focus({ preventScroll: true });
-      });
-      lab.appendChild(inp); lab.appendChild(el('span', 'plan-name', t.name)); lab.appendChild(el('span', 'plan-text', t.text));
-      g.appendChild(lab);
+      inp.addEventListener('change', function () { st.track = t.id; autofill(); save(); drawTracks(); g.querySelector('input:checked').focus({ preventScroll: true }); });
+      var im = el('img', 'who-ic'); im.src = 'assets/fun/' + t.icon + '.webp'; im.alt = ''; im.width = 72; im.height = 72;
+      var tx = el('span', 'who-t'); tx.appendChild(el('span', 'plan-name', t.name)); tx.appendChild(el('span', 'plan-text', t.text));
+      lab.appendChild(inp); lab.appendChild(im); lab.appendChild(tx); g.appendChild(lab);
     });
+    $('whoShared').hidden = !shared();
+    if (!shared()) return;
+    var gg = $('groupGrid'); gg.innerHTML = '';
+    C.groups.forEach(function (o) {
+      var lab = el('label', 'plan-card' + (st.group === o.id ? ' is-selected' : ''));
+      var inp = el('input'); inp.type = 'radio'; inp.name = 'group'; inp.value = o.id; inp.checked = st.group === o.id;
+      inp.addEventListener('change', function () { st.group = o.id; autofill(); save(); drawTracks(); gg.querySelector('input:checked').focus({ preventScroll: true }); });
+      lab.appendChild(inp); lab.appendChild(el('span', 'plan-name', o.name)); lab.appendChild(el('span', 'plan-text', o.text));
+      gg.appendChild(lab);
+    });
+    $('howTitle').textContent = C.sharedHowTitle;
+    var ol = $('howList'); ol.innerHTML = '';
+    C.sharedHow.forEach(function (line) { ol.appendChild(el('li', '', line)); });
   }
   drawTracks();
   function multiWeek() { return C.MULTI_WEEK_PLANS.indexOf(st.plan) >= 0; }
@@ -315,10 +380,10 @@
   function drawSummary() {
     var dl = $('summary'); dl.innerHTML = '';
     row(dl, 'המשפחה', st.first.trim() + ' ' + st.last.trim() + ', טלפון ' + st.phone.trim() + ', מייל ' + st.email.trim(), 'details');
-    row(dl, 'למי העלון', trackOf(st.track).name, 'details');
+    row(dl, 'למי העלון', trackOf(st.track).name + (shared() ? ': ' + groupOf(st.group).name : ''), 'who');
     row(dl, 'שם העלון', st.title.trim() + (st.subtitle.trim() ? ' (כותרת משנה: ' + st.subtitle.trim() + ')' : ''), 'details');
-    var cityDisplay = st.city === '__other__' ? st.cityCustom.trim() : st.city;
-    row(dl, 'עיר לזמני שבת', cityDisplay, 'details');
+    var cityDisplay = st.city === '__other__' ? st.cityCustom.trim() : st.city, z = zmanim();
+    row(dl, 'זמני שבת', z === 'none' ? 'בלי זמני שבת. במקומם: ברכת "שבת שלום" מכל המשפחות' : z === 'many' ? 'טבלה של ' + st.cities.join(', ') : cityDisplay, 'details');
     var salDisplay = st.salutation === '__custom__' ? st.salutationCustom.trim() : st.salutation;
     row(dl, 'פנייה בעלון', salDisplay || 'משפחה יקרה', 'details');
     if (st.dedication.trim()) row(dl, 'הקדשה', st.dedication.trim(), 'details');
@@ -352,7 +417,10 @@
       title: st.title.trim(), subtitle: st.subtitle.trim(), logoText: window.FamilyLogo.words(st.logoText).join(' '), logoStyle: st.logoStyle, logoName: st.logoStyle === 'own' ? 'לוגו שהמשפחה העלתה' : window.FamilyLogo.name(st.logoSpec),
       titleStyle: d.plainTitle ? '' : st.titleStyle, titleSpec: d.plainTitle ? null : st.titleSpec, titleStyleName: d.plainTitle ? '' : window.FamilyTitle.name(st.titleSpec),
       design: d.id, designName: d.name, background: d.fixedBg ? '' : st.bg, backgroundName: d.fixedBg ? '' : bgOf(st.bg).name,
-      city: st.city === '__other__' ? st.cityCustom.trim() : st.city,
+      city: zmanim() === 'none' ? '' : zmanim() === 'many' ? (st.cities[0] || '') : st.city === '__other__' ? st.cityCustom.trim() : st.city,
+      zmanim: zmanim(), cities: zmanim() === 'many' ? st.cities.slice() : [],
+      zmanimName: zmanim() === 'none' ? 'בלי זמני שבת (במקומם ברכת שבת שלום מכל המשפחות)' : zmanim() === 'many' ? 'טבלה של כמה ערים' : 'עיר אחת',
+      group: shared() ? st.group : '', groupName: shared() ? groupOf(st.group).name : '',
       salutation: st.salutation === '__custom__' ? st.salutationCustom.trim() : st.salutation,
       dedication: st.dedication.trim(),
       layout: 'landscape', sections: st.sections, sectionsList: window.FamilySections.describe(st),
@@ -383,17 +451,75 @@
   var DONE_KEY = 'fam-leaflet:done';
   function finish(token, info) {
     var url = homeUrl(token), fresh = !info;
-    info = info || { last: st.last.trim(), phone: st.phone.trim(), email: st.email.trim() };
-    try { sessionStorage.setItem(DONE_KEY, JSON.stringify({ token: token, last: info.last, phone: info.phone, email: info.email })); } catch (e) {}
-    $('doneText').textContent = 'משפחת ' + info.last + ', העלון שלכם בדרך. נכין אותו לפי מה שבחרתם, ונשלח אותו אליכם במייל' + (info.email ? ' לכתובת ' + info.email : '') + '.';
+    info = info || { last: st.last.trim(), phone: st.phone.trim(), email: st.email.trim(), track: st.track, group: st.group };
+    var isShared = info.track === 'extended';
+    try { sessionStorage.setItem(DONE_KEY, JSON.stringify({ token: token, last: info.last, phone: info.phone, email: info.email, track: info.track, group: info.group })); } catch (e) {}
+    $('doneText').textContent = (isShared && info.group === 'friends' ? 'תודה, ' : 'משפחת ' + info.last + ', ') + 'העלון שלכם בדרך. נכין אותו לפי מה שבחרתם, ונשלח אותו אליכם במייל' + (info.email ? ' לכתובת ' + info.email : '') + '.';
     $('contentNow').href = url + '#content'; $('contentLaterNote').hidden = true;
     $('personalLink').value = url; $('goHome').href = url;
     $('waLink').href = 'https://wa.me/?text=' + encodeURIComponent('האזור האישי של העלון המשפחתי שלנו: ' + url);
     show('done', false); $('doneTitle').focus();
-    // חלון קופץ מיד אחרי ההרשמה: מזמין לשלוח תמונות וכמה מילים (בקשת אברהם 16.12). לא חובה, ואפשר לסגור
     $('askNow').href = url + '#content';
+    if (isShared) { invites(token, info.group); return; }
+    // חלון קופץ מיד אחרי ההרשמה: מזמין לשלוח תמונות וכמה מילים (בקשת אברהם 16.12). לא חובה, ואפשר לסגור
     if (fresh && !(!C.TEST_MODE && C.PAYMENT_URL) && $('askDlg').showModal) $('askDlg').showModal();
     if (fresh && !C.TEST_MODE && C.PAYMENT_URL) location.href = C.PAYMENT_URL;
+  }
+  // עלון משותף (אברהם 20.12): דבר ראשון מזמינים את המשפחות, כל אחת עם קישור משלה, ורק אחר כך שואלים על החלק שלכם
+  function invites(token, group) {
+    var list = [];
+    $('doneInvite').hidden = false; $('doneAsk').hidden = true;
+    $('doneInvite').parentNode.insertBefore($('doneAsk'), $('doneInvite').nextSibling);   // השאלה על החלק שלכם באה מיד אחרי ההזמנות
+    $('inviteName').placeholder = group === 'friends' ? 'למשל: משפחת כהן מהקומה השנייה' : 'למשל: סבא וסבתא';
+    $('askHead').textContent = 'ועכשיו, רוצים למלא גם את החלק שלכם?';
+    $('askText').textContent = 'גם אתם יכולים להוסיף לעלון כמה מילים ותמונה מהשבוע שלכם. אפשר עכשיו, ואפשר בכל זמן עד שבת.';
+    $('contentNow').textContent = 'כן, נמלא את החלק שלנו עכשיו';
+    $('contentLater').textContent = 'אחר כך';
+    $('contentLaterNote').textContent = 'מצוין. כשתרצו, תמצאו את זה באזור האישי שלכם, יחד עם הקישורים של כל המשפחות.';
+    function call(action, extra) {
+      var fd = new FormData(); fd.append('action', action); fd.append('token', token);
+      Object.keys(extra).forEach(function (k) { fd.append(k, extra[k]); });
+      return fetch(C.ENDPOINT, { method: 'POST', body: fd }).then(function (r) { return r.json(); }).then(function (j) { if (!j || !j.ok) throw new Error(j && j.error || 'server'); return j; });
+    }
+    function draw() {
+      var ul = $('inviteList'); ul.innerHTML = '';
+      list.forEach(function (h) {
+        var li = el('li', 'invite-item'), link = homeUrl(h.token), msg = C.inviteText(group, link);
+        li.appendChild(el('strong', 'invite-name', h.name));
+        var acts = el('div', 'invite-acts');
+        var wa = el('a', 'btn btn-navy btn-sm', 'שליחה בוואטסאפ'); wa.target = '_blank'; wa.rel = 'noopener';
+        wa.href = 'https://wa.me/?text=' + encodeURIComponent(msg); wa.setAttribute('aria-label', 'שליחת הקישור ל' + h.name + ' בוואטסאפ');
+        var cp = el('button', 'btn btn-outline btn-sm', 'העתקת ההודעה'); cp.type = 'button'; cp.setAttribute('aria-label', 'העתקת ההודעה ל' + h.name);
+        cp.addEventListener('click', function () {
+          var ok = function () { $('inviteStatus').textContent = 'ההודעה ל' + h.name + ' הועתקה, עם הקישור. אפשר להדביק אותה בכל צ\'אט.'; };
+          (navigator.clipboard ? navigator.clipboard.writeText(msg) : Promise.reject()).then(ok, function () { toast('לא הצלחנו להעתיק. אפשר לשלוח בוואטסאפ.'); });
+        });
+        acts.appendChild(wa); acts.appendChild(cp); li.appendChild(acts); ul.appendChild(li);
+      });
+      $('inviteDone').hidden = !list.length;
+      $('inviteLater').hidden = !!list.length;
+    }
+    $('inviteAdd').onclick = function () {
+      var name = $('inviteName').value.trim(), err = $('inviteErr'); err.hidden = true;
+      if (!name) { err.textContent = 'נא לכתוב את השם של המשפחה שמזמינים.'; err.hidden = false; $('inviteName').focus(); return; }
+      if (list.some(function (h) { return h.name === name; })) { err.textContent = 'כבר יצרתם קישור בשם הזה. אפשר לכתוב שם אחר.'; err.hidden = false; $('inviteName').focus(); return; }
+      var b = $('inviteAdd'); b.disabled = true; b.textContent = 'יוצרים קישור...';
+      call('household_add', { name: name }).then(function (j) {
+        list = j.households || []; $('inviteName').value = ''; draw();
+        $('inviteStatus').textContent = 'הקישור של ' + name + ' מוכן. לחצו על "שליחה בוואטסאפ", ואחר כך אפשר להזמין עוד משפחה.';
+        var rows = $('inviteList').querySelectorAll('.invite-item a'); if (rows.length) rows[rows.length - 1].focus();
+      }).catch(function (e) {
+        err.textContent = String(e.message) === 'max' ? 'הגעתם למספר המשפחות המרבי בעלון אחד.' : 'לא הצלחנו ליצור את הקישור. נסו שוב בעוד רגע.'; err.hidden = false;
+      }).then(function () { b.disabled = false; b.textContent = 'יצירת קישור'; });
+    };
+    $('inviteName').onkeydown = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); $('inviteAdd').click(); } };
+    function next() { $('doneAsk').hidden = false; $('askHead').tabIndex = -1; $('askHead').focus(); $('doneAsk').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+    $('inviteDone').onclick = next; $('inviteLater').onclick = next;
+    draw();
+    // אחרי רענון הדף: מביאים את המשפחות שכבר הוזמנו
+    fetch(C.ENDPOINT + '?token=' + encodeURIComponent(token)).then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.ok && j.family && j.family.households && j.family.households.length && !list.length) { list = j.family.households; draw(); }
+    }).catch(function () {});
   }
   $('askLater').addEventListener('click', function () { $('askDlg').close(); $('contentLaterNote').hidden = false; $('contentLaterNote').focus(); });
   $('contentLater').addEventListener('click', function () { $('contentLaterNote').hidden = false; $('contentLaterNote').focus(); });

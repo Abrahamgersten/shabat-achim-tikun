@@ -318,3 +318,37 @@
 #app .fam-help { font-size: 1.06rem; line-height: 1.55; }
 #app .st-starters-h { font-size: 1rem; }
 #app .st-room { font-size: 1.02rem; }
+
+/* ============================================================
+   20.12 ה: "למי העלון" בעמוד משלו, זמני שבת לעלון משותף, והזמנת המשפחות בסוף ההרשמה
+   ============================================================ */
+.who-grid { display: grid; gap: 14px; margin-top: 6px; }
+@media (min-width: 760px) { .who-grid { grid-template-columns: 1fr 1fr; gap: 18px; } }
+.who-card { flex-direction: row; align-items: flex-start; gap: 14px; padding: 18px; min-height: 140px; }
+.who-ic { width: 64px; height: 64px; flex: none; }
+.who-t { display: grid; gap: 6px; }
+.who-card .plan-name { font-family: var(--display); font-size: 1.22rem; }
+.who-card .plan-text { font-size: 1.02rem; line-height: 1.55; }
+.who-shared { margin-top: 22px; display: grid; gap: 18px; }
+.who-how { padding: 16px 18px; border-radius: 12px; background: var(--sky-light); }
+.who-steps { margin: 8px 0 0; padding-inline-start: 1.4em; display: grid; gap: 8px; line-height: 1.55; }
+.who-steps li::marker { font-family: var(--display); font-weight: 800; color: var(--navy); }
+.fam-zmanim .opt-grid { display: grid; gap: 10px; }
+@media (min-width: 760px) { .fam-zmanim .opt-grid { grid-template-columns: repeat(3, 1fr); } }
+#citiesField .st-starters { margin: 6px 0 10px; }
+.invite-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.invite-row input { flex: 1 1 200px; min-height: 46px; padding: 8px 12px; border-radius: var(--radius-sm); border: 1.5px solid #8fa3b8; font: inherit; color: var(--ink); background: #fff; }
+.invite-row input:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; border-color: var(--navy-2); }
+.done-invite { width: 100%; padding: 18px 20px; border-radius: 16px; background: #fff; border: 2px solid var(--yellow); display: grid; gap: 12px; }
+.done-invite h3 { margin: 0; font-size: 1.2rem; font-family: var(--display); color: var(--navy); }
+.done-invite > p { margin: 0; }
+.done-invite .field { display: grid; gap: 6px; }
+.done-invite label { font-weight: 800; color: var(--heading); }
+.invite-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.invite-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--paper); border: 1px solid var(--paper-edge); }
+.invite-name { font-size: 1.05rem; color: var(--navy); }
+.invite-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.invite-acts .btn-sm { min-height: 44px; }
+.hm-latest { justify-self: start; }
+/* מלל רמז בשדות: ניגודיות של 4.5 לפחות (נמצא בבדיקה ב-20.12) */
+.fam input::placeholder, .fam textarea::placeholder { color: #5a6a7b; opacity: 1; }

@@ -60,7 +60,11 @@
       each('[data-iv]', function (n) { n.hidden = !showInterviews; });
       gear(); sound(); sections(); design(); archive(j.archive || []);
       if (extended) houses(fam.households || [], j.houses, j.off);
-    } else $('hmTiles').hidden = true;
+    } else {
+      $('hmTiles').hidden = true;
+      // בית בעלון משותף רואה את העלון האחרון מהקישור שלו (20.12), כי המייל עם העלון מגיע רק למארגן
+      if (j.latest && j.latest.url) { $('hmLatest').href = j.latest.url; $('hmLatest').textContent = U.houseLatest; $('hmLatest').hidden = false; }
+    }
     homeText();
     window.addEventListener('hashchange', function () { route(false); });
     // קישור למסך שכבר פתוח (למשל "שאלה לשולחן השבת" כשהיא כבר על המסך): פותחים אותו שוב
@@ -103,7 +107,7 @@
     var sent = fill.sent(), has = fill.has();
     if (house) {
       $('homeTitle').textContent = U.houseHello(house.name);
-      $('hmLead').textContent = U.houseInvite(fam.lastName || '', par); $('hmLead').hidden = false;
+      $('hmLead').textContent = U.houseInvite(fam.lastName || '', par, fam.group); $('hmLead').hidden = false;
       $('goMake').textContent = sent ? U.houseEdit : U.houseCta;
       $('hmState').textContent = sent ? U.houseStateSent : '';
     } else {
@@ -218,7 +222,7 @@
           if (navigator.clipboard) navigator.clipboard.writeText(inp.value).then(done, function () { inp.select(); document.execCommand('copy'); done(); }); else { inp.select(); document.execCommand('copy'); done(); }
         });
         var share = el('a', 'btn btn-navy btn-sm', 'שליחת הקישור בוואטסאפ'); share.target = '_blank'; share.rel = 'noopener';
-        share.href = 'https://wa.me/?text=' + encodeURIComponent('שלום! זה הקישור שלכם לעלון השבת של המשפחה. כאן אפשר לענות על שתי שאלות קצרות ולהוסיף תמונה מהשבוע, והכול ייכנס לעלון: ' + inp.value);
+        share.href = 'https://wa.me/?text=' + encodeURIComponent(C.inviteText(fam.group, inp.value));
         var del = el('button', 'btn-text hs-del', 'הסרת הבית'); del.type = 'button';
         del.addEventListener('click', function () {
           if (!confirm('להסיר את "' + h.name + '"? הקישור שלהם יפסיק לעבוד.')) return;

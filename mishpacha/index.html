@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="css/base.css?v=32">
 <link rel="stylesheet" href="css/family.css?v=32">
 <link rel="stylesheet" href="css/wow.css?v=32">
-<link rel="stylesheet" href="css/fill.css?v=41">
+<link rel="stylesheet" href="css/fill.css?v=42">
 </head>
 <body class="fam">
 <a class="skip-link" href="#main">דלגו לתוכן הראשי</a>
@@ -131,14 +131,29 @@
   </div>
 
   <!-- 1. פרטים -->
+  <!-- למי העלון: שלב בפני עצמו (אברהם 20.12) -->
+  <section class="step section" data-step="who" hidden>
+    <div class="wrap">
+      <h2 class="section-title" tabindex="-1">למי העלון?</h2>
+      <p class="section-lede">אפשר עלון לבית שלכם בלבד, ואפשר עלון אחד שכמה משפחות כותבות בו יחד. בחרו מה מתאים לכם.</p>
+      <div class="who-grid" id="trackGrid" role="radiogroup" aria-label="למי העלון"></div>
+      <div class="who-shared" id="whoShared" hidden>
+        <fieldset class="fam-track">
+          <legend class="fs-h">מי יכתבו בעלון יחד איתכם?</legend>
+          <div class="opt-grid opt-grid-2" id="groupGrid" role="radiogroup" aria-label="מי יכתבו בעלון יחד איתכם"></div>
+        </fieldset>
+        <div class="who-how">
+          <h3 class="fs-h" id="howTitle"></h3>
+          <ol class="who-steps" id="howList"></ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="step section" data-step="details" hidden>
     <div class="wrap">
       <h2 class="section-title" tabindex="-1">נעים להכיר! מי אתם?</h2>
       <p class="section-lede">כמה פרטים בסיסיים, כדי שנדע איך לקרוא לעלון ולאן לשלוח אותו.</p>
-      <fieldset class="fam-track">
-        <legend class="fs-h">למי העלון?</legend>
-        <div class="opt-grid opt-grid-2" id="trackGrid" role="radiogroup" aria-label="למי העלון"></div>
-      </fieldset>
       <div class="fields fam-fields">
         <div class="field">
           <label for="first">השם הפרטי שלכם <span class="req" aria-hidden="true">*</span></label>
@@ -176,8 +191,27 @@
           <input id="subtitle" type="text" aria-describedby="subtitle_hint">
           <p class="fam-help" id="subtitle_hint">שורה קטנה שמופיעה מתחת לשם העלון.</p>
         </div>
-        <div class="field">
-          <label for="city">עיר המגורים שלכם (לזמני שבת בעלון) <span class="req" aria-hidden="true">*</span></label>
+        <div class="field field-wide" id="zmanimField" hidden>
+          <fieldset class="fam-track fam-zmanim">
+            <legend class="fs-h">זמני שבת בעלון</legend>
+            <p class="fam-help">המשפחות שכותבות בעלון גרות באותה עיר? לפי זה נדע אילו זמני שבת להכניס לעלון.</p>
+            <div class="opt-grid" id="zmanimGrid" role="radiogroup" aria-label="זמני שבת בעלון"></div>
+          </fieldset>
+        </div>
+        <div class="field field-wide" id="citiesField" hidden>
+          <fieldset class="fam-track">
+            <legend class="fs-h">באילו ערים גרות המשפחות? <span class="req" aria-hidden="true">*</span></legend>
+            <p class="fam-help">בחרו עד ארבע ערים. עיר שלא ברשימה אפשר לכתוב ולהוסיף.</p>
+            <div class="st-starters" id="citiesChips"></div>
+            <div class="invite-row">
+              <input id="cityAddName" type="text" placeholder="עיר אחרת" aria-label="עיר אחרת">
+              <button class="btn btn-outline" type="button" id="cityAdd">הוספת העיר</button>
+            </div>
+            <p class="field-error" id="cities_err" hidden>נא לבחור לפחות שתי ערים, ועד ארבע.</p>
+          </fieldset>
+        </div>
+        <div class="field" id="cityField">
+          <label for="city" id="cityLabel">עיר המגורים שלכם (לזמני שבת בעלון) <span class="req" aria-hidden="true">*</span></label>
           <select id="city" required aria-describedby="city_err">
             <option value="">בחרו עיר...</option>
             <option value="ירושלים">ירושלים</option>
@@ -332,6 +366,26 @@
       <div class="send-success fam-done">
         <p class="success-title" id="doneTitle" tabindex="-1">קיבלנו, תודה רבה!</p>
         <p id="doneText"></p>
+        <!-- עלון משותף: קודם מזמינים את המשפחות, ורק אחר כך שואלים על החלק שלכם (אברהם 20.12) -->
+        <div class="done-invite" id="doneInvite" hidden>
+          <h3>עכשיו מזמינים את המשפחות</h3>
+          <p>כל משפחה שתרצו שתכתוב בעלון צריכה קישור משלה. כתבו את השם שלה, ושלחו לה את הקישור בוואטסאפ. הכנו לכם הודעה קצרה שמסבירה מה עושים עם הקישור.</p>
+          <div class="field">
+            <label for="inviteName">את מי מזמינים?</label>
+            <div class="invite-row">
+              <input id="inviteName" type="text" maxlength="40" aria-describedby="inviteErr">
+              <button class="btn btn-navy" type="button" id="inviteAdd">יצירת קישור</button>
+            </div>
+            <p class="field-error" id="inviteErr" hidden></p>
+          </div>
+          <ul class="invite-list" id="inviteList"></ul>
+          <p class="fam-help" id="inviteStatus" role="status" aria-live="polite"></p>
+          <div class="done-ask-btns">
+            <button class="btn btn-primary" type="button" id="inviteDone" hidden>סיימנו להזמין</button>
+            <button class="btn btn-text" type="button" id="inviteLater">נזמין את המשפחות אחר כך</button>
+          </div>
+          <p class="fam-help">אפשר להוסיף משפחות גם אחר כך, מהאזור האישי, במסך "ניהול המשפחות".</p>
+        </div>
         <div class="success-link">
           <p><strong>שמרו את הקישור לאזור האישי שלכם.</strong> דרכו תוכלו לשלוח לנו תמונות ותכנים כשתרצו, להחליף מדורים, לבקש תיקונים ולמצוא את כל העלונים שקיבלתם.</p>
           <div class="link-row">
@@ -340,9 +394,9 @@
             <a class="btn btn-outline" id="waLink" target="_blank" rel="noopener">שליחת הקישור לעצמי בוואטסאפ</a>
           </div>
         </div>
-        <div class="done-ask">
-          <h3>רוצים להוסיף לעלון משהו משלכם? זו לא חובה</h3>
-          <p>העלון שלכם יוצא מלא גם בלי זה, עם המדורים שבחרתם. אם תרצו, אפשר לשלוח לנו כבר עכשיו תמונות וכמה מילים על מה שהיה אצלכם השבוע, והם ייכנסו לעלון הראשון שלכם. זה לוקח דקה או שתיים.</p>
+        <div class="done-ask" id="doneAsk">
+          <h3 id="askHead">רוצים להוסיף לעלון משהו משלכם? זו לא חובה</h3>
+          <p id="askText">העלון שלכם יוצא מלא גם בלי זה, עם המדורים שבחרתם. אם תרצו, אפשר לשלוח לנו כבר עכשיו תמונות וכמה מילים על מה שהיה אצלכם השבוע, והם ייכנסו לעלון הראשון שלכם. זה לוקח דקה או שתיים.</p>
           <div class="done-ask-btns">
             <a class="btn btn-primary btn-lg" id="contentNow">כן, נוסיף תכנים משלנו עכשיו</a>
             <button class="btn btn-outline" type="button" id="contentLater">לא צריך, העלון טוב לנו כמו שהוא</button>
@@ -385,7 +439,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="js/config.js?v=40"></script>
+<script src="js/config.js?v=42"></script>
 <script src="js/data.js?v=32"></script>
 <script src="js/placement.js?v=32"></script>
 <script src="js/sections.js?v=32"></script>
@@ -393,7 +447,7 @@
 <script src="js/logo_photo.js?v=32"></script>
 <script src="js/logo.js?v=32"></script>
 <script src="js/title.js?v=32"></script>
-<script src="js/wizard.js?v=35"></script>
+<script src="js/wizard.js?v=42"></script>
 <script src="js/intro.js?v=35"></script>
 </body>
 </html>
