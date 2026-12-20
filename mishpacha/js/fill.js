@@ -206,6 +206,7 @@
       $('sheetMeta').classList.toggle('over', ow > 0 || photos.length > M);
       limit();
       $('cSendBar').hidden = view !== 'hub' || !hasContent();
+      $('hMail').hidden = !house || view !== 'hub' || !hasContent();
     }
 
     /* ---------- מעבר בין המסכים ---------- */
@@ -220,6 +221,7 @@
       if (v === 'weekly') weekly.open();
       if (v === 'interview') interview.open();
       $('cSendBar').hidden = v !== 'hub' || !hasContent();
+      $('hMail').hidden = !house || v !== 'hub' || !hasContent();
       if (focus !== false) {
         var target = $(BOX[v]), h = target.querySelector('h3, [data-focus]'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
         $('p-content').scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
@@ -666,22 +668,45 @@
       });
     });
 
+    /* ---------- בית בעלון משותף: מייל ואישור (אברהם 20.12: "משאירה מייל וגם מאפשרת לקבל תכנים") ---------- */
+    var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    if (house) {
+      $('hMailTitle').textContent = U.houseMailTitle; $('hEmailHelp').textContent = U.houseMailHelp;
+      $('hEmailErr').textContent = U.houseMailErr; $('hConsentErr').textContent = U.houseConsentErr;
+      $('hConsentText').textContent = C.HOUSE_CONSENT;
+      $('hEmail').value = house.email || ''; $('hConsent').checked = !!house.consent;
+      $('hEmail').addEventListener('input', function () { $('hEmailErr').hidden = true; $('hEmail').removeAttribute('aria-invalid'); });
+      $('hConsent').addEventListener('change', function () { if ($('hConsent').checked) { $('hConsentErr').hidden = true; $('hConsent').removeAttribute('aria-invalid'); } });
+    }
+    function houseContact() {
+      var em = $('hEmail').value.trim(), okMail = EMAIL_RE.test(em), okConsent = $('hConsent').checked;
+      $('hEmailErr').hidden = okMail; $('hConsentErr').hidden = okConsent;
+      if (okMail) $('hEmail').removeAttribute('aria-invalid'); else $('hEmail').setAttribute('aria-invalid', 'true');
+      if (okConsent) $('hConsent').removeAttribute('aria-invalid'); else $('hConsent').setAttribute('aria-invalid', 'true');
+      if (!okMail) { $('hEmail').focus(); return null; }
+      if (!okConsent) { $('hConsent').focus(); return null; }
+      return em;
+    }
+
     /* ---------- שליחה ---------- */
     function send() {
       var text = compose().trim();
       if (!text && !photos.length) { ctx.fail('cErr', 'כדי לשלוח צריך לענות על שאלה אחת לפחות, לכתוב משהו או להוסיף תמונה.'); $('cErr').scrollIntoView({ block: 'center' }); return; }
       if (overWords() > 0) { ctx.fail('cErr', 'כתבתם ' + words(text) + ' מילים, ובמדור יש מקום לעד ' + maxWords + '. אפשר לקצר באחת התשובות, ואז לשלוח.'); $('cErr').scrollIntoView({ block: 'center' }); return; }
       if (limit() > 0) { ctx.fail('cErr', $('photoLimit').textContent); $('cErr').scrollIntoView({ block: 'center' }); return; }
+      var houseMail = '';
+      if (house && !(houseMail = houseContact())) return;
       if (same()) { ctx.fail('cErr', 'זה בדיוק מה שכבר שלחתם לנו השבוע. כדי לשלוח שוב צריך להוסיף או לשנות משהו.'); $('cErr').scrollIntoView({ block: 'center' }); return; }
       photos.forEach(function (p) { if (p.same) p.cap = ''; });
       var keep = photos.filter(function (p) { return p.path; }).map(function (p) { return { path: p.path, caption: p.cap.trim() }; });
       var neu = photos.filter(function (p) { return !p.path; });
       photos = photos.filter(function (p) { return p.path; }).concat(neu);
       var data = { text: text, free: S.free.trim(), notes: S.notes.trim(), parts: parts(), target: fam.contentTarget || '', targetName: fam.contentTargetName || '', photoGroups: groups(), keep: keep };
-      if (house) data.householdLabel = (S.label || '').trim();
+      if (house) { data.householdLabel = (S.label || '').trim(); data.houseEmail = houseMail; data.houseConsent = true; data.houseConsentText = C.HOUSE_CONSENT; }
       ctx.submit($('cSend'), 'cErr', 'cOk', function () {
         return ctx.post('content', data, neu).then(function (j) {
           dropDraft(); $('cDraft').hidden = true; load(j.week || null); fun('send');
+          if (house) { house.email = houseMail; house.consent = true; }
         });
       }, house ? U.houseSent : U.sent);
     }

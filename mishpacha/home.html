@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="css/base.css?v=32">
 <link rel="stylesheet" href="css/family.css?v=32">
 <link rel="stylesheet" href="css/wow.css?v=44">
-<link rel="stylesheet" href="css/fill.css?v=44">
+<link rel="stylesheet" href="css/fill.css?v=46">
 <link rel="stylesheet" href="css/fun.css?v=37">
 </head>
 <body class="fam">
@@ -138,6 +138,17 @@
           </aside>
         </div>
         <p class="fam-help cw-where" id="contentWhere"></p>
+        <div class="house-mail" id="hMail" hidden>
+          <p class="house-mail-h" id="hMailTitle"></p>
+          <div class="field">
+            <label for="hEmail">כתובת מייל <span class="req" aria-hidden="true">*</span></label>
+            <input id="hEmail" type="email" autocomplete="email" dir="ltr" required aria-required="true" aria-describedby="hEmailHelp hEmailErr">
+            <p class="fam-help" id="hEmailHelp"></p>
+            <p class="field-error" id="hEmailErr" hidden></p>
+          </div>
+          <label class="fam-check" for="hConsent"><input id="hConsent" type="checkbox" required aria-required="true" aria-describedby="hConsentErr"> <span><span id="hConsentText"></span> <span class="req" aria-hidden="true">*</span></span></label>
+          <p class="field-error" id="hConsentErr" hidden></p>
+        </div>
         <p class="form-error" id="cErr" role="alert" hidden></p>
         <div class="home-ok" id="cOk" role="status" hidden></div>
         <div class="cw-sendbar" id="cSendBar" hidden><button class="btn btn-primary btn-lg" type="button" id="cSend">שליחה לעלון</button></div>
@@ -267,7 +278,7 @@
 <!-- דף הריאיון להדפסה: מתמלא רק כשלוחצים "הדפסת דף הריאיון" -->
 <div id="printSheet" class="print-sheet"></div>
 
-<script src="js/config.js?v=45"></script>
+<script src="js/config.js?v=46"></script>
 <script src="js/data.js?v=32"></script>
 <script src="js/placement.js?v=32"></script>
 <script src="js/sections.js?v=32"></script>
@@ -276,7 +287,7 @@
 <script src="js/logo.js?v=32"></script>
 <script src="js/title.js?v=32"></script>
 <script src="js/fun.js?v=36"></script>
-<script src="js/fill.js?v=44"></script>
-<script src="js/home.js?v=45"></script>
+<script src="js/fill.js?v=46"></script>
+<script src="js/home.js?v=46"></script>
 </body>
 </html>

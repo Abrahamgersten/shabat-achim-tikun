@@ -353,3 +353,10 @@
 .hm-latest { justify-self: start; }
 /* מלל רמז בשדות: ניגודיות של 4.5 לפחות (נמצא בבדיקה ב-20.12) */
 .fam input::placeholder, .fam textarea::placeholder { color: #5a6a7b; opacity: 1; }
+
+/* בית בעלון משותף: לאן לשלוח את העלון (20.12) */
+.house-mail { margin: 18px 0 0; padding: 16px 18px; border: 1.5px solid #d7e3f4; border-radius: 14px; background: #f7faff; display: grid; gap: 12px; }
+.house-mail-h { margin: 0; font-weight: 800; font-size: 1.12rem; color: var(--navy-2, #1d3a6e); }
+.house-mail .field { margin: 0; }
+.house-mail input[type=email] { width: 100%; max-width: 28em; }
+.hs-mail { margin: 4px 0 0; font-size: .92rem; color: #2f6f3e; font-weight: 500; }

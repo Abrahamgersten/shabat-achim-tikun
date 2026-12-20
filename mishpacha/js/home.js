@@ -189,6 +189,8 @@
         head.appendChild(el('strong', '', h.name));
         head.appendChild(el('span', 'hs-state' + (st ? ' has' : ''), st ? 'שלחו השבוע' + (st.words ? ' ' + st.words + ' מילים' : '') + (st.photos ? (st.words ? ' ו-' : ' ') + (st.photos === 1 ? 'תמונה אחת' : st.photos + ' תמונות') : '') : 'עוד לא שלחו השבוע'));
         li.appendChild(head);
+        // האם הבית מקבל את העלון במייל (20.12). המייל עצמו לא מגיע למארגן
+        if (h.mail) li.appendChild(el('p', 'hs-mail', 'מקבלים את העלון במייל'));
         if (st) {
           // מה הבית שלח, כדי לבחור אם זה נכנס לעלון (האפיון של 20.12, סעיף 5)
           var box = el('div', 'hs-content');
