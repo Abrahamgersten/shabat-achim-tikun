@@ -45,7 +45,7 @@ const D=[
    put('bouquet',190,745,400,false,-.35);put('bouquet',815,255,340,true,2.9);
    txt(a,'bell',385,420,110,'#7a5324');txt(b,'hand',545,560,240,'#7c1746',{line:'#fffaf3',lw:14});},
  (a,b)=>photoMedal('olive',{fx:.42,fy:.45,z:1.05},a,b,'#1d4a34'),
- (a,b)=>{const c=P.circ(470);drop(c);inside(c,()=>{x.fillStyle='#fff';x.fillRect(0,0,1000,1000);cover('pom',0,0,1000,1000,.5,.5,1.06);});edge(c,18);txt(a,'bell',450,400,115,'#ffeccc',{sh:'rgba(40,0,0,.9)'});G(b,'noto',600,540,200,{sh:'rgba(40,0,0,.95)',b:18});},
+ (a,b)=>{const c=P.circ(470);drop(c);inside(c,()=>{x.fillStyle='#fff';x.fillRect(0,0,1000,1000);cover('pom',0,0,1000,1000,.5,.5,1.06);});edge(c,18);txt(a,'bell',450,400,115,'#ffffff',{sh:'rgba(40,0,0,.9)'});txt(b,'noto',600,540,200,'#ffffff',{sh:'rgba(40,0,0,.95)',b:18});},
  (a,b)=>{const c=P.circ(470);drop(c);inside(c,()=>{x.fillStyle='#262729';x.fillRect(0,0,1000,1000);cover('challah',0,380,1000,640,.5,.5,1);shade('#262729','rgba(38,39,41,0)',378,560);});edge(c,20);
    txt(a,'bell',190,460,105,'#f6e3b4');G(b,'noto',335,700,200);},
  (a,b)=>{const c=P.arch(0);drop(c);inside(c,()=>{cover('jer2',0,0,1000,1000,.78,.5,1.05);shade('rgba(20,16,40,0)','rgba(20,16,40,.88)',560,830);x.fillStyle='rgba(20,16,40,.88)';x.fillRect(0,829,1000,200);});edge(c,24);edge(P.arch(30),4);

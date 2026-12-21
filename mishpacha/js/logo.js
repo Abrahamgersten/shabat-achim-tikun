@@ -227,10 +227,16 @@
   // הסדרות המאוירות (logo_wow.js) והמצולמות (logo_photo.js), לצד המבנים הקלאסיים שלמעלה
   var PHOTO_NAMES = ['ירושלים ביום', 'נרות שבת', 'זר ורדים', 'עץ זית בשקיעה', 'רימון', 'חלה', 'שער ירושלים', 'עץ זית בלילה', 'רימונים על שחור', 'אדמוניות', 'ורד', 'שיש ופרחים',
     'קטיפה שחורה ודפנה', 'זר דפנה מזהב', 'קטיפת יין', 'מתומן כחול', 'קשת ירוקה', 'שיש וזהב', 'עלה זהב', 'מסגרת שחור וזהב', 'אותיות זהב', 'כתר', 'מסגרת ורד', 'ירוק ודפנה'];
-  var GALLERIES = [{ id: 'lux', name: 'יוקרתיים' }, { id: 'photo', name: 'מתמונות' }, { id: 'wow', name: 'מאוירים' }, { id: 'classic', name: 'קלאסיים' }];
+  // 21.12, אברהם: "בלוגואים להשאיר רק את: 4, ואת 17 רק שהמילים יהיו בצבע לבן. להשאיר את: 26,27,31,37,38,39,40,41,42".
+  // סדרה אחת של 11, בסדר של הדף שהוא בחר ממנו. השאר נשארים בקוד בשביל משפחות שכבר בחרו אותם
+  var CHOSEN = [{ set: 'lux', n: 15 }, { set: 'photo', n: 4 }, { set: 'wow', id: 'shabbat' }, { set: 'wow', id: 'blossom' }, { set: 'wow', id: 'rainbow' },
+    { layout: 'wreath', palette: 'navy' }, { layout: 'monogram', palette: 'wine' }, { layout: 'hand', palette: 'forest' },
+    { layout: 'ribbon', palette: 'teal' }, { layout: 'home', palette: 'plum' }, { layout: 'seal', palette: 'ink' }];
+  var GALLERIES = [{ id: 'chosen', name: 'הלוגואים' }];
   function readySet(set) {
     if (set === 'wow') return ready().then(function () { return window.FamilyWow.ready(); });
     if (set === 'photo' || set === 'lux') return window.FamilyPhoto.ready();
+    if (set === 'chosen') return ready().then(function () { return Promise.all([window.FamilyWow.ready(), window.FamilyPhoto.ready()]); });
     return ready();
   }
   function setOf(spec) { return spec && spec.set ? spec.set : 'classic'; }
@@ -245,20 +251,17 @@
     if (spec.set === 'photo' || spec.set === 'lux') return PHOTO_NAMES[spec.n] || '';
     return LAYOUTS[spec.layout] ? LAYOUTS[spec.layout].name : '';
   }
-  function gallerySpecs(set) {
-    if (set === 'wow') return window.FamilyWow.list.map(function (d) { return { set: 'wow', id: d.id }; });
-    var from = set === 'lux' ? 12 : 0;
-    return PHOTO_NAMES.slice(from, from + 12).map(function (_, i) { return { set: set, n: from + i }; });
-  }
+  // כל שם של סדרה ישנה ששמור בדפדפן מקבל את אותה רשימה
+  function gallerySpecs() { return CHOSEN.slice(); }
   function item(words, spec) {
-    var id = spec.set === 'wow' ? 'wow-' + spec.id : 'photo-' + spec.n;
+    var id = spec.set === 'wow' ? 'wow-' + spec.id : spec.set ? 'photo-' + spec.n : spec.layout + '-' + spec.palette;
     return { id: id, name: specName(spec), spec: spec, canvas: drawAny(words, spec) };
   }
 
   window.FamilyLogo = {
     galleries: GALLERIES,
-    // 12 לוגואים של סדרה אחת
-    gallery: function (words, set) { return readySet(set).then(function () { return gallerySpecs(set).map(function (spec) { return item(words, spec); }); }); },
+    // אחד-עשר הלוגואים שאברהם השאיר
+    gallery: function (words) { return readySet('chosen').then(function () { return gallerySpecs().map(function (spec) { return item(words, spec); }); }); },
     words: function (text) { return String(text || '').trim().split(/\s+/).filter(Boolean); },
     // סיבוב 0: זר, מונוגרמה, כתב יד. כל סיבוב הבא מביא שלושה מבנים אחרים ופלטות אחרות
     options: function (words, round) {

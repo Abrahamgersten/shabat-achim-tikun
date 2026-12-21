@@ -259,7 +259,8 @@
     plaque: { name: 'סריף וזהב', draw: function (x, t, p) {
       basic(x, t, { main: F.serifTall, top: F.light, topFill: p.main, ratio: 0.36,
         fill: function (L) { return mainGrad(x, L, ['#c99a3a', '#8a5f10', '#b98a2c', '#6f4a08']); },
-        after: function (L) { var b = L.box, s = L.size, y = (b.y0 + b.y1) / 2; spark(x, b.x0 - s * 0.2, y, s * 0.08, p.accent); spark(x, b.x1 + s * 0.2, y, s * 0.08, p.accent); } });
+        // 21.12, אברהם: "ב3 להוריד את הנקודות מימין ומשמאל". בלי הניצוצות
+        after: null });
     } }
   };
   /* ---------- ילדותיים (14.12, אברהם: "יותר פונטים ילדותיים") ---------- */
@@ -282,14 +283,10 @@
     spark(x, L.box.x1 + L.size * 0.16, L.box.y0 + L.size * 0.2, L.size * 0.13, '#f29a0d'); spark(x, L.box.x0 - L.size * 0.14, L.box.y1 - L.size * 0.2, L.size * 0.1, '#f29a0d');
   } };
   /* ---------- מסולסלים (14.12, אברהם: "יותר פונטים מסולסלים") ---------- */
-  STYLES.curls = { name: 'כתב עם תלתלים', draw: function (x, t, p) {
+  // 21.12, אברהם: "ב4 להוריד את הקו עם הלב באמצע מיתחת". נשאר רק הכתב המסולסל
+  STYLES.curls = { name: 'כתב מסולסל', draw: function (x, t, p) {
     basic(x, t, { main: F.hand, top: F.hand, topFill: p.accent, ratio: 0.55, maxW: 1650,
-      fill: function () { return p.main; },
-      after: function (L) {
-        var b = L.box, s = L.size, y = b.y1 + s * 0.14, c = (b.x0 + b.x1) / 2, len = (b.x1 - b.x0) * 0.5;
-        [-1, 1].forEach(function (d) { curl(x, c, y, d, len, s * 0.2, s * 0.06, p.accent); });
-        heart(x, c, y - s * 0.02, s * 0.08, p.accent);
-      } });
+      fill: function () { return p.main; } });
   } };
   STYLES.vine = { name: 'שריגים', draw: function (x, t, p) {
     basic(x, t, { main: F.playThin, top: F.playThin, topFill: p.accent, ratio: 0.42, maxW: 1550,
@@ -313,8 +310,9 @@
 
   // soft: סגנון ישן שאולי נשמר בהזמנה קיימת
   STYLES.soft = STYLES.tallhand;
-  // רק מה שאברהם בחר (14.12: 2,4,6,9,10 ו-11 עד 18), מעורבב כך שכל שלוש שונות זו מזו. השאר נשארים ב-STYLES בשביל הזמנות ישנות
-  var ORDER = ['curly', 'bubbles', 'plaque', 'curls', 'jump', 'sticker', 'lace', 'cookies', 'tallhand', 'vine', 'soap', 'paint', 'gems'];
+  // רק מה שאברהם בחר (14.12: 2,4,6,9,10 ו-11 עד 18), מעורבב כך שכל שלוש שונות זו מזו. השאר נשארים ב-STYLES בשביל הזמנות ישנות.
+  // 21.12, אברהם: "להוריד את 1, 10 ו7" (סלסול עדין, שריגים, סלסולים מלכותיים). נשארו עשרה
+  var ORDER = ['plaque', 'bubbles', 'curls', 'tallhand', 'jump', 'paint', 'sticker', 'cookies', 'soap', 'gems'];
 
   // חותך את השוליים השקופים: התמונה היא בדיוק הכותרת, עם מעט אוויר
   function trim(c) {

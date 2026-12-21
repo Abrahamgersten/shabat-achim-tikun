@@ -337,7 +337,7 @@
       first.then(function () { return T.options(text, ds.round); }).then(function (list) { titles = list; paintTitles(); });
     }
     /* הלוגו: אותן סדרות כמו בהרשמה. בלי בחירה חדשה הלוגו נשאר כמו שהוא (אברהם 15.12) */
-    var L = window.FamilyLogo, lg = { text: fam.logoText || C.logoDefault(fam.lastName || ''), set: 'lux', round: 0, picked: null, own: null, list: [], sig: '', want: '' };
+    var L = window.FamilyLogo, lg = { text: fam.logoText || C.logoDefault(fam.lastName || ''), set: 'chosen', round: 0, picked: null, own: null, list: [], sig: '', want: '' };
     function lwords() { return L.words(lg.text); }
     function paintLogos() {
       var g = $('dLogoGrid'), words = lwords(); g.innerHTML = '';
@@ -352,7 +352,7 @@
       var words = lwords(), n = words.length, ok = n >= 1 && n <= C.MAX_LOGO_WORDS, g = $('dLogoGrid'), t = $('dLogoTabs');
       $('dLogoTextErr').textContent = n ? 'כתבתם ' + n + ' מילים. בלוגו אפשר עד ' + C.MAX_LOGO_WORDS + ' מילים, כדי שהוא יישאר ברור וקריא.' : 'נא לכתוב את המילים שיופיעו בלוגו.';
       $('dLogoTextErr').hidden = ok; $('dLogoText').setAttribute('aria-invalid', ok ? 'false' : 'true');
-      t.innerHTML = '';
+      t.innerHTML = ''; t.hidden = L.galleries.length < 2;
       L.galleries.forEach(function (s) {
         var b = el('button', 'logo-tab', s.name); b.type = 'button'; b.setAttribute('aria-pressed', s.id === lg.set ? 'true' : 'false');
         b.addEventListener('click', function () { lg.set = s.id; $('dLogoStatus').textContent = ''; drawLogos(); t.querySelector('[aria-pressed="true"]').focus(); });

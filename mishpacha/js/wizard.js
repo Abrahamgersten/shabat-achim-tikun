@@ -235,7 +235,7 @@
     return window.FamilyLogo.render(words, spec).then(function (c) { picked = { id: id, name: window.FamilyLogo.name(spec), spec: spec, canvas: c, sig: words.join(' ') }; return picked; });
   }
   function drawLogos() {
-    var words = logoWords(), set = st.logoSet || 'lux', sig = words.join(' ') + '|' + set + '|' + (set === 'classic' ? st.logoRound : 0), g = $('logoGrid');
+    var words = logoWords(), set = 'chosen', sig = words.join(' ') + '|' + set + '|' + (set === 'classic' ? st.logoRound : 0), g = $('logoGrid');
     function pick(l) { st.logoStyle = l.id; st.logoSpec = l.spec || null; if (l.id !== 'own') { picked = l; l.sig = words.join(' '); } save(); clearErr('logo'); paint(); }
     function paint() {
       g.innerHTML = '';
@@ -246,7 +246,7 @@
       });
     }
     function tabs() {
-      var t = $('logoTabs'); t.innerHTML = '';
+      var t = $('logoTabs'); t.innerHTML = ''; t.hidden = window.FamilyLogo.galleries.length < 2;
       window.FamilyLogo.galleries.forEach(function (s) {
         var b = el('button', 'logo-tab', s.name); b.type = 'button'; b.setAttribute('aria-pressed', s.id === set ? 'true' : 'false');
         b.addEventListener('click', function () { st.logoSet = s.id; save(); $('logoStatus').textContent = ''; drawLogos(); $('logoTabs').querySelector('[aria-pressed="true"]').focus(); });
