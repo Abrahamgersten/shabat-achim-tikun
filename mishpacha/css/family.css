@@ -218,3 +218,8 @@ body.has-nav { padding-bottom: 96px; }
 
 /* 17.12: קפיצה ישר לטופס התכנים, מתחת לכותרת הקבועה */
 .home-card[role="tabpanel"] { scroll-margin-top: 84px; }
+
+/* 21.12 (חוות הדעת של GPT): המדורים בקבוצות */
+.sec-group + .sec-group { margin-top: 26px; }
+.sec-group-h { font-size: 1.15rem; font-weight: 800; color: var(--heading); margin: 0 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--line, #e6e1d6); }
+.plan-save, .price-save { display: block; margin-top: 6px; font-weight: 800; color: var(--leaf, #2f7d32); font-size: .95rem; }

@@ -12,10 +12,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Bellefair&family=Bona+Nova:wght@700&family=David+Libre:wght@700&family=Gveret+Levin&family=Noto+Serif+Hebrew:wght@900&family=Fredoka:wght@700&family=Frank+Ruhl+Libre:wght@500;900&family=Heebo:wght@400;500;700;800&family=Karantina:wght@700&family=Playpen+Sans+Hebrew:wght@800&family=Rubik:wght@500;800&family=Rubik+Bubbles&family=Rubik+Wet+Paint&family=Secular+One&family=Suez+One&family=Varela+Round&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/base.css?v=32">
-<link rel="stylesheet" href="css/family.css?v=32">
-<link rel="stylesheet" href="css/wow.css?v=44">
-<link rel="stylesheet" href="css/fill.css?v=48">
-<link rel="stylesheet" href="css/fun.css?v=37">
+<link rel="stylesheet" href="css/family.css?v=49">
+<link rel="stylesheet" href="css/wow.css?v=49">
+<link rel="stylesheet" href="css/fill.css?v=49">
+<link rel="stylesheet" href="css/fun.css?v=49">
 </head>
 <body class="fam">
 <a class="skip-link" href="#main">דלגו לתוכן הראשי</a>
@@ -38,7 +38,7 @@
         <nav class="gear-menu" id="gearMenu" aria-label="ההגדרות של העלון" hidden>
           <ul>
             <li><a href="#"><img src="assets/fun/house-with-garden.webp" alt="" width="28" height="28">לבית העלון</a></li>
-            <li><a href="#design"><img src="assets/fun/framed-picture.webp" alt="" width="28" height="28">שינוי העיצוב</a></li>
+            <li><a href="#design"><img src="assets/fun/framed-picture.webp" alt="" width="28" height="28">העיצוב, ההקדשה והפנייה</a></li>
             <li><a href="#sections"><img src="assets/fun/books.webp" alt="" width="28" height="28">בחירת מדורים</a></li>
             <li><a href="#table"><img src="assets/fun/red-question-mark.webp" alt="" width="28" height="28">שאלה לשולחן השבת</a></li>
             <li data-iv><a href="#interview"><img src="assets/fun/microphone.webp" alt="" width="28" height="28">ריאיון משפחתי</a></li>
@@ -86,6 +86,12 @@
           <li data-ext hidden><a class="hm-tile" href="#houses"><img src="assets/fun/houses.webp" alt="" width="56" height="56"><span class="hm-tile-t"><span class="hm-tile-name">ניהול המשפחות</span><span class="hm-tile-text" id="tHouses"></span></span></a></li>
           <li><a class="hm-tile" href="#settings"><img src="assets/fun/gear.webp" alt="" width="56" height="56"><span class="hm-tile-t"><span class="hm-tile-name">ההגדרות של העלון</span><span class="hm-tile-text">עיצוב, מדורים, שאלה לשולחן השבת וצלילים</span></span></a></li>
         </ul>
+        <!-- רעיון קטן להורים, אחר בכל שבוע (21.12, חוות הדעת של GPT); הרעיונות ב-config.js: PARENT_IDEAS -->
+        <div class="hm-idea" id="hmIdea" hidden>
+          <img src="assets/fun/light-bulb.webp" alt="" width="40" height="40">
+          <p><strong>רעיון לשבת הזו:</strong> <span id="hmIdeaText"></span></p>
+        </div>
+        <p class="hm-secret" id="hmSecret" hidden>🔒 הקישור לאזור האישי הוא כמו סיסמה: מי שמחזיק אותו נכנס לכאן. שמרו אותו לעצמכם, ואל תעבירו אותו הלאה.</p>
       </section>
 
       <!-- התכנים של השבוע: בחירה, שאלות, סיכום ושליחה (js/fill.js, 20.12) -->
@@ -93,7 +99,7 @@
         <div class="vw-back"><a class="btn-text" href="#">חזרה לבית העלון</a></div>
         <h2 class="visually-hidden" id="cTitle" tabindex="-1">התכנים שלכם לעלון של השבוע</h2>
         <div class="home-sent" id="cSent" role="status" hidden></div>
-        <div class="home-sent" id="cDraft" role="status" hidden>שמרנו כאן את מה שהתחלתם למלא, והוא עוד לא נשלח. <button type="button" class="btn-text" id="cDraftDrop">למחוק את הטיוטה</button></div>
+        <div class="home-sent" id="cDraft" role="status" hidden>שמרנו את מה שהתחלתם למלא, והוא עוד לא נשלח. הטיוטה שמורה רק במכשיר הזה: ממכשיר אחר היא לא תופיע. <button type="button" class="btn-text" id="cDraftDrop">למחוק את הטיוטה</button></div>
 
         <div class="cw" id="cWork">
           <div class="cw-main">
@@ -141,12 +147,12 @@
         <div class="house-mail" id="hMail" hidden>
           <p class="house-mail-h" id="hMailTitle"></p>
           <div class="field">
-            <label for="hEmail">כתובת מייל <span class="req" aria-hidden="true">*</span></label>
-            <input id="hEmail" type="email" autocomplete="email" dir="ltr" required aria-required="true" aria-describedby="hEmailHelp hEmailErr">
+            <label for="hEmail">כתובת מייל <span class="opt">(לא חובה)</span></label>
+            <input id="hEmail" type="email" autocomplete="email" dir="ltr" aria-describedby="hEmailHelp hEmailErr">
             <p class="fam-help" id="hEmailHelp"></p>
             <p class="field-error" id="hEmailErr" hidden></p>
           </div>
-          <label class="fam-check" for="hConsent"><input id="hConsent" type="checkbox" required aria-required="true" aria-describedby="hConsentErr"> <span><span id="hConsentText"></span> <span class="req" aria-hidden="true">*</span></span></label>
+          <label class="fam-check" for="hConsent"><input id="hConsent" type="checkbox" aria-describedby="hConsentErr"> <span><span id="hConsentText"></span></span></label>
           <p class="field-error" id="hConsentErr" hidden></p>
         </div>
         <p class="form-error" id="cErr" role="alert" hidden></p>
@@ -193,7 +199,7 @@
       <section class="home-card view" id="p-design" aria-labelledby="desTitle" hidden>
         <div class="vw-back"><a class="btn-text" href="#">חזרה לבית העלון</a></div>
         <h2 tabindex="-1" id="desTitle">רוצים לשנות את העיצוב של העלון?</h2>
-        <p class="fam-help">כאן רואים את העיצוב של העלון שלכם. אפשר לבחור עיצוב אחר, רקע אחר, עיצוב אחר לשם העלון, לוגו אחר ופתקית אחרת, ואז לשמור. אנחנו נכין לכם את העלון בעיצוב החדש.</p>
+        <p class="fam-help">כאן רואים את העיצוב של העלון שלכם. אפשר לבחור עיצוב אחר, רקע אחר, עיצוב אחר לשם העלון, לוגו אחר ופתקית אחרת, ובסוף העמוד גם לשנות את כותרת המשנה, הפנייה וההקדשה. אחרי השמירה נכין לכם את העלון מחדש.</p>
 
         <h3 class="home-sub">העיצוב של העלון</h3>
         <div class="opt-grid opt-grid-2" id="dDesignGrid" role="radiogroup" aria-label="בחירת עיצוב"></div>
@@ -245,9 +251,31 @@
         <p class="fam-help">בכל עלון יש פתקית קטנה שמזמינה את הילדים לעשות משהו יחד בשבת. כאן בוחרים מה יהיה כתוב בה, או מוותרים עליה.</p>
         <div class="plan-grid" id="dCtaGrid" role="radiogroup" aria-label="בחירת הפתקית"></div>
 
+        <!-- 21.12 (חוות הדעת של GPT): כותרת משנה, פנייה והקדשה עברו מההרשמה לכאן -->
+        <h3 class="home-sub">כותרת משנה, פנייה והקדשה</h3>
+        <p class="fam-help">אפשר להשאיר כמו שזה. מה שתשנו כאן ייכנס לעלון הבא.</p>
+        <div class="fields fam-fields">
+          <div class="field field-wide">
+            <label for="dSub">כותרת משנה <span class="opt">(לא חובה)</span></label>
+            <input id="dSub" type="text" maxlength="60" aria-describedby="dSubHelp">
+            <p class="fam-help" id="dSubHelp">שורה קטנה שמופיעה מתחת לשם העלון.</p>
+          </div>
+          <div class="field">
+            <label for="dSal">הפנייה בתחילת דבר התורה</label>
+            <input id="dSal" type="text" maxlength="30" list="dSalList" aria-describedby="dSalHelp">
+            <datalist id="dSalList"><option value="משפחה יקרה"><option value="ילדים יקרים"><option value="אהובים ויקרים"><option value="שכנים וחברים יקרים"></datalist>
+            <p class="fam-help" id="dSalHelp">אפשר לבחור מהרשימה או לכתוב בעצמכם.</p>
+          </div>
+          <div class="field field-wide">
+            <label for="dDed">הקדשה <span class="opt">(לא חובה)</span></label>
+            <input id="dDed" type="text" maxlength="80" aria-describedby="dDedHelp">
+            <p class="fam-help" id="dDedHelp">לדוגמה: "לע"נ..." או "לכבוד...". תופיע בתיבה קטנה בעלון.</p>
+          </div>
+        </div>
+
         <p class="form-error" id="dErr" role="alert" hidden></p>
         <div class="home-ok" id="dOk" role="status" hidden></div>
-        <div class="home-actions"><button class="btn btn-primary btn-lg" type="button" id="dSend">שמירת העיצוב החדש</button></div>
+        <div class="home-actions"><button class="btn btn-primary btn-lg" type="button" id="dSend">שמירת השינויים</button></div>
       </section>
 
       <!-- הגיליונות הקודמים -->
@@ -264,7 +292,7 @@
         <div class="vw-back"><a class="btn-text" href="#">חזרה לבית העלון</a></div>
         <h2 tabindex="-1" id="setTitle">ההגדרות של העלון</h2>
         <ul class="set-list">
-          <li><a class="hm-tile" href="#design"><img src="assets/fun/framed-picture.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">שינוי העיצוב</span><span class="hm-tile-text">עיצוב, רקע, שם העלון, הלוגו והפתקית</span></span></a></li>
+          <li><a class="hm-tile" href="#design"><img src="assets/fun/framed-picture.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">העיצוב, ההקדשה והפנייה</span><span class="hm-tile-text">עיצוב, רקע, שם העלון, הלוגו, הפתקית, כותרת המשנה, הפנייה וההקדשה</span></span></a></li>
           <li><a class="hm-tile" href="#sections"><img src="assets/fun/books.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">בחירת מדורים</span><span class="hm-tile-text">אילו מדורים יהיו בעלון שלכם</span></span></a></li>
           <li><a class="hm-tile" href="#table"><img src="assets/fun/red-question-mark.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">שאלה לשולחן השבת</span><span class="hm-tile-text">השאלה של השבוע, או שאלה משלכם</span></span></a></li>
           <li data-iv><a class="hm-tile" href="#interview"><img src="assets/fun/microphone.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">ריאיון משפחתי</span><span class="hm-tile-text">סבא מספר, נעים להכיר, אמת או אגדה</span></span></a></li>
@@ -284,16 +312,16 @@
 <!-- דף הריאיון להדפסה: מתמלא רק כשלוחצים "הדפסת דף הריאיון" -->
 <div id="printSheet" class="print-sheet"></div>
 
-<script src="js/config.js?v=48"></script>
+<script src="js/config.js?v=49"></script>
 <script src="js/data.js?v=32"></script>
 <script src="js/placement.js?v=32"></script>
-<script src="js/sections.js?v=32"></script>
+<script src="js/sections.js?v=49"></script>
 <script src="js/logo_wow.js?v=32"></script>
 <script src="js/logo_photo.js?v=32"></script>
 <script src="js/logo.js?v=32"></script>
 <script src="js/title.js?v=32"></script>
 <script src="js/fun.js?v=36"></script>
-<script src="js/fill.js?v=46"></script>
-<script src="js/home.js?v=48"></script>
+<script src="js/fill.js?v=49"></script>
+<script src="js/home.js?v=49"></script>
 </body>
 </html>

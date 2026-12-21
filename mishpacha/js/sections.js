@@ -22,7 +22,7 @@
 
     var counter = el('p', 'fs-counter'); counter.setAttribute('role', 'status'); counter.setAttribute('aria-live', 'polite');
     root.appendChild(counter);
-    var grid = el('div', 'sec-grid sec-grid-all'); root.appendChild(grid);
+    var grid = el('div', 'sec-groups'); root.appendChild(grid);
     var target = el('div', 'fs-target'); root.appendChild(target);
 
     var lb = el('dialog', 'lightbox');
@@ -84,7 +84,16 @@
           : 'בחרתם ' + MAX + ' מדורים: ' + keys(state).map(function (k) { return byKey[k].name; }).join(', ') + '. כדי להחליף מדור, הסירו קודם אחד מהם.';
       counter.classList.toggle('is-full', n >= MAX);
       grid.innerHTML = '';
-      LIST.forEach(function (s) { grid.appendChild(card(s)); });
+      var groups = (window.FAMILY && window.FAMILY.SECTION_GROUPS) || [], seen = {};
+      groups.concat([{ name: 'עוד מדורים', keys: null }]).forEach(function (g) {
+        var items = LIST.filter(function (s) { return g.keys ? g.keys.indexOf(s.key) >= 0 : !seen[s.key]; });
+        if (!items.length) return;
+        var sec = el('section', 'sec-group'), h = el('h3', 'sec-group-h', g.name);
+        h.id = 'secg-' + Math.random().toString(36).slice(2, 8); sec.setAttribute('aria-labelledby', h.id);
+        var gg = el('div', 'sec-grid sec-grid-all');
+        items.forEach(function (s) { seen[s.key] = 1; gg.appendChild(card(s)); });
+        sec.appendChild(h); sec.appendChild(gg); grid.appendChild(sec);
+      });
       drawTarget();
     }
     refresh();

@@ -114,6 +114,12 @@
       $('homeTitle').textContent = U.invite(fam.lastName || '');
       $('goMake').textContent = sent ? U.ctaEdit(par) : U.cta(par);
       $('hmState').textContent = sent ? U.stateSent : has ? U.stateDraft : U.stateNew;
+      var ideas = C.PARENT_IDEAS || [];
+      if (ideas.length) {
+        var wk = Math.floor((Date.parse(window.FamilyFill.shabbat()) || Date.now()) / 6048e5);
+        $('hmIdeaText').textContent = ideas[((wk % ideas.length) + ideas.length) % ideas.length]; $('hmIdea').hidden = false;
+      }
+      $('hmSecret').hidden = false;
       $('tArchive').textContent = archiveCount ? (archiveCount === 1 ? 'גיליון אחד שמור כאן' : archiveCount + ' גיליונות שמורים כאן') : 'הגיליון הראשון שלכם עוד בהכנה';
       if (extended) $('tHouses').textContent = !housesInfo.n ? 'עוד לא הוספתם בתים. מוסיפים, ושולחים לכל בית קישור.'
         : (housesInfo.n === 1 ? 'בית אחד' : housesInfo.n + ' בתים') + ', ' + (housesInfo.sent ? (housesInfo.sent === 1 ? 'אחד מהם שלח השבוע' : housesInfo.sent + ' שלחו השבוע') : 'עוד אף בית לא שלח השבוע');
@@ -273,6 +279,9 @@
     var T = window.FamilyTitle, ds = { design: fam.design || '', bg: fam.background || '', titleStyle: fam.titleStyle || '', titleSpec: fam.titleSpec || null, round: 0,
       cta: famCta() };
     var titles = [], current = null, drawn = false;
+    function txt() { return { subtitle: $('dSub').value.trim(), salutation: $('dSal').value.trim() || 'משפחה יקרה', dedication: $('dDed').value.trim() }; }
+    $('dSub').value = fam.subtitle || ''; $('dSal').value = fam.salutation || 'משפחה יקרה'; $('dDed').value = fam.dedication || '';
+    ['dSub', 'dSal', 'dDed'].forEach(function (id) { $(id).addEventListener('input', function () { $('dOk').hidden = true; $('dErr').hidden = true; }); });
     function dOf(id) { return C.designs.filter(function (d) { return d.id === id; })[0] || null; }
     function bOf(id) { return C.backgrounds.filter(function (b) { return b.id === id; })[0] || null; }
     function card(o) {
@@ -401,11 +410,12 @@
       var data = { design: d.id, designName: d.name, background: d.fixedBg ? '' : b.id, backgroundName: d.fixedBg ? '' : b.name,
         titleStyle: d.plainTitle ? '' : ds.titleStyle, titleSpec: d.plainTitle ? null : ds.titleSpec, titleStyleName: d.plainTitle ? '' : T.name(ds.titleSpec),
         cta: ds.cta, ctaName: ctaOf(ds.cta) ? ctaOf(ds.cta).name : '' };
+      var tx = txt(); Object.keys(tx).forEach(function (k) { data[k] = tx[k]; });
       var same = data.design === (fam.design || '') && data.background === (fam.background || '') && JSON.stringify(data.titleSpec || null) === JSON.stringify(fam.titleSpec || null)
-        && data.cta === famCta();
+        && data.cta === famCta() && tx.subtitle === (fam.subtitle || '') && tx.salutation === (fam.salutation || 'משפחה יקרה') && tx.dedication === (fam.dedication || '');
       var newLogo = lg.picked;
       if (newLogo) { data.logoStyle = newLogo.id; data.logoName = newLogo.id === 'own' ? 'לוגו שהמשפחה העלתה' : L.name(newLogo.spec); if (newLogo.id !== 'own') data.logoText = lwords().join(' '); }
-      if (same && !newLogo) { fail('dErr', 'זה העיצוב שכבר יש לעלון שלכם. כדי לשנות אותו, בחרו עיצוב, רקע, כותרת, לוגו או פתקית אחרים, ואז לחצו על שמירה.'); return; }
+      if (same && !newLogo) { fail('dErr', 'זה מה שכבר יש לעלון שלכם. כדי לשנות, בחרו עיצוב, רקע, כותרת, לוגו או פתקית אחרים, או שנו את כותרת המשנה, הפנייה או ההקדשה, ואז לחצו על שמירה.'); return; }
       submit($('dSend'), 'dErr', 'dOk', function () {
         return (newLogo ? L.toBlob(newLogo.canvas) : Promise.resolve(null)).then(function (blob) {
           if (newLogo && !blob) throw new Error('logo');
@@ -414,7 +424,7 @@
           Object.keys(data).forEach(function (k) { fam[k] = data[k]; }); current = null; drawTitles();
           if (newLogo) { $('famLogo').src = newLogo.canvas.toDataURL('image/png'); $('famLogo').alt = 'הלוגו של משפחת ' + fam.lastName; $('famLogo').hidden = false; lg.picked = null; paintLogos(); }
         });
-      }, 'שמרנו את העיצוב החדש שבחרתם. נכין לכם את העלון בעיצוב הזה ונשלח אותו אליכם.');
+      }, 'שמרנו את השינויים. נכין לכם את העלון מחדש ונשלח אותו אליכם.');
     });
   }
 

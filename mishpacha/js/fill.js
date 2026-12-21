@@ -678,8 +678,12 @@
       $('hEmail').addEventListener('input', function () { $('hEmailErr').hidden = true; $('hEmail').removeAttribute('aria-invalid'); });
       $('hConsent').addEventListener('change', function () { if ($('hConsent').checked) { $('hConsentErr').hidden = true; $('hConsent').removeAttribute('aria-invalid'); } });
     }
+    // 21.12 (חוות הדעת של GPT, אברהם: "תבצע את כולם"): מייל לא תנאי לשליחת תכנים. בית שמשאיר מייל מאשר קבלת מיילים;
+    // בית שלא משאיר, משתתף בעלון בלי לקבל אותו במייל. -> הכתובת, '' (בלי מייל) או null (צריך לתקן)
     function houseContact() {
-      var em = $('hEmail').value.trim(), okMail = EMAIL_RE.test(em), okConsent = $('hConsent').checked;
+      var em = $('hEmail').value.trim();
+      if (!em) { $('hEmailErr').hidden = true; $('hConsentErr').hidden = true; $('hEmail').removeAttribute('aria-invalid'); $('hConsent').removeAttribute('aria-invalid'); return ''; }
+      var okMail = EMAIL_RE.test(em), okConsent = $('hConsent').checked;
       $('hEmailErr').hidden = okMail; $('hConsentErr').hidden = okConsent;
       if (okMail) $('hEmail').removeAttribute('aria-invalid'); else $('hEmail').setAttribute('aria-invalid', 'true');
       if (okConsent) $('hConsent').removeAttribute('aria-invalid'); else $('hConsent').setAttribute('aria-invalid', 'true');
@@ -695,18 +699,18 @@
       if (overWords() > 0) { ctx.fail('cErr', 'כתבתם ' + words(text) + ' מילים, ובמדור יש מקום לעד ' + maxWords + '. אפשר לקצר באחת התשובות, ואז לשלוח.'); $('cErr').scrollIntoView({ block: 'center' }); return; }
       if (limit() > 0) { ctx.fail('cErr', $('photoLimit').textContent); $('cErr').scrollIntoView({ block: 'center' }); return; }
       var houseMail = '';
-      if (house && !(houseMail = houseContact())) return;
+      if (house) { houseMail = houseContact(); if (houseMail === null) return; }
       if (same()) { ctx.fail('cErr', 'זה בדיוק מה שכבר שלחתם לנו השבוע. כדי לשלוח שוב צריך להוסיף או לשנות משהו.'); $('cErr').scrollIntoView({ block: 'center' }); return; }
       photos.forEach(function (p) { if (p.same) p.cap = ''; });
       var keep = photos.filter(function (p) { return p.path; }).map(function (p) { return { path: p.path, caption: p.cap.trim() }; });
       var neu = photos.filter(function (p) { return !p.path; });
       photos = photos.filter(function (p) { return p.path; }).concat(neu);
       var data = { text: text, free: S.free.trim(), notes: S.notes.trim(), parts: parts(), target: fam.contentTarget || '', targetName: fam.contentTargetName || '', photoGroups: groups(), keep: keep };
-      if (house) { data.householdLabel = (S.label || '').trim(); data.houseEmail = houseMail; data.houseConsent = true; data.houseConsentText = C.HOUSE_CONSENT; }
+      if (house) { data.householdLabel = (S.label || '').trim(); data.houseEmail = houseMail; data.houseConsent = !!houseMail; data.houseConsentText = houseMail ? C.HOUSE_CONSENT : ''; }
       ctx.submit($('cSend'), 'cErr', 'cOk', function () {
         return ctx.post('content', data, neu).then(function (j) {
           dropDraft(); $('cDraft').hidden = true; load(j.week || null); fun('send');
-          if (house) { house.email = houseMail; house.consent = true; }
+          if (house && houseMail) { house.email = houseMail; house.consent = true; }
         });
       }, house ? U.houseSent : U.sent);
     }

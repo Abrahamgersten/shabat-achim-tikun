@@ -12,14 +12,18 @@
   try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) Object.keys(st).forEach(function (k) { if (saved[k] !== undefined) st[k] = saved[k]; }); } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
 
-  var ORDER = ['intro', 'who', 'details', 'logo', 'design', 'bg', 'title', 'sections', 'plan', 'cta', 'summary', 'done'];
+  // הרקע ועיצוב שם העלון במסך אחד (חוות הדעת של GPT, אברהם 21.12: "תבצע את כולם"): השלב 'bg' מציג את שני החלקים,
+  // וכל עיצוב רואה רק את מה שיש בו (מגילה: רק רקע; נוף מצויר: רק שם העלון)
+  var ORDER = ['intro', 'who', 'details', 'logo', 'design', 'bg', 'sections', 'plan', 'cta', 'summary', 'done'];
+  if (st.step === 'title') st.step = 'bg';
   var cur = 'intro', busy = false, logos = [], logosFor = '', ownLogo = null, titles = [], titlesFor = '';
   if (st.logoStyle === 'own') st.logoStyle = '';   // לוגו שהועלה לא נשמר בין טעינות; מבקשים לבחור שוב
   function design() { return C.designs.filter(function (d) { return d.id === st.design; })[0] || null; }
   function bgOf(id) { return C.backgrounds.filter(function (b) { return b.id === id; })[0] || null; }
   function planOf(id) { return C.plans.filter(function (p) { return p.id === id; })[0] || null; }
   // בעיצוב מגילה שם העלון נכתב על המגילה כמו שהוא, ולכן אין שם שלב של בחירת עיצוב לכותרת (אברהם 14.12)
-  function steps() { var d = design(), skip = C.SIGNUP_SKIP || []; return ORDER.filter(function (s) { return skip.indexOf(s) < 0 && (s !== 'bg' || !(d && d.fixedBg)) && (s !== 'title' || !(d && d.plainTitle)); }); }
+  function steps() { var d = design(), skip = C.SIGNUP_SKIP || []; return ORDER.filter(function (s) { return skip.indexOf(s) < 0 && (s !== 'bg' || !(d && d.fixedBg && d.plainTitle)); }); }
+  function lookParts() { var d = design(); return { bg: !(d && d.fixedBg) && !skipped('bg'), title: !(d && d.plainTitle) && !skipped('title') }; }
   function skipped(s) { return (C.SIGNUP_SKIP || []).indexOf(s) >= 0; }
   // הרשמה קצרה (אברהם 20.12): מה שלא נשאל בהרשמה מקבל ברירת מחדל לפי העיצוב, ואפשר לשנות אותו באזור האישי
   function defaults() {
@@ -37,6 +41,9 @@
     cur = name;
     if (name !== 'done') { st.step = name; save(); }   // רענון הדף מחזיר לאותו שלב ולא לעמוד הראשון
     ORDER.forEach(function (s) { panel(s).hidden = s !== name; });
+    var lp = lookParts();
+    if (name === 'bg') panel('bg').hidden = !lp.bg;
+    panel('title').hidden = !(name === 'bg' && lp.title);
     var list = steps().filter(function (s) { return s !== 'intro' && s !== 'done'; }), i = list.indexOf(name);
     $('progress').hidden = i < 0;
     if (i >= 0) { $('progressText').textContent = 'שלב ' + (i + 1) + ' מתוך ' + list.length; $('progressBar').style.width = ((i + 1) / list.length * 100) + '%'; }
@@ -46,15 +53,15 @@
     if (name === 'who') drawTracks();
     if (name === 'details') cityFields();
     if (name === 'logo') drawLogos();
-    if (name === 'title') drawTitles();
+    if (name === 'bg' && lp.title) drawTitles();
     if (name === 'design') drawDesigns();
-    if (name === 'bg') drawBgs();
+    if (name === 'bg' && lp.bg) drawBgs();
     if (name === 'sections') window.FamilySections.mount($('sectionsRoot'), st, save);
     if (name === 'plan') drawPlans();
     if (name === 'cta') drawCta();
     if (name === 'summary') drawSummary();
     window.scrollTo(0, 0);
-    if (focus !== false) { var h = panel(name).querySelector('[tabindex="-1"]'); if (h) h.focus({ preventScroll: true }); }
+    if (focus !== false) { var h = (name === 'bg' && !lp.bg ? panel('title') : panel(name)).querySelector('[tabindex="-1"]'); if (h) h.focus({ preventScroll: true }); }
   }
   function go(delta) { var l = steps(), i = l.indexOf(cur) + delta; if (i >= 0 && i < l.length) show(l[i]); }
 
@@ -289,7 +296,7 @@
       var zoom = el('button', 'btn-text opt-zoom', 'הגדלת הדוגמה, שני העמודים'); zoom.type = 'button';
       zoom.addEventListener('click', function (e) { e.preventDefault(); lightbox('עיצוב ' + d.name, [d.img, d.img2], 'דוגמה לעיצוב ' + d.name); });
       g.appendChild(optCard({ group: 'design', id: d.id, name: 'עיצוב ' + d.name, tag: d.isNew ? 'חדש' : '', selected: st.design === d.id, media: im, mediaClass: 'opt-media-design',
-        hint: d.hint + '. ' + (d.fixedBg ? 'הרקע של העיצוב הזה קבוע, ואין בו בחירת רקע.' : skipped('bg') ? 'את צבע הרקע אפשר לשנות אחר כך באזור האישי.' : 'את צבע הרקע שלכם תבחרו בשלב הבא.'),
+        hint: d.hint + '. ' + (d.fixedBg ? 'הרקע של העיצוב הזה קבוע, ואת עיצוב שם העלון תבחרו בשלב הבא.' : skipped('bg') ? 'את צבע הרקע אפשר לשנות אחר כך באזור האישי.' : d.plainTitle ? 'את צבע הרקע שלכם תבחרו בשלב הבא.' : 'את צבע הרקע ואת עיצוב שם העלון תבחרו בשלב הבא.'),
         extra: zoom,
         onPick: function () { st.design = d.id; if (d.fixedBg) st.bg = ''; save(); clearErr('design'); drawDesigns(); } }));
     });
@@ -321,6 +328,7 @@
       var price = el('span', 'plan-price'); price.appendChild(el('strong', '', p.price + ' ₪')); price.appendChild(document.createTextNode(' ' + p.per));
       lab.appendChild(price);
       lab.appendChild(el('span', 'plan-text', p.text));
+      var sv = C.planSaving && C.planSaving(p); if (sv) lab.appendChild(el('span', 'plan-save', sv));
       g.appendChild(lab);
     });
   }
@@ -398,15 +406,15 @@
     var cityDisplay = st.city === '__other__' ? st.cityCustom.trim() : st.city, z = zmanim();
     row(dl, 'זמני שבת', z === 'none' ? 'בלי זמני שבת. במקומם: ברכת "שבת שלום" מכל המשפחות' : z === 'many' ? 'טבלה של ' + st.cities.join(', ') : cityDisplay, 'details');
     var salDisplay = st.salutation === '__custom__' ? st.salutationCustom.trim() : st.salutation;
-    row(dl, 'פנייה בעלון', salDisplay || 'משפחה יקרה', 'details');
-    if (st.dedication.trim()) row(dl, 'הקדשה', st.dedication.trim(), 'details');
+    row(dl, 'פנייה בעלון', (salDisplay || 'משפחה יקרה') + '. את הפנייה, כותרת המשנה והקדשה אפשר לשנות אחר כך באזור האישי');
+    if (st.dedication.trim()) row(dl, 'הקדשה', st.dedication.trim());
     var lg = chosenLogo();
     if (!lg && st.logoSpec) ensureLogo().then(function (l) { if (l && cur === 'summary') drawSummary(); });
     if (lg) { var im = el('img', 'fam-sum-logo'); im.src = lg.canvas.toDataURL('image/png'); im.alt = 'הלוגו שבחרתם: ' + lg.name; row(dl, 'הלוגו', im, 'logo'); }
     var tt = design() && design().plainTitle ? null : chosenTitle();
     if (design() && design().plainTitle) {}
-    else if (tt) { var ti = el('img', 'fam-sum-title'); ti.src = tt.canvas.toDataURL('image/png'); ti.alt = 'עיצוב הכותרת שבחרתם: ' + tt.name; row(dl, 'עיצוב הכותרת', ti, 'title'); }
-    else if (st.titleSpec) row(dl, 'עיצוב הכותרת', window.FamilyTitle.name(st.titleSpec), 'title');
+    else if (tt) { var ti = el('img', 'fam-sum-title'); ti.src = tt.canvas.toDataURL('image/png'); ti.alt = 'עיצוב הכותרת שבחרתם: ' + tt.name; row(dl, 'עיצוב הכותרת', ti, 'bg'); }
+    else if (st.titleSpec) row(dl, 'עיצוב הכותרת', window.FamilyTitle.name(st.titleSpec), 'bg');
     var d = design();
     row(dl, 'העיצוב', 'עיצוב ' + d.name + (d.fixedBg ? ' (הרקע קבוע)' : ', רקע ' + bgOf(st.bg).name), 'design');
     var ul = el('ul', 'fam-sum-list');
@@ -561,9 +569,14 @@
     function need(ok) { var e = panel(cur).querySelector('[data-err]'); if (e) { e.hidden = ok; if (!ok) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); } return ok; }
     if (cur === 'details') return checkDetails();
     if (cur === 'logo') return need(!!st.logoStyle);
-    if (cur === 'title') return need(!!st.titleSpec);
+    if (cur === 'bg') {
+      var lp = lookParts(), okB = !lp.bg || !!bgOf(st.bg), okT = !lp.title || !!st.titleSpec;
+      var eb = panel('bg').querySelector('[data-err]'), et = panel('title').querySelector('[data-err]');
+      eb.hidden = okB; et.hidden = okT;
+      var bad = !okB ? eb : !okT ? et : null; if (bad) bad.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return okB && okT;
+    }
     if (cur === 'design') return need(!!design());
-    if (cur === 'bg') return need(!!bgOf(st.bg));
     if (cur === 'sections') return need(window.FamilySections.count(st) > 0);
     if (cur === 'plan') return need(!!planOf(st.plan));
     if (cur === 'cta') return need(!!ctaOf(st.cta) && (st.cta !== 'alt' || multiWeek()));

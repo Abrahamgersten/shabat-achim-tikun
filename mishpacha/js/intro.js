@@ -17,6 +17,25 @@
     li.appendChild(img); li.appendChild(cap); rail.appendChild(li);
   });
 
+  /* עלון שלם, שני העמודים (21.12, חוות הדעת של GPT: "הייתי מציג עלון שלם בצורה בולטת"): העיצוב החדש, ובלחיצה בגדול */
+  var whole = $('wholePages'), wd = (C.designs || []).filter(function (d) { return d.isNew; })[0] || (C.designs || [])[0];
+  if (whole && wd) {
+    [[wd.img, 'עמוד 1'], [wd.img2, 'עמוד 2']].forEach(function (pg) {
+      if (!pg[0]) return;
+      var a = el('a', 'whole-page'); a.href = pg[0]; a.target = '_blank'; a.rel = 'noopener';
+      a.setAttribute('aria-label', pg[1] + ' של עלון בעיצוב ' + wd.name + ', בגדול');
+      var im = el('img'); im.src = pg[0]; im.alt = pg[1] + ' של עלון בעיצוב ' + wd.name; im.loading = 'lazy'; im.width = 1287; im.height = 910;
+      a.appendChild(im); a.appendChild(el('span', 'whole-cap', pg[1])); whole.appendChild(a);
+      a.addEventListener('click', function (e) {
+        var dlg = $('lightbox'); if (!dlg || !dlg.showModal) return;
+        e.preventDefault();
+        $('lbTitle').textContent = 'עלון שלם בעיצוב ' + wd.name; var st = $('lbStage'); st.innerHTML = '';
+        [wd.img, wd.img2].forEach(function (src, i) { if (!src) return; var b = el('img'); b.src = src; b.alt = 'עמוד ' + (i + 1) + ' של עלון בעיצוב ' + wd.name; st.appendChild(b); });
+        dlg.showModal();
+      });
+    });
+  }
+
   /* מה יש בעלון */
   /* שורת המדורים: דוגמאות אמיתיות מהעלונים, נעה לבד (אברהם 16.12) */
   var track = $('galTrack'), SD = window.SECTIONS_DATA, still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -52,6 +71,7 @@
     var name = el('span', 'price-name', p.name); name.appendChild(el('em', '', p.per));
     li.appendChild(num); li.appendChild(name); li.appendChild(el('span', 'price-text', p.text));
     if (p.tag) li.appendChild(el('span', 'price-tag', p.tag));
+    var sv = window.FAMILY.planSaving && window.FAMILY.planSaving(p); if (sv) li.appendChild(el('span', 'price-save', sv));
     prices.appendChild(li);
   });
   // הכפתורים לאורך הדף (אברהם 16.12): הנוסח של כל אחד מ-config.js, intro.ctas, לפי data-cta

@@ -148,3 +148,9 @@
   #printSheet .ps-rule { border-bottom: 1px solid #888; height: 24pt; }
   #printSheet .ps-foot { margin-top: 18pt; font-size: 10pt; color: #333; }
 }
+
+/* 21.12 (חוות הדעת של GPT): רעיון לשבת להורים, והקישור הוא כמו סיסמה */
+.hm-idea { display: flex; gap: 12px; align-items: flex-start; margin-top: 18px; background: #fffbea; border: 1px solid #f3e3a1; border-radius: 16px; padding: 14px 16px; }
+.hm-idea img { flex: none; width: 40px; height: 40px; }
+.hm-idea p { margin: 0; line-height: 1.6; color: var(--ink); }
+.hm-secret { margin-top: 12px; font-size: .95rem; color: var(--ink-soft); }

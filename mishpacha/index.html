@@ -13,9 +13,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Bellefair&family=Bona+Nova:wght@700&family=David+Libre:wght@700&family=Gveret+Levin&family=Noto+Serif+Hebrew:wght@900&family=Fredoka:wght@700&family=Frank+Ruhl+Libre:wght@500;900&family=Heebo:wght@400;500;700;800&family=Karantina:wght@700&family=Playpen+Sans+Hebrew:wght@800&family=Rubik:wght@500;800&family=Rubik+Bubbles&family=Rubik+Wet+Paint&family=Secular+One&family=Suez+One&family=Varela+Round&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/base.css?v=32">
-<link rel="stylesheet" href="css/family.css?v=32">
-<link rel="stylesheet" href="css/wow.css?v=44">
-<link rel="stylesheet" href="css/fill.css?v=48">
+<link rel="stylesheet" href="css/family.css?v=49">
+<link rel="stylesheet" href="css/wow.css?v=49">
+<link rel="stylesheet" href="css/fill.css?v=49">
 </head>
 <body class="fam">
 <a class="skip-link" href="#main">דלגו לתוכן הראשי</a>
@@ -39,7 +39,7 @@
       <div class="wrap wrap-wide tbl-hero-grid">
         <div class="tbl-copy">
           <h1 class="tbl-h1"><span class="kin"><span>עלון שבת אישי,</span></span> <span class="kin kin-2"><span>רק של <em class="mark">המשפחה שלכם</em></span></span></h1>
-          <p class="tbl-sub">בוחרים עיצוב, לוגו ומדורים שהילדים אוהבים, ובכל שבוע מחכה לכם עלון חדש לשולחן השבת.</p>
+          <p class="tbl-sub">בוחרים עיצוב, לוגו ומדורים שהילדים אוהבים. בכל שבוע מחכה לכם עלון חדש לשולחן השבת, ואם תרצו, גם עם התמונות והרגעים של המשפחה שלכם.</p>
           <p class="tbl-shared">אפשר גם עלון משותף: לכל המשפחה המורחבת, לשכנים או לחברים. כל בית כותב משהו קטן, ובשבת כולם קוראים עלון אחד.</p>
           <button class="btn btn-primary btn-lg tbl-cta" type="button" data-next data-cta="hero">מתחילים לעצב את העלון שלנו</button>
         </div>
@@ -50,6 +50,16 @@
           <span class="tbl-glow"></span>
         </div>
       </div>
+    </div>
+
+    <!-- מה העלון נותן למשפחה (21.12, חוות הדעת של GPT: "הערך האמיתי... בלי להפוך את האתר לשיווקי או רועש") -->
+    <div class="wrap value3">
+      <h2 class="intro-h" data-rise>לא עוד דף פרשה. העלון של המשפחה שלכם</h2>
+      <ul class="value3-list">
+        <li data-rise><img src="assets/fun/house-with-garden.webp" alt="" width="44" height="44" loading="lazy"><div><h3>משהו חדש לחכות לו בכל שבת</h3><p>הילדים יודעים שבשבת מחכה להם עלון חדש, עם השם של המשפחה, הלוגו שלכם והמדורים שהם בחרו.</p></div></li>
+        <li data-rise><img src="assets/fun/candle.webp" alt="" width="44" height="44" loading="lazy"><div><h3>שיחה טובה סביב השולחן</h3><p>דבר תורה, סיפור, חידות ושאלות לדיון: תוכן איכותי שפותח שיחה בין ההורים לילדים בסעודת שבת.</p></div></li>
+        <li data-rise><img src="assets/fun/camera-with-flash.webp" alt="" width="44" height="44" loading="lazy"><div><h3>השבוע שלכם בתוך העלון</h3><p>אם תרצו, נכניס גם תמונות ורגעים מהשבוע שלכם. כל העלונים נשמרים לכם באזור האישי, ולאורך השנה נאסף שם סיפור השבתות שלכם.</p></div></li>
+      </ul>
     </div>
 
     <!-- השם שלכם בראש העלון: מצויר באותו מחולל של שלב הכותרת (title.js) -->
@@ -68,6 +78,11 @@
     <!-- ארבעת העיצובים: התמונות והשמות מ-config.js (designs) -->
     <div class="designs-band">
       <div class="wrap wrap-wide">
+        <div class="whole" id="whole">
+          <h2 class="intro-h" data-rise>כך נראה עלון שלם</h2>
+          <p class="intro-p" data-rise>שני עמודים, מוכנים להדפסה בבית. לחצו על עמוד כדי לראות אותו בגדול.</p>
+          <div class="whole-pages" id="wholePages" data-rise></div>
+        </div>
         <h2 class="intro-h" data-rise>ארבעה עיצובים, ואתם בוחרים את שלכם</h2>
         <p class="intro-p" data-rise>אלה עלונים אמיתיים שיצאו מאיתנו. בהמשך תבחרו אחד מהם, ותוכלו להגדיל כל דוגמה.</p>
         <ul class="sheet-rail" id="designRail" tabindex="0" aria-label="דוגמאות של ארבעת העיצובים"></ul>
@@ -154,7 +169,7 @@
   <section class="step section" data-step="details" hidden>
     <div class="wrap">
       <h2 class="section-title" tabindex="-1">נעים להכיר! מי אתם?</h2>
-      <p class="section-lede">כמה פרטים בסיסיים, כדי שנדע איך לקרוא לעלון ולאן לשלוח אותו.</p>
+      <p class="section-lede">כמה פרטים בסיסיים, כדי שנדע איך לקרוא לעלון ולאן לשלוח אותו. הקדשה, כותרת משנה ופנייה מיוחדת תוכלו להוסיף אחר כך, באזור האישי.</p>
       <div class="fields fam-fields">
         <div class="field">
           <label for="first">השם הפרטי שלכם <span class="req" aria-hidden="true">*</span></label>
@@ -187,7 +202,9 @@
           <p class="fam-help" id="title_hint">זה השם הגדול שיופיע בראש העלון. הצענו לכם שם, ואפשר לשנות אותו.</p>
           <p class="field-error" id="title_err" hidden>נא לכתוב שם לעלון.</p>
         </div>
-        <div class="field field-wide">
+        <!-- 21.12 (חוות הדעת של GPT): כותרת משנה, פנייה והקדשה עברו לאזור האישי (גלגל השיניים). השדות נשארים מוסתרים,
+             כי האשף ממלא בהם את ברירות המחדל -->
+        <div class="field field-wide" hidden>
           <label for="subtitle">כותרת משנה <span class="opt">(לא חובה)</span></label>
           <input id="subtitle" type="text" aria-describedby="subtitle_hint">
           <p class="fam-help" id="subtitle_hint">שורה קטנה שמופיעה מתחת לשם העלון.</p>
@@ -227,7 +244,7 @@
           <input id="cityCustom" type="text" placeholder="שם העיר" aria-label="שם העיר" style="margin-top:.5rem" hidden>
           <p class="field-error" id="city_err" hidden>נא לבחור את העיר שלכם.</p>
         </div>
-        <div class="field">
+        <div class="field" hidden>
           <label for="salutation">פנייה לתחילת דבר התורה בעלון</label>
           <select id="salutation">
             <option value="משפחה יקרה">משפחה יקרה</option>
@@ -238,7 +255,7 @@
           </select>
           <input id="salutationCustom" type="text" placeholder="הפנייה שלכם" aria-label="פנייה מותאמת אישית" style="margin-top:.5rem" hidden>
         </div>
-        <div class="field field-wide">
+        <div class="field field-wide" hidden>
           <label for="dedication">הקדשה <span class="opt">(לא חובה)</span></label>
           <input id="dedication" type="text" aria-describedby="dedication_hint">
           <p class="fam-help" id="dedication_hint">לדוגמה: "לע"נ..." או "לכבוד...". תופיע בתיבה קטנה בעלון.</p>
@@ -399,7 +416,8 @@
           <p class="fam-help">אפשר להוסיף משפחות גם אחר כך, מהאזור האישי, במסך "ניהול המשפחות".</p>
         </div>
         <div class="success-link">
-          <p><strong>שמרו את הקישור לאזור האישי שלכם.</strong> דרכו תוכלו לשלוח לנו תמונות ותכנים כשתרצו, להחליף מדורים, לבקש תיקונים ולמצוא את כל העלונים שקיבלתם.</p>
+          <p><strong>שמרו את הקישור לאזור האישי שלכם.</strong> דרכו תוכלו לשלוח לנו תמונות ותכנים כשתרצו, להחליף מדורים, לערוך את העלון ולמצוא את כל העלונים שקיבלתם.</p>
+          <p class="link-secret">🔒 הקישור הזה הוא כמו סיסמה: מי שמחזיק אותו נכנס לאזור האישי שלכם. שמרו אותו לעצמכם ואל תעבירו אותו הלאה.</p>
           <div class="link-row">
             <input id="personalLink" type="text" readonly dir="ltr" aria-label="הקישור לאזור האישי שלכם">
             <button class="btn btn-navy" type="button" id="copyLink">העתקת הקישור</button>
@@ -456,15 +474,15 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="js/config.js?v=48"></script>
+<script src="js/config.js?v=49"></script>
 <script src="js/data.js?v=32"></script>
 <script src="js/placement.js?v=32"></script>
-<script src="js/sections.js?v=32"></script>
+<script src="js/sections.js?v=49"></script>
 <script src="js/logo_wow.js?v=32"></script>
 <script src="js/logo_photo.js?v=32"></script>
 <script src="js/logo.js?v=32"></script>
 <script src="js/title.js?v=32"></script>
-<script src="js/wizard.js?v=48"></script>
-<script src="js/intro.js?v=35"></script>
+<script src="js/wizard.js?v=49"></script>
+<script src="js/intro.js?v=49"></script>
 </body>
 </html>

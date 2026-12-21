@@ -274,3 +274,21 @@
 @media (hover: hover) and (pointer: fine) { .gal.is-moving:hover .gal-track { animation-play-state: paused; } }
 @media (prefers-reduced-motion: no-preference) { .gal.is-moving .gal-track { animation: gal-move 80s linear infinite; } }
 @keyframes gal-move { to { transform: translateX(50%); } }
+
+/* 21.12 (חוות הדעת של GPT): מה העלון נותן למשפחה, ועלון שלם בשני עמודים */
+.value3 { padding-block: 40px 8px; }
+.value3 .intro-h { max-width: 22ch; }
+.value3-list { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 16px; }
+.value3-list li { display: flex; gap: 14px; align-items: flex-start; background: var(--paper); border-radius: 14px; padding: 16px 18px; box-shadow: 0 1px 0 rgba(20, 44, 86, .06), 0 6px 18px rgba(20, 44, 86, .06); }
+.value3-list img { flex: none; width: 44px; height: 44px; }
+.value3-list h3 { font-family: var(--display); font-weight: 800; color: var(--navy); font-size: 1.15rem; margin: 0 0 4px; }
+.value3-list p { color: var(--ink-soft); margin: 0; line-height: 1.55; }
+@media (min-width: 900px) { .value3 { padding-block: 60px 12px; } .value3-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; } }
+.whole { margin-bottom: 44px; }
+.whole-pages { display: grid; gap: 16px; margin-top: 20px; }
+@media (min-width: 760px) { .whole-pages { grid-template-columns: 1fr 1fr; gap: 22px; } }
+.whole-page { display: grid; gap: 8px; text-decoration: none; color: var(--ink-soft); font-weight: 700; text-align: center; }
+.whole-page img { width: 100%; height: auto; background: var(--paper); border-radius: 3px; box-shadow: var(--sheet-shadow); outline: 1px solid rgba(20, 44, 86, .08); transition: transform 200ms var(--ease-out, ease); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .whole-page:hover img { transform: translateY(-3px); } }
+.whole-page:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: 4px; }
+.link-secret { margin-top: 8px; font-size: .95rem; color: var(--ink); background: #fff8e1; border-radius: 10px; padding: 8px 12px; }
