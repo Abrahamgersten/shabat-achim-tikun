@@ -53,7 +53,7 @@
     extended = fam.track === 'extended';
     if (j.logo) { $('famLogo').src = j.logo; $('famLogo').alt = 'הלוגו של משפחת ' + fam.lastName; $('famLogo').hidden = false; }
     document.title = (house ? 'בית ' + house.name : 'משפחת ' + fam.lastName) + ' - העלון המשפחתי';
-    content(j.week);
+    content(j.week, j.room);
     if (!house) {
       $('hdTools').hidden = false;
       each('[data-ext]', function (n) { n.hidden = !extended; });
@@ -173,11 +173,13 @@
       img.src = url;
     });
   }
-  function content(week) {
+  function content(week, room) {
     $('contentWhere').textContent = fam.contentTargetName
       ? 'לא חובה: גם בלי זה תקבלו עלון מלא מהמדורים שבחרתם. אם תוסיפו, התכנים ייכנסו לעלון במקום המדור "' + fam.contentTargetName + '".'
       : 'לא חובה: גם בלי זה תקבלו עלון מלא מהמדורים שבחרתם. אם תוסיפו, התכנים ייכנסו לעלון במדור משלכם.';
-    fill = window.FamilyFill.mount({ fam: fam, house: house, token: token, week: week, post: post, submit: submit, fail: fail, resize: resize });
+    // עלון משותף (22.12): כמה מקום יש לבית הזה, אחרי מה שהבתים האחרים שלחו השבוע (השרת, weekRoom)
+    if (room && room.units && (house || extended)) $('contentWhere').textContent = U.roomShared(room);
+    fill = window.FamilyFill.mount({ fam: fam, house: house, token: token, week: week, room: room, post: post, submit: submit, fail: fail, resize: resize });
   }
 
   /* ---------- הבתים במשפחה המורחבת: קישור לכל בית, ומה נכנס לעלון (20.12) ---------- */

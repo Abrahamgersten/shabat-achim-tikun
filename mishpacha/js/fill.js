@@ -32,7 +32,9 @@
     var fam = ctx.fam, house = ctx.house, extended = !!house || fam.track === 'extended';
     var POOL = extended ? C.guidedHouse : C.guided;
     var showInterviews = !house && (C.INTERVIEWS_LIVE || /[?&]preview=1/.test(location.search));
-    var maxWords = extended ? C.HOUSE_MAX_WORDS : 0;
+    // עלון משותף (22.12): המקום של הבית הזה מהשרת (weekRoom). מילה = יחידה, תמונה = R.photo יחידות.
+    var R = extended && ctx.room && ctx.room.units ? ctx.room : null;
+    function wordCap() { return R ? Math.max(0, R.units - R.photo * photos.length) : extended ? C.HOUSE_MAX_WORDS : 0; }
     var DRAFT = 'fam-leaflet:draft:' + ctx.token.slice(-10);
     var S, photos = [], sent = null, seq = 0, view = '', shown = {}, now = {}, painted = false, cheer = '';
     var WQ = weeklyQuestion(), PAR = C.parashot[shabbat()] || '';
@@ -116,8 +118,12 @@
       };
     }
     function hasContent() { return !!(compose().trim() || photos.length); }
-    function maxPhotos() { var m = C.photoLimit(words(compose())); return extended ? Math.min(m, C.HOUSE_MAX_PHOTOS) : m; }
-    function overWords() { return maxWords ? words(compose()) - maxWords : 0; }
+    function maxPhotos() {
+      var w = words(compose());
+      if (R) return Math.max(0, Math.min(R.photos, Math.floor((R.units - w) / R.photo)));
+      var m = C.photoLimit(w); return extended ? Math.min(m, C.HOUSE_MAX_PHOTOS) : m;
+    }
+    function overWords() { return extended ? words(compose()) - wordCap() : 0; }
 
     /* ---------- טיוטה במכשיר: מה שהתחילו למלא לא הולך לאיבוד ---------- */
     function snap() { return { free: S.free, notes: S.notes, guided: S.guided, gq: S.gq, round: S.round, alt: S.alt, weekly: S.weekly, wq: S.wq, interview: S.interview, label: S.label }; }
@@ -202,7 +208,7 @@
       if (!any) sh.appendChild(el('p', 'sh-empty', 'עוד לא הוספתם כלום. מה שתכתבו יופיע כאן, כמו שזה ייכנס לעלון.'));
       shown = now; painted = true;
       var w = words(compose()), M = maxPhotos(), ow = overWords();
-      $('sheetMeta').textContent = (w ? (w === 1 ? 'מילה אחת' : w + ' מילים') : 'בלי טקסט') + (maxWords ? ' מתוך ' + maxWords : '') + ', ' + (photos.length ? count(photos.length) + ' מתוך ' + M : 'מקום ל-' + count(M));
+      $('sheetMeta').textContent = (w ? (w === 1 ? 'מילה אחת' : w + ' מילים') : 'בלי טקסט') + (extended ? ' מתוך ' + wordCap() : '') + ', ' + (photos.length ? count(photos.length) + ' מתוך ' + M : 'מקום ל-' + count(M));
       $('sheetMeta').classList.toggle('over', ow > 0 || photos.length > M);
       limit();
       $('cSendBar').hidden = view !== 'hub' || !hasContent();
@@ -263,6 +269,8 @@
       ct.appendChild(h);
       ct.appendChild(el('p', 'cw-lead', overWords() > 0 ? 'יש יותר מדי מילים למדור שלכם. אפשר לקצר באחת התשובות, ואז לשלוח.'
         : hasContent() ? (house ? 'אפשר לשנות כל דבר, ואז לשלוח לעלון המשותף.' : 'אפשר לשנות כל דבר, להוסיף עוד, או לשלוח עכשיו.') : 'בחרו מאיפה להתחיל. אפשר לשלב כמה דרכים.'));
+      // עלון משותף (22.12): כל בית רואה כמה מקום נשאר לו, אחרי מה שהבתים האחרים שלחו
+      if (R && overWords() <= 0) ct.appendChild(el('p', 'cw-room', U.roomLeft(wordCap() - words(compose()), R)));
       top.appendChild(ct); box.appendChild(top); cheer = '';
       var mine = el('ul', 'cw-rows'), g = answered().length;
       if (house) {
@@ -450,7 +458,7 @@
         }
         function upd() {
           inv.refresh();
-          var left = maxWords ? maxWords - words(compose()) : null;
+          var left = extended ? wordCap() - words(compose()) : null;
           room.textContent = left == null ? '' : left >= 0 ? U.endWords(left) : U.endOver(-left);
           room.classList.toggle('over', left != null && left < 0);
         }
@@ -696,7 +704,7 @@
     function send() {
       var text = compose().trim();
       if (!text && !photos.length) { ctx.fail('cErr', 'כדי לשלוח צריך לענות על שאלה אחת לפחות, לכתוב משהו או להוסיף תמונה.'); $('cErr').scrollIntoView({ block: 'center' }); return; }
-      if (overWords() > 0) { ctx.fail('cErr', 'כתבתם ' + words(text) + ' מילים, ובמדור יש מקום לעד ' + maxWords + '. אפשר לקצר באחת התשובות, ואז לשלוח.'); $('cErr').scrollIntoView({ block: 'center' }); return; }
+      if (overWords() > 0) { ctx.fail('cErr', 'כתבתם ' + words(text) + ' מילים, ובמדור יש מקום לעד ' + wordCap() + '. אפשר לקצר באחת התשובות, ואז לשלוח.'); $('cErr').scrollIntoView({ block: 'center' }); return; }
       if (limit() > 0) { ctx.fail('cErr', $('photoLimit').textContent); $('cErr').scrollIntoView({ block: 'center' }); return; }
       var houseMail = '';
       if (house) { houseMail = houseContact(); if (houseMail === null) return; }

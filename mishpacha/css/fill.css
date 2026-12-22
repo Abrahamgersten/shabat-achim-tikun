@@ -133,6 +133,7 @@
    ============================================================ */
 .fun-ic { display: block; width: 48px; height: 48px; flex: none; }
 .cw-where { margin-top: 16px; }
+.cw-room { margin: 6px 0 0; font-size: .95rem; color: #1f5f3a; font-weight: 600; }
 /* במסך הבחירה אין עוד מה להראות בדף, ובזמן המילוי "חזרה" של השאלה מספיק */
 #p-content[data-view="choose"] .cw { grid-template-columns: minmax(0, 1fr); }
 #p-content[data-view="choose"] .cw-sheet { display: none; }
