@@ -71,19 +71,26 @@
   function hgrad(x, x0, x1, stops) { var g = x.createLinearGradient(x0, 0, x1, 0); stops.forEach(function (q, i) { g.addColorStop(i / (stops.length - 1), q); }); return g; }
 
   /* "השבת של" הוא פתיח קטן, והשם הוא הכותרת. */
+  /* שם ארוך בשורה אחת יוצא ארוך ולא טוב (אברהם 22.12): שתי שורות לפי המשמעות, והעליונה באותיות קטנות יותר.
+     "פרפראות לשבת" למעלה, ו"מבית משפחת בן-דוד" מתחת. */
+  var BREAK_BEFORE = ['מבית', 'לבית', 'ממשפחת', 'למשפחת', 'משפחת', 'מאת'];
   function split(text) {
-    var ws = words(text);
+    var ws = words(text), i;
     if (ws.length >= 3 && ws[1] === 'של') return { top: ws.slice(0, 2).join(' '), main: ws.slice(2).join(' ') };
+    if (ws.length >= 3 && ws.join(' ').length >= 18) {
+      for (i = 1; i < ws.length - 1; i++) if (ws[i] === 'של') return { top: ws.slice(0, i + 1).join(' '), main: ws.slice(i + 1).join(' '), stack: true };
+      for (i = 1; i < ws.length; i++) if (BREAK_BEFORE.indexOf(ws[i]) >= 0) return { top: ws.slice(0, i).join(' '), main: ws.slice(i).join(' '), stack: true };
+    }
     return { top: '', main: ws.join(' ') };
   }
   /* שתי צורות: פתיח מעל השם, או פתיח לצד השם. בוחרים את מה שנותן אותיות שם גדולות יותר במקום של הכותרת. */
   function compose(x, text, o) {
-    var p = split(text), size = 400, m = ink(x, p.main, o.main, size), k = o.ratio || 0.4;
+    var p = split(text), size = 400, m = ink(x, p.main, o.main, size), k = p.stack ? Math.max(o.ratio || 0.4, 0.6) : (o.ratio || 0.4);
     var t = p.top ? ink(x, p.top, o.top, size * k) : { w: 0, a: 0, d: 0 }, gap = size * 0.14, sp = size * 0.2;
     var stackW = Math.max(m.w, t.w), stackH = (p.top ? t.a + t.d + gap : 0) + m.a + m.d;
     var rowW = m.w + (p.top ? t.w + sp : 0), rowH = m.a + m.d;
     var fit = function (w, h) { return Math.min(ASPECT / w, 1 / h); };
-    var row = p.top && fit(rowW, rowH * 1.25) > fit(stackW, stackH * 1.1) * 1.08;
+    var row = !p.stack && p.top && fit(rowW, rowH * 1.25) > fit(stackW, stackH * 1.1) * 1.08;
     var w = row ? rowW : stackW, s = size * Math.min(1, (o.maxW || 2100) / w, 640 / (row ? rowH : stackH));
     var r = s / size, out = { row: row, p: p, size: s, k: k };
     m = ink(x, p.main, o.main, s); t = p.top ? ink(x, p.top, o.top, s * k) : { w: 0, a: 0, d: 0 };
