@@ -58,7 +58,7 @@
       $('hdTools').hidden = false;
       each('[data-ext]', function (n) { n.hidden = !extended; });
       each('[data-iv]', function (n) { n.hidden = !showInterviews; });
-      gear(); sound(); sections(); design(); archive(j.archive || []);
+      gear(); sound(); sections(); design(); change(); archive(j.archive || []);
       if (extended) houses(fam.households || [], j.houses, j.off);
     } else {
       $('hmTiles').hidden = true;
@@ -77,9 +77,9 @@
   }
 
   /* ---------- המסכים: כל מסך בכתובת משלו ---------- */
-  var VIEWS = ['vHome', 'p-content', 'p-houses', 'p-sections', 'p-design', 'p-archive', 'vSettings'];
+  var VIEWS = ['vHome', 'p-content', 'p-houses', 'p-sections', 'p-design', 'p-archive', 'p-change', 'vSettings'];
   var ROUTES = { '': 'vHome', make: 'p-content', content: 'p-content', edit: 'p-content', table: 'p-content', interview: 'p-content',
-    houses: 'p-houses', sections: 'p-sections', design: 'p-design', archive: 'p-archive', settings: 'vSettings' };
+    houses: 'p-houses', sections: 'p-sections', design: 'p-design', archive: 'p-archive', change: 'p-change', settings: 'vSettings' };
   function route(first) {
     var h = location.hash.replace(/^#/, ''), v = ROUTES[h];
     if (v === undefined) { if (!first) return; v = 'vHome'; }          // #main ועוגנים אחרים לא מחליפים מסך
@@ -273,6 +273,18 @@
       submit($('sSend'), 'sErr', 'sOk', function () {
         return post('sections', data).then(function () { fam.sections = data.sections; fam.contentTarget = data.contentTarget; fam.contentTargetName = data.contentTargetName; });
       }, 'שמרנו את המדורים שבחרתם. אנחנו מכינים לכם עכשיו את העלון מחדש עם המדורים האלה, והוא יגיע אליכם במייל.');
+    });
+  }
+
+  /* ---------- בקשת שינוי במילים שלהם (אברהם 22.12): הבינה המלאכותית מתקנת, ואברהם מאשר לפני שהעלון יוצא ---------- */
+  function change() {
+    $('chText').addEventListener('input', function () { $('chOk').hidden = true; $('chErr').hidden = true; });
+    $('chSend').addEventListener('click', function () {
+      var t = $('chText').value.trim();
+      if (t.length < 4) { fail('chErr', 'כתבו כאן מה לשנות בעלון, ואז לחצו שוב על הכפתור.', $('chText')); return; }
+      submit($('chSend'), 'chErr', 'chOk', function () {
+        return post('fix', { request: t }).then(function () { $('chText').value = ''; });
+      }, 'קיבלנו את הבקשה. אנחנו מתקנים את העלון, בודקים שהכול נכון, ושולחים לכם אותו במייל.');
     });
   }
 

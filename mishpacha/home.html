@@ -43,6 +43,7 @@
             <li><a href="#table"><img src="assets/fun/red-question-mark.webp" alt="" width="28" height="28">שאלה לשולחן השבת</a></li>
             <li data-iv><a href="#interview"><img src="assets/fun/microphone.webp" alt="" width="28" height="28">ריאיון משפחתי</a></li>
             <li data-ext hidden><a href="#houses"><img src="assets/fun/houses.webp" alt="" width="28" height="28">ניהול המשפחות</a></li>
+            <li><a href="#change"><img src="assets/fun/memo.webp" alt="" width="28" height="28">לשנות משהו בעלון</a></li>
             <li><a href="#archive"><img src="assets/fun/newspaper.webp" alt="" width="28" height="28">הגיליונות הקודמים</a></li>
           </ul>
         </nav>
@@ -84,6 +85,7 @@
         <ul class="hm-tiles" id="hmTiles">
           <li><a class="hm-tile" href="#archive"><img src="assets/fun/newspaper.webp" alt="" width="56" height="56"><span class="hm-tile-t"><span class="hm-tile-name">הגיליונות הקודמים</span><span class="hm-tile-text" id="tArchive"></span></span></a></li>
           <li data-ext hidden><a class="hm-tile" href="#houses"><img src="assets/fun/houses.webp" alt="" width="56" height="56"><span class="hm-tile-t"><span class="hm-tile-name">ניהול המשפחות</span><span class="hm-tile-text" id="tHouses"></span></span></a></li>
+          <li><a class="hm-tile" href="#change"><img src="assets/fun/memo.webp" alt="" width="56" height="56"><span class="hm-tile-t"><span class="hm-tile-name">לשנות משהו בעלון</span><span class="hm-tile-text">כותבים במילים שלכם, ואנחנו מתקנים</span></span></a></li>
           <li><a class="hm-tile" href="#settings"><img src="assets/fun/gear.webp" alt="" width="56" height="56"><span class="hm-tile-t"><span class="hm-tile-name">ההגדרות של העלון</span><span class="hm-tile-text">עיצוב, מדורים, שאלה לשולחן השבת וצלילים</span></span></a></li>
         </ul>
         <!-- רעיון קטן להורים, אחר בכל שבוע (21.12, חוות הדעת של GPT); הרעיונות ב-config.js: PARENT_IDEAS -->
@@ -287,6 +289,21 @@
         <ul class="home-archive" id="archive"></ul>
       </section>
 
+      <!-- בקשת שינוי במילים שלהם (אברהם 22.12): בינה מלאכותית מתקנת, והעלון המתוקן מחכה לאישור של אברהם -->
+      <section class="home-card view" id="p-change" aria-labelledby="chTitle" hidden>
+        <div class="vw-back"><a class="btn-text" href="#">חזרה לבית העלון</a></div>
+        <h2 tabindex="-1" id="chTitle">רוצים לשנות משהו בעלון?</h2>
+        <p class="fam-help">כתבו במילים שלכם מה לשנות בעלון של השבוע: מילה בטקסט, כיתוב של תמונה, תמונה שצריך להוריד, שם העלון, מדור אחר או עיצוב אחר. אנחנו נתקן, נבדוק שהכול נכון, ונשלח לכם את העלון המתוקן במייל.</p>
+        <div class="field" style="margin-top:16px">
+          <label for="chText">מה לשנות בעלון?</label>
+          <textarea id="chText" rows="6" maxlength="1500" aria-describedby="chHelp chErr" placeholder="לדוגמה: בכיתוב של התמונה השנייה כתבו &quot;סבתא רחל&quot; במקום &quot;סבתא רבקה&quot;."></textarea>
+          <p class="fam-help" id="chHelp">אפשר לבקש כמה דברים באותה הודעה. מה שלא נוכל לשנות לבד, נבדוק אישית ונחזור אליכם.</p>
+        </div>
+        <p class="form-error" id="chErr" role="alert" hidden></p>
+        <div class="home-ok" id="chOk" role="status" hidden></div>
+        <div class="st-nav"><button type="button" class="btn btn-primary" id="chSend">שליחת הבקשה</button></div>
+      </section>
+
       <!-- ההגדרות: אותו תפריט כמו גלגל השיניים, במסך מלא -->
       <section class="home-card view" id="vSettings" aria-labelledby="setTitle" hidden>
         <div class="vw-back"><a class="btn-text" href="#">חזרה לבית העלון</a></div>
@@ -297,6 +314,7 @@
           <li><a class="hm-tile" href="#table"><img src="assets/fun/red-question-mark.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">שאלה לשולחן השבת</span><span class="hm-tile-text">השאלה של השבוע, או שאלה משלכם</span></span></a></li>
           <li data-iv><a class="hm-tile" href="#interview"><img src="assets/fun/microphone.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">ריאיון משפחתי</span><span class="hm-tile-text">סבא מספר, נעים להכיר, אמת או אגדה</span></span></a></li>
           <li data-ext hidden><a class="hm-tile" href="#houses"><img src="assets/fun/houses.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">ניהול המשפחות</span><span class="hm-tile-text">קישור לכל בית, ומה נכנס לעלון</span></span></a></li>
+          <li><a class="hm-tile" href="#change"><img src="assets/fun/memo.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">לשנות משהו בעלון</span><span class="hm-tile-text">כותבים במילים שלכם מה לשנות, ואנחנו מתקנים</span></span></a></li>
           <li><a class="hm-tile" href="#archive"><img src="assets/fun/newspaper.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">הגיליונות הקודמים</span><span class="hm-tile-text">כל העלונים שקיבלתם</span></span></a></li>
           <li><button class="hm-tile set-sound" type="button" id="soundRow" aria-pressed="true"><img id="soundRowIc" src="assets/fun/speaker.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">צלילים של חגיגה</span><span class="hm-tile-text" id="soundRowText">פועלים: מחיאות כפיים קצרות כשמסיימים</span></span></button></li>
         </ul>
@@ -322,6 +340,6 @@
 <script src="js/title.js?v=52"></script>
 <script src="js/fun.js?v=36"></script>
 <script src="js/fill.js?v=51"></script>
-<script src="js/home.js?v=51"></script>
+<script src="js/home.js?v=52"></script>
 </body>
 </html>
