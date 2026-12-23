@@ -7,7 +7,7 @@
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
 
   var st = { first: '', last: '', phone: '', email: '', title: '', subtitle: '', logoText: '', logoStyle: '', logoSpec: null, logoRound: 0, logoSet: 'lux', titleStyle: '', titleSpec: null, titleRound: 0, design: '', bg: '',
-    sections: {}, contentTarget: '', plan: '', cta: '', marketing: false, track: 'home', group: 'family', zmanim: 'one', cities: [],
+    sections: {}, contentTarget: '', extraSheets: 0, note: '', plan: '', cta: '', marketing: false, track: 'home', group: 'family', zmanim: 'one', cities: [],
     city: '', cityCustom: '', salutation: 'משפחה יקרה', salutationCustom: '', dedication: '', step: '', touched: {} };
   try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) Object.keys(st).forEach(function (k) { if (saved[k] !== undefined) st[k] = saved[k]; }); } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
@@ -397,6 +397,13 @@
     m.addEventListener('change', function () { st.marketing = m.checked; save(); if (m.checked) mark('marketing', true); });
   })();
 
+  // הערה חופשית בסוף ההרשמה (אברהם 23.12)
+  (function () {
+    var n = $('note'), N = C.SIGNUP_NOTE; if (!n || !N) return;
+    $('noteLabel').firstChild.nodeValue = N.label + ' '; $('noteHelp').textContent = N.help; n.maxLength = N.max; n.value = st.note || '';
+    n.addEventListener('input', function () { st.note = n.value; save(); });
+  })();
+
   function drawSummary() {
     defaults();
     var dl = $('summary'); dl.innerHTML = '';
@@ -422,7 +429,9 @@
     row(dl, 'המדורים', ul, 'sections');
     row(dl, 'תכנים משלכם (לא חובה)', st.contentTarget ? 'ייכנסו במקום המדור "' + window.FamilySections.name(st.contentTarget) + '"' : 'נבחר להם אנחנו את המקום הכי מתאים', 'sections');
     var p = planOf(st.plan);
-    row(dl, 'המסלול', p.name + ': ' + p.price + ' ₪ ' + p.per, 'plan');
+    var xs = window.FamilySections.sheets(st), xp = window.FamilySections.sheetPrice(st);
+    if (xs) row(dl, xs === 1 ? 'דף נוסף' : 'דפים נוספים', (xs === 1 ? 'דף נוסף אחד' : xs + ' דפים נוספים') + ', ' + (2 + xs * 2) + ' עמודים בעלון: תוספת של ' + xp + ' ₪ לכל עלון', 'sections');
+    row(dl, 'המסלול', p.name + ': ' + p.price + ' ₪ ' + p.per + (xp ? '. עם הדף הנוסף: ' + (p.price + xp) + ' ₪ ' + p.per : ''), 'plan');
     if (skipped('cta')) row(dl, 'הפתקית בסוף העלון', C.signupDefaultsNote);
     else row(dl, 'ההנעה לפעולה', ctaOf(st.cta) ? ctaOf(st.cta).name : 'עוד לא בחרתם', 'cta');
     $('payNote').textContent = C.TEST_MODE
@@ -444,6 +453,8 @@
       group: shared() ? st.group : '', groupName: shared() ? groupOf(st.group).name : '',
       salutation: st.salutation === '__custom__' ? st.salutationCustom.trim() : st.salutation,
       dedication: st.dedication.trim(),
+      note: String(st.note || '').trim().slice(0, (C.SIGNUP_NOTE && C.SIGNUP_NOTE.max) || 800),
+      extraSheets: window.FamilySections.sheets(st), extraSheetPrice: window.FamilySections.sheetPrice(st), pages: 2 + window.FamilySections.sheets(st) * 2,
       layout: 'landscape', sections: st.sections, sectionsList: window.FamilySections.describe(st),
       contentTarget: st.contentTarget, contentTargetName: st.contentTarget ? window.FamilySections.name(st.contentTarget) : '',
       plan: p.id, planName: p.name, price: p.price, paid: false, testMode: !!C.TEST_MODE,

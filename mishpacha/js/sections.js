@@ -4,7 +4,11 @@
    window.FamilySections.mount(root, state, onChange); state = { sections: {key:{}}, contentTarget: key|'' } */
 (function () {
   'use strict';
-  var D = window.SECTIONS_DATA, P = window.Placement, MAX = (window.FAMILY && window.FAMILY.MAX_SECTIONS) || 4;
+  var D = window.SECTIONS_DATA, P = window.Placement, BASE = (window.FAMILY && window.FAMILY.MAX_SECTIONS) || 4;
+  // דף נוסף (אברהם 23.12): כל דף מוסיף X.sections מדורים. state.extraSheets = כמה דפים נוספים המשפחה בחרה
+  var X = (window.FAMILY && window.FAMILY.EXTRA_SHEET) || {};
+  function sheets(state) { return X.on ? Math.max(0, Math.min(X.max || 0, state.extraSheets | 0)) : 0; }
+  function maxOf(state) { return BASE + sheets(state) * (X.sections || 0); }
   // מדורים קצרים (בדיחה, חידה) לא מוצעים למשפחות: אברהם, 13.12. הרשימה ב-config.js
   var HIDE = (window.FAMILY && window.FAMILY.HIDDEN_SECTIONS) || [];
   var LIST = D.sections.filter(function (s) { return HIDE.indexOf(s.key) < 0; });
@@ -17,12 +21,15 @@
   function countText(n) { return n === 1 ? 'מדור אחד' : n + ' מדורים'; }
 
   function mount(root, state, onChange) {
+    state.extraSheets = sheets(state);
+    var MAX = maxOf(state);
     var clean = {}; keys(state).slice(0, MAX).forEach(function (k) { clean[k] = {}; }); state.sections = clean;
     root.innerHTML = '';
 
     var counter = el('p', 'fs-counter'); counter.setAttribute('role', 'status'); counter.setAttribute('aria-live', 'polite');
     root.appendChild(counter);
     var grid = el('div', 'sec-groups'); root.appendChild(grid);
+    var more = el('div', 'fs-sheet'); root.appendChild(more);
     var target = el('div', 'fs-target'); root.appendChild(target);
 
     var lb = el('dialog', 'lightbox');
@@ -57,6 +64,34 @@
       return c;
     }
 
+    // בחירת דף נוסף: מתחת לרשימת המדורים, כי רק מי שבחר ארבעה ורוצה עוד צריך אותה
+    function drawSheet() {
+      more.innerHTML = '';
+      if (!X.on) return;
+      more.appendChild(el('h3', 'fs-h', X.title));
+      more.appendChild(el('p', 'fs-hint', String(X.text).replace('{price}', X.price)));
+      var box = el('div', 'structure-choice fs-target-list'); box.setAttribute('role', 'radiogroup'); box.setAttribute('aria-label', X.title);
+      var warn = el('p', 'form-error'); warn.setAttribute('role', 'alert'); warn.hidden = true;
+      (X.options || []).slice(0, (X.max || 0) + 1).forEach(function (name, i) {
+        var lab = el('label', 'structure-option');
+        var inp = el('input'); inp.type = 'radio'; inp.name = 'fsSheet'; inp.value = i; inp.checked = sheets(state) === i;
+        inp.addEventListener('change', function () {
+          var room = BASE + i * (X.sections || 0);
+          if (keys(state).length > room) {       // לא מוחקים מדורים שנבחרו בלי שהמשפחה ביקשה
+            warn.textContent = String(X.tooMany).replace('{n}', room); warn.hidden = false;
+            box.querySelectorAll('input')[sheets(state)].checked = true; return;
+          }
+          state.extraSheets = i; MAX = maxOf(state); refresh(); onChange();
+          var now = more.querySelector('input:checked'); if (now) now.focus({ preventScroll: true });
+        });
+        var c = el('span', 'structure-card');
+        c.appendChild(el('span', 'structure-name', name));
+        c.appendChild(el('span', 'structure-hint', i ? 'עד ' + (BASE + i * X.sections) + ' מדורים, ' + (2 + i * 2) + ' עמודים. תוספת של ' + (i * X.price) + ' ₪ לכל עלון.' : 'עד ' + BASE + ' מדורים, 2 עמודים.'));
+        lab.appendChild(inp); lab.appendChild(c); box.appendChild(lab);
+      });
+      more.appendChild(box); more.appendChild(warn);
+    }
+
     function drawTarget() {
       target.innerHTML = '';
       var ks = keys(state).filter(function (k) { var c = P.classOf(k); return c !== 'small' && c !== 'smalltorah'; });
@@ -81,7 +116,7 @@
       var n = keys(state).length;
       counter.textContent = !n ? 'אפשר לבחור עד ' + MAX + ' מדורים. עוד לא בחרתם.'
         : n < MAX ? 'בחרתם ' + countText(n) + ' מתוך ' + MAX + ': ' + keys(state).map(function (k) { return byKey[k].name; }).join(', ') + '.'
-          : 'בחרתם ' + MAX + ' מדורים: ' + keys(state).map(function (k) { return byKey[k].name; }).join(', ') + '. כדי להחליף מדור, הסירו קודם אחד מהם.';
+          : 'בחרתם ' + MAX + ' מדורים: ' + keys(state).map(function (k) { return byKey[k].name; }).join(', ') + '. כדי להחליף מדור, הסירו קודם אחד מהם.' + (X.on && sheets(state) < (X.max || 0) ? ' רוצים עוד מדורים? בסוף הרשימה אפשר להוסיף לעלון דף.' : '');
       counter.classList.toggle('is-full', n >= MAX);
       grid.innerHTML = '';
       var groups = (window.FAMILY && window.FAMILY.SECTION_GROUPS) || [], seen = {};
@@ -94,6 +129,7 @@
         items.forEach(function (s) { seen[s.key] = 1; gg.appendChild(card(s)); });
         sec.appendChild(h); sec.appendChild(gg); grid.appendChild(sec);
       });
+      drawSheet();
       drawTarget();
     }
     refresh();
@@ -102,6 +138,7 @@
   window.FamilySections = {
     mount: mount,
     count: function (state) { return keys(state).length; },
+    sheets: sheets, max: maxOf, sheetPrice: function (state) { return sheets(state) * (X.price || 0); },
     describe: function (state) { return keys(state).map(function (k) { return { key: k, name: byKey[k].name }; }); },
     name: function (k) { return byKey[k] ? byKey[k].name : ''; }
   };

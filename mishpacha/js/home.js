@@ -264,14 +264,15 @@
 
   /* ---------- החלפת מדורים: נשמר, והעלון נבנה מחדש לבד (20.12) ---------- */
   function sections() {
-    secState.sections = JSON.parse(JSON.stringify(fam.sections || {})); secState.contentTarget = fam.contentTarget || '';
+    secState.sections = JSON.parse(JSON.stringify(fam.sections || {})); secState.contentTarget = fam.contentTarget || ''; secState.extraSheets = fam.extraSheets || 0;
     window.FamilySections.mount($('sectionsRoot'), secState, function () { $('sOk').hidden = true; });
     $('sSend').addEventListener('click', function () {
       if (!window.FamilySections.count(secState)) { fail('sErr', 'כדי לשמור צריך לבחור לפחות מדור אחד לעלון.'); return; }
       var data = { sections: secState.sections, sectionsList: window.FamilySections.describe(secState), contentTarget: secState.contentTarget,
+        extraSheets: window.FamilySections.sheets(secState), extraSheetPrice: window.FamilySections.sheetPrice(secState), pages: 2 + window.FamilySections.sheets(secState) * 2,
         contentTargetName: secState.contentTarget ? window.FamilySections.name(secState.contentTarget) : '' };
       submit($('sSend'), 'sErr', 'sOk', function () {
-        return post('sections', data).then(function () { fam.sections = data.sections; fam.contentTarget = data.contentTarget; fam.contentTargetName = data.contentTargetName; });
+        return post('sections', data).then(function () { fam.sections = data.sections; fam.extraSheets = data.extraSheets; fam.contentTarget = data.contentTarget; fam.contentTargetName = data.contentTargetName; });
       }, 'שמרנו את המדורים שבחרתם. אנחנו מכינים לכם עכשיו את העלון מחדש עם המדורים האלה, והוא יגיע אליכם במייל.');
     });
   }
