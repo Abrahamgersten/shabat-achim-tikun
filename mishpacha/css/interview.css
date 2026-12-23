@@ -1,0 +1,65 @@
+/* העלון המשפחתי - הדף של מי שמתראיין (interview.html, 23.12 בלילה).
+   נטען אחרי fill.css ומשתמש בכרטיסים ובכפתורים שלו. כאן רק מה ששונה: טקסט גדול וקריא (מי שמתראיין הוא הרבה פעמים
+   סבא או סבתא), עמודה אחת רגועה, ושטחי לחיצה גדולים. בלי תנועה, חוץ ממה שכבר יש בכפתור התמונה. */
+.ivp { background: var(--cloth, #f4f7fc); font-size: 1.125rem; line-height: 1.65; }
+.ivp .brand { text-decoration: none; }
+.ivp-wrap { max-width: 720px; padding-block: 22px 44px; display: grid; gap: 18px; }
+.ivp-loading { text-align: center; padding: 48px 0; color: var(--ink-soft); font-weight: 700; }
+.ivp #app { display: grid; gap: 18px; }
+.ivp form { display: grid; gap: 18px; }
+
+.ivp-hero { position: relative; background: var(--paper); border: 1px solid var(--paper-edge); border-radius: var(--radius); padding: 22px 20px; display: grid; gap: 12px; box-shadow: var(--shadow-sm); }
+.ivp-hero::before { content: ""; position: absolute; inset-block-start: 0; inset-inline: 0; height: 6px; border-radius: var(--radius) var(--radius) 0 0; background: linear-gradient(90deg, var(--yellow), var(--coral)); }
+.ivp-logo { max-height: 84px; width: auto; }
+.ivp-mic { width: 72px; height: 72px; }
+.ivp-logo:not([hidden]) + .ivp-mic { display: none; }
+.ivp-title { font-family: var(--display); font-weight: 800; color: var(--navy); font-size: clamp(1.7rem, 6.4vw, 2.3rem); line-height: 1.2; text-wrap: balance; }
+.ivp-title:focus { outline: none; }
+.ivp-lead { font-size: 1.2rem; color: var(--ink); max-width: 56ch; }
+.ivp-notes { list-style: none; padding: 0; display: grid; gap: 8px; }
+.ivp-notes li { position: relative; padding-inline-start: 30px; color: var(--ink); }
+.ivp-notes li::before { content: ""; position: absolute; inset-inline-start: 4px; top: .55em; width: 12px; height: 12px; border-radius: 50%; background: var(--yellow); }
+
+.ivp .home-sent { margin-top: 0; font-size: 1.05rem; }
+.ivp-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 18px; }
+.ivp-card { padding: 20px; gap: 12px; box-shadow: var(--shadow-sm); }
+.ivp-count { margin: 0; font-weight: 800; color: var(--navy-2); font-size: 1rem; }
+.ivp-q { display: block; font-size: clamp(1.35rem, 5vw, 1.6rem); }
+.ivp-card textarea { min-height: 148px; font-size: 1.2rem; line-height: 1.6; padding: 14px; }
+.ivp-left { margin: 0; min-height: 1.2em; font-size: 1rem; font-weight: 700; color: #7a4b00; }
+.ivp-left:empty { display: none; }
+.ivp .fam-help, .ivp .ph-privacy { font-size: 1rem; }
+.ivp-chips { gap: 10px; }
+.ivp-chips .chip { min-height: 52px; padding-inline: 22px; font-size: 1.1rem; }
+
+.ivp .ph-invite { min-height: 92px; }
+.ivp .ph-invite-name { font-size: 1.25rem; }
+.ivp .ph-invite-text { font-size: 1.02rem; }
+.ivp-pic { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.ivp-pic img { width: 160px; height: 160px; object-fit: cover; border-radius: 14px; border: 3px solid #fff; box-shadow: var(--shadow-sm); }
+.ivp-pic-acts { display: grid; gap: 10px; }
+.ivp-pic-acts .btn { min-height: 48px; font-size: 1.05rem; }
+
+.ivp-send { display: grid; gap: 10px; justify-items: stretch; }
+.ivp-send .btn { min-height: 60px; font-size: 1.25rem; white-space: normal; }
+.ivp-send .fam-help { text-align: center; }
+.ivp .home-err { margin: 0; font-size: 1.05rem; }
+
+.ivp-thanks { justify-items: center; text-align: center; padding: 30px 20px; gap: 12px; }
+.ivp-thanks img { width: 84px; height: 84px; }
+.ivp-thanks .st-q { font-size: clamp(1.6rem, 6vw, 2rem); }
+.ivp-thanks .btn { min-height: 52px; font-size: 1.1rem; }
+.ivp-note-card { padding: 26px 20px; gap: 12px; }
+.ivp-note-card .st-q { font-size: clamp(1.5rem, 5.6vw, 1.9rem); }
+.ivp-closed-h { font-weight: 800; color: var(--navy); margin-top: 10px; }
+.ivp-closed-q { font-weight: 700; color: var(--navy-2); margin-top: 12px; }
+.ivp-closed-a { white-space: pre-wrap; }
+.ivp-foot { text-align: center; font-size: .95rem; }
+
+@media (min-width: 760px) {
+  .ivp-wrap { padding-block: 34px 64px; gap: 22px; }
+  .ivp-hero { padding: 32px 34px; }
+  .ivp-card { padding: 26px 28px; }
+  .ivp-send { justify-items: center; }
+  .ivp-send .btn { min-width: 380px; }
+}

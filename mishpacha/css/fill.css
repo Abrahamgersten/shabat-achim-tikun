@@ -426,3 +426,19 @@
   :root:not([data-theme="light"]) .fam .home-card.inv-card, :root:not([data-theme="light"]) .inv-steps li, :root:not([data-theme="light"]) .inv-card .invite-item { background: var(--surface); }
   :root:not([data-theme="light"]) .st-optional { background: #12301c; color: #bfe6c9; border-color: #2c5a3a; }
 }
+
+/* ---------- ריאיון למילוי עצמי (אברהם 23.12 בלילה): שתי הדרכים לראיין, מסך הקישור, והשורה בבית העלון ---------- */
+.iv-how-title { margin-top: 22px; }
+.iv-how { margin-top: 0; }
+@media (min-width: 700px) { .iv-how .cw-big { min-height: 0; } }
+.iv-share { gap: 12px; }
+.iv-status { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--sky-light, #eaf3fb); border: 1px solid #c5d9ec; font-weight: 700; color: var(--navy); line-height: 1.55; }
+.iv-status.is-in { background: var(--leaf-light); border-color: #b5dfc8; color: #14573b; }
+.iv-share-acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.iv-share-acts .btn { min-height: 48px; flex: 1 1 220px; white-space: normal; text-align: center; }
+.iv-link input { direction: ltr; text-align: left; font-size: .92rem; color: var(--ink-soft); background: var(--cloth, #f4f7fc); }
+.hm-iv { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 14px; background: var(--sky-light, #eaf3fb); border: 1px solid #c5d9ec; font-weight: 700; color: var(--navy); line-height: 1.5; }
+.hm-iv.is-in { background: var(--leaf-light); border-color: #b5dfc8; color: #14573b; }
+.hm-iv img { width: 36px; height: 36px; flex: none; }
+.hm-iv span { flex: 1 1 200px; }
+.hm-iv .btn { min-height: 44px; }

@@ -67,6 +67,32 @@
     function noWq(o) { if (extended) o.wq = { on: false, q: '', own: false }; return o; }   // בעלון משותף אין שאלה פרטית לבית
     function blank() { return { free: '', notes: '', guided: {}, gq: {}, round: [], alt: {}, weekly: [], wq: { on: false, q: '', own: false }, interview: null, label: house ? house.name : '' }; }
     S = blank();
+    /* ריאיון למילוי עצמי (אברהם 23.12 בלילה): IV = הקישור הפעיל מהשרת ({ id, token, name, rel, sketch, a, legendFalse, at, photo }).
+       S.interview.link = הקישור שהריאיון הזה שייך לו, S.interview.seen = מתי נשלחו התשובות שכבר נמצאות כאן.
+       כשהמרואיין שולח (או מתקן), התשובות שלו נכנסות לריאיון של המשפחה, ומכאן הכול כמו ריאיון שהמשפחה הקלידה. */
+    // ctx.ivOn: השרת מכיר קישורים לריאיון (מחזיר את השדה iv). בלי זה מסך הריאיון נשאר כמו שהיה, עם "מתחילים לשאול" בלבד
+    var IV = showInterviews && ctx.iv || null, ivFresh = false, ivOn = !!ctx.ivOn;
+    function isIvPhoto(p) { return /\/iv\//.test(p.path || ''); }
+    function ivWho(x) { x = x || S.interview || {}; return ((x.rel ? x.rel + ' ' : '') + (x.name || '')).trim(); }
+    function linked() { return !!(IV && S.interview && S.interview.link === IV.id); }
+    function applyLink() {
+      var L = IV, fresh = false;
+      if (L && !C.interviews.some(function (k) { return k.id === L.sketch; })) L = null;
+      if (L) {
+        var cur = S.interview, typed = cur && !cur.link && (cur.a || []).some(function (x) { return (x || '').trim(); });
+        // ריאיון שהמשפחה כבר הקלידה בעצמה נשאר שלה. בכל מקרה אחר הריאיון של השבוע הוא הריאיון של הקישור
+        if (!typed && (!cur || cur.link !== L.id)) S.interview = cur = { sketch: L.sketch, name: L.name, rel: L.rel, by: '', a: [], legendFalse: 0, link: L.id, seen: '' };
+        if (cur.link === L.id && L.at && cur.seen !== L.at) { cur.a = (L.a || []).slice(); cur.legendFalse = L.legendFalse || 0; cur.seen = L.at; fresh = true; }
+        if (cur.link !== L.id) L = null;
+      }
+      // התמונה שהמרואיין צירף: מופיעה אצל המשפחה כמו תמונה שכבר נשלחה, ואפשר להסיר אותה. תמונה שהוא החליף או הסיר יורדת
+      var path = L && L.photo && L.photo.path || '';
+      if (IV) photos = photos.filter(function (p) { return !isIvPhoto(p) || p.path === path; });
+      if (path && S.interview.photoOff !== path && !photos.some(function (p) { return p.path === path; }))
+        photos.push({ id: ++seq, path: path, url: L.photo.url, cap: ivWho(L), same: false, step: 'ivlink' });
+      return fresh;
+    }
+    function photoGone(p) { if (isIvPhoto(p) && S.interview) { S.interview.photoOff = p.path; saveDraft(); } }
 
     /* ---------- השאלות: מאגר, סבב של השבוע, ניסוחים ---------- */
     function qById(id) { return POOL.filter(function (q) { return q.id === id; })[0] || (S.gq[id] ? { id: id, q: S.gq[id] } : null); }
@@ -143,7 +169,7 @@
         guided: orderedIds().filter(function (id) { return (S.guided[id] || '').trim() && qById(id); }).map(function (id) { return { id: id, q: qText(qById(id)), a: S.guided[id].trim() }; }),
         weekly: { q: wqText(), on: extended ? !SH.off : weeklyOn(), own: extended ? SH.own : !!S.wq.own, shared: extended, answers: weeklyAns().map(function (w) { return { name: (w.name || '').trim(), text: w.text.trim() }; }) },
         interview: sk && interviewLines().length ? { sketch: sk.id, sketchName: sk.name, legend: !!sk.legend, name: (S.interview.name || '').trim(), rel: S.interview.rel || '', by: (S.interview.by || '').trim(),
-          qa: sk.q.map(function (q, i) { return { q: q, a: (S.interview.a[i] || '').trim() }; }).filter(function (x) { return x.a; }), legendFalse: S.interview.legendFalse || 0 } : null
+          qa: sk.q.map(function (q, i) { return { q: q, a: (S.interview.a[i] || '').trim() }; }).filter(function (x) { return x.a; }), legendFalse: S.interview.legendFalse || 0, link: S.interview.link || '', seen: S.interview.seen || '' } : null
       };
     }
     function hasContent() { return !!(compose().trim() || photos.length); }
@@ -183,6 +209,7 @@
             var sk = sketchOf(P.interview.sketch), a = [];
             if (sk) sk.q.forEach(function (q, i) { var f = (P.interview.qa || []).filter(function (x) { return x.q === q; })[0]; a[i] = f ? f.a : ''; });
             S.interview = { sketch: P.interview.sketch, name: P.interview.name, rel: P.interview.rel, by: P.interview.by, a: a, legendFalse: P.interview.legendFalse || 0 };
+            if (P.interview.link) { S.interview.link = P.interview.link; S.interview.seen = P.interview.seen || ''; }
           }
         }
         var joined = {};
@@ -195,6 +222,7 @@
         S.wq = S.wq || { on: false, q: '', own: false }; noWq(S); S.alt = S.alt || {}; S.gq = S.gq || {}; S.round = S.round || [];
         $('cDraft').hidden = false;
       }
+      if (applyLink()) { ivFresh = true; saveDraft(); }
       var n = photos.length, has = !w ? '' : w.text ? (n ? 'טקסט ו' + (n === 1 ? 'תמונה אחת' : '-' + n + ' תמונות') : 'טקסט, בלי תמונות') : (n === 1 ? 'תמונה אחת, בלי טקסט' : n + ' תמונות, בלי טקסט');
       $('cSent').textContent = w ? 'השבוע כבר שלחתם לנו ' + has + '. הכול מופיע כאן: אפשר לשנות, למחוק, להוסיף ולהחליף תמונות, ואז לשלוח שוב. נכין את העלון מחדש עם הכול.' : '';
       $('cSent').hidden = !w;
@@ -293,6 +321,8 @@
     }
     function hub() {
       var box = $('cHub'); box.innerHTML = '';
+      if (ivFresh && !cheer && linked()) cheer = U.ivl.cheer(ivWho());
+      ivFresh = false;
       var top = el('div', 'cw-cheer' + (cheer ? ' is-on' : '')); top.setAttribute('role', 'status');
       top.appendChild(icon(cheer ? 'party-popper' : 'newspaper', 'cw-cheer-ic'));
       var ct = el('div'); var h = el('h3', 'cw-title', cheer || (hasContent() ? 'העלון שלכם מתמלא' : 'מה נכניס לעלון השבוע?'));
@@ -321,7 +351,9 @@
         else offers.appendChild(offer('red-question-mark', U.tableName, S.wq.on ? wqText() : U.tableText, ws, 'off-table', function () { go('weekly'); }));
         if (showInterviews) {
           var iv = S.interview && sketchOf(S.interview.sketch), ia = iv ? S.interview.a.filter(function (x) { return (x || '').trim(); }).length : 0;
-          offers.appendChild(offer('microphone', U.interviewName, U.interviewText, ia ? iv.name + ', ' + answers(ia) : iv ? iv.name + ', טיוטה' : '', 'off-iv', function () { go('interview'); }));
+          var ist = ia ? iv.name + ', ' + answers(ia) : iv ? iv.name + ', טיוטה' : '';
+          if (linked()) ist = ia ? U.ivl.stateAnswered(ivWho(), ia) : U.ivl.stateWaiting(ivWho());
+          offers.appendChild(offer('microphone', U.interviewName, U.interviewText, ist, 'off-iv', function () { go('interview'); }));
         }
         box.appendChild(offers);
       }
@@ -424,7 +456,7 @@
         del.setAttribute('aria-label', 'הסרת תמונה ' + (k + 1) + ' מהשאלה הזו');
         del.addEventListener('click', function () {
           var at = photos.indexOf(p); if (at < 0) return;
-          if (!p.path) URL.revokeObjectURL(p.url); photos.splice(at, 1); renderPhotos(); paint(); if (after) after();
+          if (!p.path) URL.revokeObjectURL(p.url); photoGone(p); photos.splice(at, 1); renderPhotos(); paint(); if (after) after();
         });
         li.appendChild(im); li.appendChild(del); mine.appendChild(li);
       });
@@ -503,7 +535,7 @@
             del.setAttribute('aria-label', 'הסרת תמונה ' + (k + 1));
             del.addEventListener('click', function () {
               var at = photos.indexOf(p); if (at < 0) return;
-              if (!p.path) URL.revokeObjectURL(p.url); photos.splice(at, 1); renderPhotos(); paint(); end();
+              if (!p.path) URL.revokeObjectURL(p.url); photoGone(p); photos.splice(at, 1); renderPhotos(); paint(); end();
             });
             li.appendChild(im); li.appendChild(del); ul.appendChild(li);
           });
@@ -605,13 +637,14 @@
           b.appendChild(el('span', 'iv-name', sk.name)); b.appendChild(el('span', 'iv-who', sk.who));
           b.appendChild(el('span', 'iv-taste', sk.legend ? 'שלושה סיפורים, והקוראים מנחשים' : 'למשל: ' + sk.q[0]));
           b.addEventListener('click', function () {
+            if (linked() && S.interview.sketch !== sk.id) unlink();      // סקיצה אחרת = ריאיון אחר, והקישור הקודם מתבטל
             if (!S.interview || S.interview.sketch !== sk.id) S.interview = { sketch: sk.id, name: S.interview ? S.interview.name : '', rel: S.interview ? S.interview.rel : '', by: S.interview ? S.interview.by : '', a: [], legendFalse: 0 };
             changed(); who();
           });
           g.appendChild(b);
         });
         box.appendChild(g);
-        if (S.interview) { var clr = btn('btn-text', 'ביטול הריאיון של השבוע'); clr.addEventListener('click', function () { S.interview = null; changed(); pick(); }); box.appendChild(clr); }
+        if (S.interview) { var clr = btn('btn-text', 'ביטול הריאיון של השבוע'); clr.addEventListener('click', function () { if (linked()) unlink(); S.interview = null; changed(); pick(); }); box.appendChild(clr); }
       }
       function who() {
         var sk = sketchOf(S.interview.sketch); box.innerHTML = ''; backBar(box, 'חזרה', 'hub');
@@ -635,18 +668,92 @@
         var pb = btn('btn btn-outline btn-sm', 'הדפסת דף הריאיון'); pb.addEventListener('click', function () { printSheet(sk); }); pr.appendChild(pb);
         card.appendChild(pr); card.appendChild(note());
         box.appendChild(card);
+        // שתי דרכים לראיין (אברהם 23.12 בלילה): אנחנו שואלים וכותבים, או קישור שמי שמתראיין ממלא לבד
+        var L = U.ivl, how = el('h4', 'cw-sub iv-how-title', L.howTitle), g = el('div', 'cw-pick iv-how'), err = el('p', 'home-err'); err.setAttribute('role', 'alert'); err.hidden = true;
+        var b1 = btn('cw-big pick-guide'), t1 = el('span', 'cw-big-t'); b1.appendChild(icon('microphone', 'cw-big-ic'));
+        t1.appendChild(el('span', 'cw-big-name', L.askName)); t1.appendChild(el('span', 'cw-big-text', L.askText)); b1.appendChild(t1);
+        var b2 = btn('cw-big pick-free'), t2 = el('span', 'cw-big-t'), n2 = el('span', 'cw-big-name', L.linkName); b2.appendChild(icon('love-letter', 'cw-big-ic'));
+        t2.appendChild(n2); t2.appendChild(el('span', 'cw-big-text', L.linkText)); b2.appendChild(t2);
+        b1.addEventListener('click', ask);
+        b2.addEventListener('click', function () {
+          err.hidden = true;
+          if (!(S.interview.name || '').trim()) { err.textContent = L.errName; err.hidden = false; n.focus(); return; }
+          b2.disabled = true; n2.textContent = L.making;
+          ctx.call('interview_link', { sketch: JSON.stringify({ id: sk.id, name: sk.name, legend: !!sk.legend, q: sk.q }), name: S.interview.name.trim(), rel: S.interview.rel || '' }).then(function (j) {
+            IV = j.iv; S.interview.name = IV.name; S.interview.by = ''; S.interview.link = IV.id; S.interview.seen = ''; changed(); share(true);
+          }).catch(function () { b2.disabled = false; n2.textContent = L.linkName; err.textContent = L.errFail; err.hidden = false; });
+        });
+        if (ivOn) { g.appendChild(b1); g.appendChild(b2); box.appendChild(how); box.appendChild(g); box.appendChild(err); }
         var nav = el('div', 'st-nav'), other = btn('btn btn-outline', 'בחירת סקיצה אחרת'), go2 = btn('btn btn-primary', 'מתחילים לשאול');
-        other.addEventListener('click', pick);
-        go2.addEventListener('click', ask);
-        nav.appendChild(other); nav.appendChild(go2); box.appendChild(nav);
+        other.addEventListener('click', pick); go2.addEventListener('click', ask);
+        nav.appendChild(other); if (!ivOn) nav.appendChild(go2); box.appendChild(nav);
       }
-      function ask() {
+      function unlink() {
+        var id = IV && IV.id; IV = null;
+        if (S.interview) { delete S.interview.link; delete S.interview.seen; }
+        photos = photos.filter(function (p) { return !isIvPhoto(p) || p.path && sent && sent.photos.some(function (x) { return x.path === p.path; }); });
+        if (id) ctx.call('interview_unlink', { id: id }).catch(function () {});
+        if (ctx.onLink) ctx.onLink();
+      }
+      // המסך של הקישור: ההזמנה לשליחה, ומה המצב (מחכים / הגיעו תשובות)
+      function share(isNew, note) {
+        var L = U.ivl, who = ivWho(), sk = sketchOf(S.interview.sketch), url = new URL('interview.html?k=' + IV.token, location.href).href;
+        var msg = C.interviewInviteText(who, sk.name, url, fam.lastName ? 'משפחת ' + fam.lastName : '');
+        var n = (S.interview.a || []).filter(function (x) { return (x || '').trim(); }).length, got = !!IV.at;
+        box.innerHTML = ''; backBar(box, 'חזרה', 'hub');
+        var card = el('div', 'st-card iv-share'); card.appendChild(icon(got ? 'party-popper' : 'love-letter', 'st-ic'));
+        var h = el('h3', 'st-q', got ? U.ivl.cheer(who) : L.title(who)); h.tabIndex = -1; card.appendChild(h);
+        var st = el('p', 'iv-status' + (got ? ' is-in' : '')); st.setAttribute('role', 'status');
+        st.textContent = note || (got ? L.answered(who, n) + ' ' + (sent && sent.parts && sent.parts.interview && sent.parts.interview.link === IV.id && same() ? L.inLeaflet : L.toSend) : L.waiting(who));
+        card.appendChild(st);
+        if (got) { var rd = btn('btn btn-primary', L.read); rd.addEventListener('click', function () { ask(true); }); card.appendChild(rd); }
+        if (!got) card.appendChild(el('p', 'fam-help', L.lead(who)));
+        var acts = el('div', 'iv-share-acts'), wa = el('a', 'btn ' + (got ? 'btn-outline' : 'btn-navy'), L.wa); wa.target = '_blank'; wa.rel = 'noopener';
+        wa.href = 'https://wa.me/?text=' + encodeURIComponent(msg);
+        var cp = btn('btn btn-outline', L.copy), cs = el('p', 'inv-status'); cs.setAttribute('role', 'status');
+        cp.addEventListener('click', function () {
+          var ok = function () { cs.textContent = L.copied; }, no = function () { cs.textContent = L.copyFail; };
+          if (navigator.clipboard) navigator.clipboard.writeText(msg).then(ok, no); else no();
+        });
+        acts.appendChild(wa); acts.appendChild(cp); card.appendChild(acts); card.appendChild(cs);
+        var f = el('div', 'field iv-link'), l = el('label', '', L.linkLabel); l.htmlFor = 'ivLink';
+        var inp = el('input'); inp.id = 'ivLink'; inp.type = 'text'; inp.readOnly = true; inp.dir = 'ltr'; inp.value = url;
+        inp.addEventListener('focus', function () { inp.select(); });
+        f.appendChild(l); f.appendChild(inp); card.appendChild(f);
+        box.appendChild(card);
+        var more = el('div', 'st-more'), chk = btn('btn-text', L.check), self = btn('btn-text', L.selfInstead), cancel = btn('btn-text', L.cancel);
+        chk.addEventListener('click', function () {
+          chk.disabled = true; chk.textContent = L.checking;
+          fetch(C.ENDPOINT + '?token=' + encodeURIComponent(ctx.token)).then(function (r) { return r.json(); }).then(function (j) {
+            if (!j || !j.ok) throw new Error('server');
+            var was = IV.at; IV = j.iv || null;
+            if (!IV) { unlink(); changed(); who0(); return; }
+            // אם התכנים כבר נשלחו, השרת הכניס אליהם את הריאיון: טוענים את מה שיש עכשיו בשרת
+            if (j.week && (!sent || sent.at !== j.week.at)) { ctx.week = j.week; view = 'interview'; load(j.week); return; }
+            if (applyLink()) changed(); else paint();
+            ivFresh = false; if (ctx.onLink) ctx.onLink();
+            share(false, IV.at === was && !IV.at ? L.waiting(ivWho()) : '');
+            var q = box.querySelector('.st-q'); if (q) q.focus({ preventScroll: true });
+          }).catch(function () { chk.disabled = false; chk.textContent = L.check; cs.textContent = L.checkFail; });
+        });
+        self.addEventListener('click', ask);
+        cancel.addEventListener('click', function () { unlink(); changed(); who0(L.cancelled); });
+        if (!got) more.appendChild(chk);
+        if (!got) more.appendChild(self);
+        more.appendChild(cancel); box.appendChild(more);
+        var nav = el('div', 'st-nav'), ok = btn('btn ' + (got ? 'btn-outline' : 'btn-primary'), L.back); ok.addEventListener('click', function () { done(before || mark()); });
+        nav.appendChild(ok); box.appendChild(nav);
+        if (isNew) { fun('stars', card); if (ctx.onLink) ctx.onLink(); }
+        h.focus({ preventScroll: true });
+      }
+      function who0(note) { who(); if (note) { var p = el('p', 'home-sent', note); p.setAttribute('role', 'status'); box.insertBefore(p, box.children[1] || null); } }
+      function ask(first) {
         var sk = sketchOf(S.interview.sketch);
         var list = function () { return sk.q.map(function (q, k) { return { id: 'iv' + k, q: sk.legend ? q + ' (סיפור קצר, אמיתי או לא)' : q }; }); };
         var s = stepper({ box: box, list: list, back: 'hub',
           get: function (k) { return S.interview.a[k]; }, set: function (k, v) { S.interview.a[k] = v; },
           onDone: function () { if (sk.legend) legend(); else done(before); } });
-        var k = 0, L = list(); while (k < L.length - 1 && (S.interview.a[k] || '').trim()) k++; s.open(k);
+        var k = 0, L = list(); while (first !== true && k < L.length - 1 && (S.interview.a[k] || '').trim()) k++; s.open(k);
       }
       function legend() {
         box.innerHTML = ''; backBar(box, 'חזרה', 'hub');
@@ -662,7 +769,7 @@
         var nav = el('div', 'st-nav'), ok = btn('btn btn-primary', 'סיימנו את הריאיון'); ok.addEventListener('click', function () { done(before); });
         nav.appendChild(ok); box.appendChild(nav); h.focus({ preventScroll: true });
       }
-      return { open: function () { before = mark(); if (!S.interview) pick(); else if (!(S.interview.name || '').trim()) who(); else ask(); } };
+      return { open: function () { before = mark(); if (!S.interview) pick(); else if (linked()) share(); else if (!(S.interview.name || '').trim()) who(); else ask(); } };
     })();
     function printSheet(sk) {
       var P = $('printSheet'); P.innerHTML = '';
@@ -696,7 +803,7 @@
         var li = el('li', 'home-photo'), pic = el('div', 'pic'), im = el('img'); im.src = p.url; im.alt = 'תמונה ' + (i + 1);
         if (p.path) pic.appendChild(el('span', 'was', 'כבר נשלחה'));
         var del = btn('del', 'הסרה'); del.setAttribute('aria-label', 'הסרת תמונה ' + (i + 1));
-        del.addEventListener('click', function () { if (!p.path) URL.revokeObjectURL(p.url); photos.splice(i, 1); renderPhotos(); paint(); });
+        del.addEventListener('click', function () { if (!p.path) URL.revokeObjectURL(p.url); photoGone(p); photos.splice(i, 1); renderPhotos(); paint(); });
         pic.appendChild(im); pic.appendChild(del);
         var rep = btn('btn-text ph-rep', 'החלפת התמונה'); rep.setAttribute('aria-label', 'החלפת תמונה ' + (i + 1) + ' בתמונה אחרת');
         rep.addEventListener('click', function () { stepPick = { replace: p.id, view: view }; $('file').click(); });
@@ -801,6 +908,8 @@
       shared: function () { return SH; },
       setShared: function (x) { setShared(x); saveDraft(); paint(); },
       sharedAnswered: function () { return weeklyAns().length > 0; },
+      // ריאיון למילוי עצמי: מה להציג בבית העלון (null = אין קישור פעיל)
+      ivLink: function () { return linked() ? { who: ivWho(), answered: !!IV.at } : null; },
       has: hasContent,
       sent: function () { return !!sent; },
       parasha: PAR

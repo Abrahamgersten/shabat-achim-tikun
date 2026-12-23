@@ -100,7 +100,16 @@
   }
 
   /* ---------- בית העלון ---------- */
+  // ריאיון למילוי עצמי (23.12 בלילה): בבית העלון רואים אם מחכים לתשובות או שהן כבר הגיעו
+  function ivCard() {
+    var x = fill && !house && showInterviews ? fill.ivLink() : null;
+    $('hmIv').hidden = !x; if (!x) return;
+    $('hmIv').classList.toggle('is-in', x.answered);
+    $('hmIvText').textContent = x.answered ? U.ivl.homeAnswered(x.who) : U.ivl.homeWaiting(x.who);
+    $('hmIvGo').textContent = U.ivl.homeGo;
+  }
   function homeText() {
+    ivCard();
     var par = fill.parasha, s = window.FamilyFill.shabbat().split('-'), date = 'שבת ' + Number(s[2]) + '.' + Number(s[1]);
     $('hmLeaflet').textContent = fam.title || 'העלון המשפחתי';
     $('hmPar').textContent = U.greet[new Date().getDay()] + ' ' + (par ? 'פרשת ' + par + ', ' + date : date);
@@ -180,7 +189,7 @@
       : 'לא חובה: גם בלי זה תקבלו עלון מלא מהמדורים שבחרתם. אם תוסיפו, התכנים ייכנסו לעלון במדור משלכם.';
     // עלון משותף (22.12): כמה מקום יש לבית הזה, אחרי מה שהבתים האחרים שלחו השבוע (השרת, weekRoom)
     if (room && room.units && (house || extended)) $('contentWhere').textContent = U.roomShared(room);
-    fill = window.FamilyFill.mount({ fam: fam, house: house, token: token, week: week, room: room, shared: j && j.shared, seed: j && j.seed, post: post, submit: submit, fail: fail, resize: resize });
+    fill = window.FamilyFill.mount({ fam: fam, house: house, token: token, week: week, room: room, shared: j && j.shared, seed: j && j.seed, iv: j && j.iv, ivOn: !!j && 'iv' in j, call: call, onLink: ivCard, post: post, submit: submit, fail: fail, resize: resize });
   }
 
   /* ---------- הבתים במשפחה המורחבת: קישור לכל בית, ומה נכנס לעלון (20.12) ---------- */

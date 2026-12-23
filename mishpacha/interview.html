@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="he" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ריאיון לעלון המשפחתי</title>
+<meta name="theme-color" content="#142c56">
+<meta name="robots" content="noindex">
+<link rel="icon" href="https://abrahamgersten.github.io/shabat-achim-sections/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="https://abrahamgersten.github.io/shabat-achim-sections/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Rubik:wght@500;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css?v=32">
+<link rel="stylesheet" href="css/family.css?v=49">
+<link rel="stylesheet" href="css/wow.css?v=49">
+<link rel="stylesheet" href="css/fill.css?v=55">
+<link rel="stylesheet" href="css/interview.css?v=55">
+</head>
+<body class="fam ivp">
+<a class="skip-link" href="#main">דלגו לתוכן הראשי</a>
+<!-- הדף של מי שמתראיין (אברהם 23.12 בלילה: "לשלוח למישהו קישור לראיון למילוי עצמי"). נפתח מ-interview.html?k=<קישור>,
+     בלי הרשמה ובלי סיסמה. כל הנוסחים ב-js/config.js (ui.ivp), הקוד ב-js/interview.js, העיצוב ב-css/interview.css. -->
+<header class="site-header">
+  <div class="wrap header-row">
+    <span class="brand">
+      <img src="assets/img/logo.webp" alt="שבת אחים" width="104" height="58">
+      <span class="brand-name">העלון המשפחתי</span>
+    </span>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap ivp-wrap">
+    <p class="ivp-loading" id="loading" role="status"></p>
+
+    <section class="st-card ivp-note-card" id="missing" hidden>
+      <h1 class="st-q" id="missingTitle" tabindex="-1"></h1>
+      <p id="missingText"></p>
+    </section>
+
+    <section class="st-card ivp-note-card" id="closed" hidden>
+      <h1 class="st-q" id="closedTitle" tabindex="-1"></h1>
+      <p id="closedText"></p>
+      <div id="closedAnswers"></div>
+    </section>
+
+    <div id="app" hidden>
+      <section class="ivp-hero" aria-labelledby="hello">
+        <img class="ivp-logo" id="famLogo" alt="" hidden>
+        <img class="ivp-mic" src="assets/fun/microphone.webp" alt="" width="96" height="96">
+        <h1 class="ivp-title" id="hello" tabindex="-1"></h1>
+        <p class="ivp-lead" id="lead"></p>
+        <ul class="ivp-notes" id="notes"></ul>
+      </section>
+
+      <p class="home-sent" id="banner" role="status" hidden></p>
+
+      <form id="form" novalidate>
+        <ol class="ivp-list" id="list"></ol>
+        <section class="st-card ivp-card" id="which" hidden></section>
+        <section class="st-card ivp-card ivp-photo" id="photoCard" aria-labelledby="photoTitle">
+          <h2 class="visually-hidden" id="photoTitle"></h2>
+          <div id="photoBox"></div>
+          <p class="ph-privacy" id="photoPrivacy"></p>
+          <input type="file" id="file" accept="image/*" hidden>
+        </section>
+        <div class="ivp-send">
+          <p class="home-err" id="err" role="alert" hidden></p>
+          <button class="btn btn-primary btn-lg" id="send" type="submit"></button>
+          <p class="fam-help" id="sendHelp"></p>
+        </div>
+      </form>
+
+      <section class="st-card ivp-thanks" id="thanks" hidden>
+        <img src="assets/fun/party-popper.webp" alt="" width="96" height="96">
+        <h2 class="st-q" id="thanksTitle" tabindex="-1"></h2>
+        <p id="thanksText"></p>
+        <p class="fam-help" id="thanksEdit"></p>
+        <button class="btn btn-outline" id="edit" type="button"></button>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer ivp-foot"><div class="wrap"><p id="foot"></p></div></footer>
+
+<script src="js/config.js?v=55"></script>
+<script src="js/interview.js?v=55"></script>
+</body>
+</html>
