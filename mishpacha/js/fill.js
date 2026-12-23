@@ -27,6 +27,23 @@
     if (C.weekly[s]) return C.weekly[s];
     return C.weeklyFallback[weekNo() % C.weeklyFallback.length];
   }
+  /* השאלה המשותפת בעלון משותף (אברהם 23.12). הרשימה: רק השאלות שכבר ב-config.js (weekly, weeklyFallback), כולן מכרטיסיות
+     אתגר השבת. ברירת המחדל "אקראית": לכל עלון סדר משלו על הרשימה (לפי seed מהשרת), ובכל שבוע השאלה הבאה בסדר הזה.
+     כך המארגנים וכל המשפחות רואים את אותה שאלה בלי שאף אחד בחר, והיא לא חוזרת עד שהרשימה נגמרת. */
+  function sharedList() {
+    var out = [], add = function (q) { if (q && out.indexOf(q) < 0) out.push(q); };
+    C.weeklyFallback.forEach(add);
+    Object.keys(C.weekly).sort().forEach(function (k) { add(C.weekly[k]); });
+    return out;
+  }
+  function sharedDefault(seed) {
+    var L = sharedList(), n = L.length, h = 2166136261, t = String(seed || ''), i, step;
+    for (i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+    step = 1 + (h >>> 8) % (n - 1 || 1);
+    while (gcd(step, n) !== 1) step = step % n + 1;
+    return L[((h % n) + weekNo() * step) % n];
+  }
 
   function mount(ctx) {
     var fam = ctx.fam, house = ctx.house, extended = !!house || fam.track === 'extended';
@@ -37,7 +54,17 @@
     function wordCap() { return R ? Math.max(0, R.units - R.photo * photos.length) : extended ? C.HOUSE_MAX_WORDS : 0; }
     var DRAFT = 'fam-leaflet:draft:' + ctx.token.slice(-10);
     var S, photos = [], sent = null, seq = 0, view = '', shown = {}, now = {}, painted = false, cheer = '';
-    var WQ = weeklyQuestion(), PAR = C.parashot[shabbat()] || '';
+    var PAR = C.parashot[shabbat()] || '';
+    // עלון משותף: השאלה של השבוע היא השאלה המשותפת. מה שהמארגנים בחרו (ctx.shared מהשרת), ובלי בחירה השאלה האקראית של השבוע.
+    // SH.off = השבוע בלי שאלה משותפת. בעלון של משפחה אחת הכול כמו שהיה.
+    var SH = null, WQ = weeklyQuestion();
+    function setShared(x) {
+      if (!extended) return;
+      SH = x && (x.off || x.q) ? { q: x.off ? '' : x.q, own: !!x.own, off: !!x.off, auto: false } : { q: sharedDefault(ctx.seed || (fam.lastName || '') + '|' + (fam.title || '')), own: false, off: false, auto: true };
+      WQ = SH.q;
+    }
+    setShared(ctx.shared);
+    function noWq(o) { if (extended) o.wq = { on: false, q: '', own: false }; return o; }   // בעלון משותף אין שאלה פרטית לבית
     function blank() { return { free: '', notes: '', guided: {}, gq: {}, round: [], alt: {}, weekly: [], wq: { on: false, q: '', own: false }, interview: null, label: house ? house.name : '' }; }
     S = blank();
 
@@ -66,7 +93,7 @@
       return S.round;
     }
     function answered() { return Object.keys(S.guided).filter(function (id) { return (S.guided[id] || '').trim() && qById(id); }); }
-    function wqText() { return (S.wq.q || '').trim() || WQ; }
+    function wqText() { return extended ? WQ : (S.wq.q || '').trim() || WQ; }
 
     /* ---------- הטקסט שנכנס לעלון ---------- */
     function sketchOf(id) { return C.interviews.filter(function (s) { return s.id === id; })[0] || null; }
@@ -91,8 +118,10 @@
       var ids = POOL.map(function (q) { return q.id; });
       return ids.concat(Object.keys(S.guided).filter(function (id) { return ids.indexOf(id) < 0; }));
     }
-    function weeklyAns() { return S.weekly.filter(function (w) { return (w.text || '').trim(); }); }
-    function weeklyOn() { return S.wq.on || weeklyAns().length > 0; }
+    function weeklyAns() { return SH && SH.off ? [] : S.weekly.filter(function (w) { return (w.text || '').trim(); }); }
+    function weeklyOn() { return (!extended && S.wq.on) || weeklyAns().length > 0; }
+    // בעלון משותף שורת השאלה עצמה לא נספרת במקום של הבית: היא נכתבת בעלון פעם אחת, לכל הבתים יחד
+    function ownWords() { return words(compose()) - (extended && weeklyOn() ? words('שאלת השבוע: ' + wqText()) : 0); }
     function compose() {
       var L = [];
       orderedIds().forEach(function (id) {
@@ -112,18 +141,18 @@
       return {
         v: 2, shabbat: shabbat(), parasha: PAR, label: house ? (S.label || '').trim() : '',
         guided: orderedIds().filter(function (id) { return (S.guided[id] || '').trim() && qById(id); }).map(function (id) { return { id: id, q: qText(qById(id)), a: S.guided[id].trim() }; }),
-        weekly: { q: wqText(), on: weeklyOn(), own: !!S.wq.own, answers: weeklyAns().map(function (w) { return { name: (w.name || '').trim(), text: w.text.trim() }; }) },
+        weekly: { q: wqText(), on: extended ? !SH.off : weeklyOn(), own: extended ? SH.own : !!S.wq.own, shared: extended, answers: weeklyAns().map(function (w) { return { name: (w.name || '').trim(), text: w.text.trim() }; }) },
         interview: sk && interviewLines().length ? { sketch: sk.id, sketchName: sk.name, legend: !!sk.legend, name: (S.interview.name || '').trim(), rel: S.interview.rel || '', by: (S.interview.by || '').trim(),
           qa: sk.q.map(function (q, i) { return { q: q, a: (S.interview.a[i] || '').trim() }; }).filter(function (x) { return x.a; }), legendFalse: S.interview.legendFalse || 0 } : null
       };
     }
     function hasContent() { return !!(compose().trim() || photos.length); }
     function maxPhotos() {
-      var w = words(compose());
+      var w = ownWords();
       if (R) return Math.max(0, Math.min(R.photos, Math.floor((R.units - w) / R.photo)));
       var m = C.photoLimit(w); return extended ? Math.min(m, C.HOUSE_MAX_PHOTOS) : m;
     }
-    function overWords() { return extended ? words(compose()) - wordCap() : 0; }
+    function overWords() { return extended ? ownWords() - wordCap() : 0; }
 
     /* ---------- טיוטה במכשיר: מה שהתחילו למלא לא הולך לאיבוד ---------- */
     function snap() { return { free: S.free, notes: S.notes, guided: S.guided, gq: S.gq, round: S.round, alt: S.alt, weekly: S.weekly, wq: S.wq, interview: S.interview, label: S.label }; }
@@ -148,6 +177,7 @@
           var W = P.weekly || {};
           S.weekly = (W.answers || []).map(function (a) { return { name: a.name, text: a.text }; });
           S.wq = { on: !!W.on || S.weekly.length > 0, q: W.q && W.q !== WQ ? W.q : '', own: !!W.own };
+          noWq(S);
           if (P.label) S.label = P.label;
           if (P.interview) {
             var sk = sketchOf(P.interview.sketch), a = [];
@@ -159,10 +189,10 @@
         (w.photoGroups || []).forEach(function (g) { g.slice(1).forEach(function (n) { joined[n] = true; }); });
         w.photos.forEach(function (p, i) { photos.push({ id: ++seq, path: p.path, url: p.url, cap: p.caption || '', same: !!joined[i + 1] }); });
       }
-      var d = readDraft();
+      var d = readDraft(); if (d) noWq(d);
       if (d && JSON.stringify([d.free, d.guided, d.weekly, d.interview, d.wq]) !== JSON.stringify([S.free, S.guided, S.weekly, S.interview, S.wq])) {
         Object.keys(d).forEach(function (k) { if (d[k] != null) S[k] = d[k]; });
-        S.wq = S.wq || { on: false, q: '', own: false }; S.alt = S.alt || {}; S.gq = S.gq || {}; S.round = S.round || [];
+        S.wq = S.wq || { on: false, q: '', own: false }; noWq(S); S.alt = S.alt || {}; S.gq = S.gq || {}; S.round = S.round || [];
         $('cDraft').hidden = false;
       }
       var n = photos.length, has = !w ? '' : w.text ? (n ? 'טקסט ו' + (n === 1 ? 'תמונה אחת' : '-' + n + ' תמונות') : 'טקסט, בלי תמונות') : (n === 1 ? 'תמונה אחת, בלי טקסט' : n + ' תמונות, בלי טקסט');
@@ -207,7 +237,7 @@
       }
       if (!any) sh.appendChild(el('p', 'sh-empty', 'עוד לא הוספתם כלום. מה שתכתבו יופיע כאן, כמו שזה ייכנס לעלון.'));
       shown = now; painted = true;
-      var w = words(compose()), M = maxPhotos(), ow = overWords();
+      var w = ownWords(), M = maxPhotos(), ow = overWords();
       $('sheetMeta').textContent = (w ? (w === 1 ? 'מילה אחת' : w + ' מילים') : 'בלי טקסט') + (extended ? ' מתוך ' + wordCap() : '') + ', ' + (photos.length ? count(photos.length) + ' מתוך ' + M : 'מקום ל-' + count(M));
       $('sheetMeta').classList.toggle('over', ow > 0 || photos.length > M);
       limit();
@@ -255,9 +285,9 @@
     }
 
     /* ---------- הסיכום: מה כבר מוכן, שתי הצעות, ושליחה ---------- */
-    function row(list, ic, name, state, action, open) {
+    function row(list, ic, name, state, action, open, empty) {
       var li = el('li', 'cw-row' + (state ? ' has' : '')); li.appendChild(icon(ic, 'cw-row-ic'));
-      var t = el('span', 'cw-row-t'); t.appendChild(el('span', 'cw-row-name', name)); t.appendChild(el('span', 'cw-row-state', state || 'עוד לא מילאתם')); li.appendChild(t);
+      var t = el('span', 'cw-row-t'); t.appendChild(el('span', 'cw-row-name', name)); t.appendChild(el('span', 'cw-row-state', state || empty || 'עוד לא מילאתם')); li.appendChild(t);
       var b = btn('btn btn-outline btn-sm', action); b.addEventListener('click', open); li.appendChild(b);
       list.appendChild(li);
     }
@@ -270,11 +300,13 @@
       ct.appendChild(el('p', 'cw-lead', overWords() > 0 ? 'יש יותר מדי מילים למדור שלכם. אפשר לקצר באחת התשובות, ואז לשלוח.'
         : hasContent() ? (house ? 'אפשר לשנות כל דבר, ואז לשלוח לעלון המשותף.' : 'אפשר לשנות כל דבר, להוסיף עוד, או לשלוח עכשיו.') : 'בחרו מאיפה להתחיל. אפשר לשלב כמה דרכים.'));
       // עלון משותף (22.12): כל בית רואה כמה מקום נשאר לו, אחרי מה שהבתים האחרים שלחו
-      if (R && overWords() <= 0) ct.appendChild(el('p', 'cw-room', U.roomLeft(wordCap() - words(compose()), R)));
+      if (R && overWords() <= 0) ct.appendChild(el('p', 'cw-room', U.roomLeft(wordCap() - ownWords(), R)));
       top.appendChild(ct); box.appendChild(top); cheer = '';
       var mine = el('ul', 'cw-rows'), g = answered().length;
       if (house) {
         row(mine, 'house-with-garden', 'השאלות של הבית שלנו', g ? 'ענינו על ' + g + ' מתוך ' + POOL.length + (photos.length ? ', ' + count(photos.length) : '') : '', g ? 'לעריכה' : 'למילוי', function () { go('guided'); });
+        // השאלה המשותפת (23.12): שורה משלה, עם השאלה עצמה, ומודגש שלא חובה
+        if (!SH.off) { var wa0 = weeklyAns().length; row(mine, 'red-question-mark', U.shared.name + ': ' + WQ, wa0 ? U.shared.rowHas : '', wa0 ? 'לעריכה' : 'למילוי', function () { openShared(); }, U.shared.rowEmpty); }
       } else {
         row(mine, 'light-bulb', extended ? 'השאלות הקצרות' : 'השאלות המנחות', g ? (g === 1 ? 'ענינו על שאלה אחת' : 'ענינו על ' + g + ' שאלות') : '', g ? 'לעריכה' : 'למילוי', function () { go('guided'); });
         var t = words(S.free), fp = photos.filter(function (p) { return !p.step; }).length;
@@ -285,7 +317,8 @@
         box.appendChild(el('h4', 'cw-sub', U.offersTitle));
         var offers = el('div', 'cw-offers');
         var wa = weeklyAns().length, ws = S.wq.on ? 'בעלון שלכם' + (wa ? ', ' + answers(wa) : '') : wa ? answers(wa) : '';
-        offers.appendChild(offer('red-question-mark', U.tableName, S.wq.on ? wqText() : U.tableText, ws, 'off-table', function () { go('weekly'); }));
+        if (extended) offers.appendChild(offer('red-question-mark', U.shared.name, SH.off ? U.shared.offNote : WQ, wa ? answers(wa) : '', 'off-table', function () { go('weekly'); }));
+        else offers.appendChild(offer('red-question-mark', U.tableName, S.wq.on ? wqText() : U.tableText, ws, 'off-table', function () { go('weekly'); }));
         if (showInterviews) {
           var iv = S.interview && sketchOf(S.interview.sketch), ia = iv ? S.interview.a.filter(function (x) { return (x || '').trim(); }).length : 0;
           offers.appendChild(offer('microphone', U.interviewName, U.interviewText, ia ? iv.name + ', ' + answers(ia) : iv ? iv.name + ', טיוטה' : '', 'off-iv', function () { go('interview'); }));
@@ -321,8 +354,10 @@
         box.appendChild(dots);
         var q = list[i], card = el('div', 'st-card' + (dir && !reduce ? ' in-' + dir : ''));
         if (q.icon) card.appendChild(icon(q.icon, 'st-ic'));
+        if (q.tag) card.appendChild(el('p', 'st-tag', q.tag));
         var h = el('h3', 'st-q', q.text || q.q); h.tabIndex = -1; card.appendChild(h);
         if (q.help) card.appendChild(el('p', 'fam-help', q.help));
+        if (q.optional) { card.classList.add('st-shared'); card.appendChild(el('p', 'st-optional', q.optional)); }
         var id = 'st_' + Math.random().toString(36).slice(2, 8), ta = el('textarea'); ta.id = id; ta.rows = 4; ta.value = o.get(i) || '';
         var lab = el('label', 'visually-hidden', 'התשובה שלכם לשאלה: ' + (q.text || q.q)); lab.htmlFor = id;
         if (q.starters && q.starters.length) {
@@ -362,7 +397,7 @@
         box.appendChild(more);
       }
       function focusQ() { var h = o.box.querySelector('.st-q'); if (h) h.focus({ preventScroll: true }); }
-      return { open: function (k) { i = Math.max(0, Math.min(k || 0, o.list().length - 1)); draw(); }, redraw: function () { draw(); } };
+      return { open: function (k) { i = Math.max(0, Math.min(k || 0, o.list().length - 1)); draw(); focusQ(); }, redraw: function () { draw(); } };
     }
     // כפתור התמונה (אברהם 20.12: "יותר בולט ומזמין, אולי עם הברק הזה"): כרטיס צהוב עם המצלמה והבזק שלה,
     // שאומר כמה תמונות עוד נכנסות במדור. refresh מעדכן אותו כשהטקסט משתנה (טקסט ארוך = פחות מקום לתמונות).
@@ -382,8 +417,17 @@
     var stepPick = null;
     function photoForStep(q, answer, after) {
       var mineOf = function () { return photos.filter(function (p) { return p.step === q.id; }); };
-      var wrap = el('div', 'st-photo'), b = photoInvite(function () { return mineOf().length; }), mine = el('div', 'st-thumbs');
-      mineOf().forEach(function (p) { var im = el('img'); im.src = p.url; im.alt = 'תמונה שצירפתם לשאלה הזו'; mine.appendChild(im); });
+      var wrap = el('div', 'st-photo'), b = photoInvite(function () { return mineOf().length; }), mine = el('ul', 'end-thumbs st-thumbs-list');
+      // 23.12 (אברהם: "אני רוצה שיהיה אפשרות להסיר תמונות ברגע שצירפתי"): לכל תמונה שצורפה לשאלה יש כפתור הסרה, כאן ולא רק בסוף
+      mineOf().forEach(function (p, k) {
+        var li = el('li'), im = el('img'), del = btn('btn-text', 'הסרה'); im.src = p.url; im.alt = 'תמונה ' + (k + 1) + ' שצירפתם לשאלה הזו';
+        del.setAttribute('aria-label', 'הסרת תמונה ' + (k + 1) + ' מהשאלה הזו');
+        del.addEventListener('click', function () {
+          var at = photos.indexOf(p); if (at < 0) return;
+          if (!p.path) URL.revokeObjectURL(p.url); photos.splice(at, 1); renderPhotos(); paint(); if (after) after();
+        });
+        li.appendChild(im); li.appendChild(del); mine.appendChild(li);
+      });
       b.addEventListener('click', function () {
         if (photos.length >= maxPhotos()) { b.refresh(); return; }
         stepPick = { step: q.id, cap: answer().trim().split(/\s+/).slice(0, 12).join(' '), after: after, view: view }; $('file').click();
@@ -395,7 +439,13 @@
     /* ---------- שאלות מנחות (ובית במשפחה המורחבת: שתי שאלות) ---------- */
     var guided = (function () {
       var before = null;
-      function list() { return round().map(function (id) { var q = qById(id); return q ? { id: q.id, q: q.q, text: qText(q), help: q.help, starters: q.starters, icon: q.icon, photo: q.photo } : null; }).filter(Boolean); }
+      // בית בעלון משותף: אחרי השאלות שלו באה השאלה המשותפת של השבוע (23.12). התשובה נשמרת כתשובה לשאלת השבוע (S.weekly)
+      function sharedStep() { return house && SH && !SH.off ? { id: 'shared', q: WQ, text: WQ, icon: 'red-question-mark', tag: U.shared.tag, help: U.shared.help, optional: U.shared.optional, photo: false } : null; }
+      function list() {
+        var L = round().map(function (id) { var q = qById(id); return q ? { id: q.id, q: q.q, text: qText(q), help: q.help, starters: q.starters, icon: q.icon, photo: q.photo } : null; }).filter(Boolean), sh = sharedStep();
+        return sh ? L.concat([sh]) : L;
+      }
+      function isShared(k) { return k >= round().length; }
       var s = stepper({ box: $('fGuided'), list: list, title: '',
         back: null,
         top: house ? function (box) {
@@ -405,10 +455,12 @@
           inp.addEventListener('input', function () { S.label = inp.value; changed(); });
           f.appendChild(l); f.appendChild(inp); box.appendChild(f);
         } : null,
-        get: function (k) { return S.guided[round()[k]]; }, set: function (k, v) { S.guided[round()[k]] = v; },
+        get: function (k) { return isShared(k) ? (S.weekly[0] || {}).text : S.guided[round()[k]]; },
+        set: function (k, v) { if (!isShared(k)) { S.guided[round()[k]] = v; return; } if (!S.weekly.length) S.weekly.push({ name: '', text: '' }); S.weekly[0].text = v; },
         // "שאלה אחרת": בבית במשפחה המורחבת מחליפים ניסוח; במשפחה מחליפים לשאלה שעוד לא הוצגה מהמאגר
         swapText: extended ? 'ניסוח אחר לשאלה' : 'שאלה אחרת',
         swap: function (k, probe) {
+          if (isShared(k)) return false;
           var id = round()[k], q = qById(id);
           if (extended) { if (!q || !q.alts) return false; if (!probe) { S.alt[id] = ((S.alt[id] || 0) + 1) % (q.alts.length + 1); changed(); } return true; }
           var free = POOL.filter(function (x) { return round().indexOf(x.id) < 0; });
@@ -421,12 +473,13 @@
       // סוף השאלות (אברהם 20.12): כתיבה חופשית ותמונות, לפי המקום שנשאר במדור. אותו טקסט כמו בכתיבה החופשית (S.free)
       function general() { return photos.filter(function (p) { return !p.step; }); }
       function end() {
-        var box = $('fGuided'), last = round().length - 1; box.innerHTML = '';
+        var box = $('fGuided'), last = list().length - 1; box.innerHTML = '';
         var top = el('div', 'st-top'), back = btn('btn-text', 'חזרה לשאלות');
         back.addEventListener('click', function () { s.open(last); var q = box.querySelector('.st-q'); if (q) q.focus({ preventScroll: true }); });
         top.appendChild(back); top.appendChild(el('span', 'st-count', 'עוד משהו משלכם')); box.appendChild(top);
         var dots = el('ol', 'st-dots'); dots.setAttribute('aria-hidden', 'true');
         round().forEach(function (id) { dots.appendChild(el('li', (S.guided[id] || '').trim() ? 'done' : '')); });
+        if (sharedStep()) dots.appendChild(el('li', weeklyAns().length ? 'done' : ''));
         box.appendChild(dots);
         var card = el('div', 'st-card st-end' + (reduce ? '' : ' in-next'));
         card.appendChild(icon('sparkles', 'st-ic'));
@@ -458,7 +511,7 @@
         }
         function upd() {
           inv.refresh();
-          var left = extended ? wordCap() - words(compose()) : null;
+          var left = extended ? wordCap() - ownWords() : null;
           room.textContent = left == null ? '' : left >= 0 ? U.endWords(left) : U.endOver(-left);
           room.classList.toggle('over', left != null && left < 0);
         }
@@ -470,8 +523,11 @@
         nav.appendChild(prev); nav.appendChild(fin); box.appendChild(nav);
         h.focus({ preventScroll: true });
       }
-      return { open: function () { before = before && view === 'guided' ? before : mark(); var r = round(), k = 0; while (k < r.length - 1 && (S.guided[r[k]] || '').trim()) k++; s.open(k); } };
+      return { open: function () { before = before && view === 'guided' ? before : mark(); var r = round(), k = 0; while (k < r.length - 1 && (S.guided[r[k]] || '').trim()) k++; s.open(k); },
+        shared: function () { if (sharedStep()) s.open(list().length - 1); } };
     })();
+    // ישר לשאלה המשותפת: בית מגיע אליה בתוך השאלות שלו, והמארגנים במסך "שאלה לשולחן השבת"
+    function openShared() { if (house) { go('guided'); guided.shared(); } else go('weekly'); }
 
     /* ---------- שאלה לשולחן השבת ---------- */
     var weekly = (function () {
@@ -480,24 +536,32 @@
         box.innerHTML = ''; backBar(box, 'חזרה', 'hub');
         var card = el('div', 'st-card wk-card');
         card.appendChild(icon('red-question-mark', 'st-ic'));
-        var h = el('h3', 'st-q wk-q', wqText()); h.tabIndex = -1; card.appendChild(h);
-        card.appendChild(el('p', 'fam-help', S.wq.own ? 'השאלה שכתבתם. היא תיכנס לעלון שלכם.' : (S.wq.q ? 'שאלה מהמאגר של אתגר השבת.' : 'שאלת השבוע' + (PAR ? ', פרשת ' + PAR : '') + ', מתוך כרטיסיות אתגר השבת.')));
+        if (extended) {
+          // עלון משותף (23.12): זו השאלה המשותפת. מחליפים אותה בבית העלון, וכאן עונים עליה
+          card.classList.add('st-shared'); card.appendChild(el('p', 'st-tag', U.shared.name));
+          var hs = el('h3', 'st-q wk-q', SH.off ? U.shared.offNote : WQ); hs.tabIndex = -1; card.appendChild(hs);
+          if (!SH.off) { card.appendChild(el('p', 'fam-help', U.shared.orgHelp)); card.appendChild(el('p', 'st-optional', U.shared.optional)); }
+          var chg = el('a', 'btn btn-outline btn-sm wk-change', U.shared.orgChange); chg.href = '#'; card.appendChild(chg);
+          if (SH.off) { box.appendChild(card); return; }
+        }
+        var h = el('h3', 'st-q wk-q', wqText()); h.tabIndex = -1; if (!extended) card.appendChild(h);
+        if (!extended) card.appendChild(el('p', 'fam-help', S.wq.own ? 'השאלה שכתבתם. היא תיכנס לעלון שלכם.' : (S.wq.q ? 'שאלה מהמאגר של אתגר השבת.' : 'שאלת השבוע' + (PAR ? ', פרשת ' + PAR : '') + ', מתוך כרטיסיות אתגר השבת.')));
         var tools = el('div', 'wk-tools'), other = btn('btn btn-outline btn-sm', 'שאלה אחרת'), own = btn('btn btn-outline btn-sm', S.wq.own ? 'חזרה לשאלה של השבוע' : 'נכתוב שאלה משלנו');
         other.addEventListener('click', function () {
           var list = [WQ].concat(C.weeklyFallback.filter(function (x) { return x !== WQ; })), k = list.indexOf(wqText());
           S.wq.q = list[(k + 1) % list.length]; if (S.wq.q === WQ) S.wq.q = ''; S.wq.own = false; changed(); draw();
         });
         own.addEventListener('click', function () { S.wq.own = !S.wq.own; S.wq.q = ''; changed(); draw(); if (S.wq.own) $('wqOwn').focus(); });
-        tools.appendChild(other); tools.appendChild(own); card.appendChild(tools);
-        if (S.wq.own) {
+        tools.appendChild(other); tools.appendChild(own); if (!extended) card.appendChild(tools);
+        if (S.wq.own && !extended) {
           var fo = el('div', 'field'), lo = el('label', '', 'השאלה שלנו'); lo.htmlFor = 'wqOwn'; var to = el('textarea'); to.id = 'wqOwn'; to.rows = 2; to.value = S.wq.q;
           to.addEventListener('input', function () { S.wq.q = to.value; h.textContent = wqText(); changed(); });
           fo.appendChild(lo); fo.appendChild(to); card.appendChild(fo);
         }
         var sw = el('label', 'wk-on'), cb = el('input'); cb.type = 'checkbox'; cb.checked = !!S.wq.on;
         cb.addEventListener('change', function () { S.wq.on = cb.checked; changed(); if (cb.checked) fun('stars', sw); });
-        sw.appendChild(cb); sw.appendChild(el('span', '', 'להכניס את השאלה לעלון שלנו, לשולחן השבת')); card.appendChild(sw);
-        var ans = el('details', 'wk-ans'); ans.open = S.weekly.some(function (w) { return (w.text || '').trim(); });
+        sw.appendChild(cb); sw.appendChild(el('span', '', 'להכניס את השאלה לעלון שלנו, לשולחן השבת')); if (!extended) card.appendChild(sw);
+        var ans = el('details', 'wk-ans'); ans.open = extended || S.weekly.some(function (w) { return (w.text || '').trim(); });
         ans.appendChild(el('summary', '', 'רוצים לענות כבר עכשיו? לא חובה, והתשובות ייכנסו לעלון'));
         if (!S.weekly.length) S.weekly.push({ name: '', text: '' });
         var list = el('div', 'wk-list');
@@ -704,7 +768,7 @@
     function send() {
       var text = compose().trim();
       if (!text && !photos.length) { ctx.fail('cErr', 'כדי לשלוח צריך לענות על שאלה אחת לפחות, לכתוב משהו או להוסיף תמונה.'); $('cErr').scrollIntoView({ block: 'center' }); return; }
-      if (overWords() > 0) { ctx.fail('cErr', 'כתבתם ' + words(text) + ' מילים, ובמדור יש מקום לעד ' + wordCap() + '. אפשר לקצר באחת התשובות, ואז לשלוח.'); $('cErr').scrollIntoView({ block: 'center' }); return; }
+      if (overWords() > 0) { ctx.fail('cErr', 'כתבתם ' + ownWords() + ' מילים, ובמדור יש מקום לעד ' + wordCap() + '. אפשר לקצר באחת התשובות, ואז לשלוח.'); $('cErr').scrollIntoView({ block: 'center' }); return; }
       if (limit() > 0) { ctx.fail('cErr', $('photoLimit').textContent); $('cErr').scrollIntoView({ block: 'center' }); return; }
       var houseMail = '';
       if (house) { houseMail = houseContact(); if (houseMail === null) return; }
@@ -732,11 +796,15 @@
     // מה שהאזור האישי צריך מכאן: לפתוח את המילוי, או ישר שאלה לשולחן השבת / ריאיון (מתפריט ההגדרות)
     return {
       start: function () { go(hasContent() ? 'hub' : house ? 'guided' : 'choose'); },
-      open: function (v) { if (v === 'free') freeBefore = mark(); go(v); },
+      open: function (v) { if (v === 'shared') { openShared(); return; } if (v === 'free') freeBefore = mark(); go(v); },
+      // השאלה המשותפת: מה היא עכשיו, ועדכון אחרי שהמארגנים בחרו אחרת בבית העלון
+      shared: function () { return SH; },
+      setShared: function (x) { setShared(x); saveDraft(); paint(); },
+      sharedAnswered: function () { return weeklyAns().length > 0; },
       has: hasContent,
       sent: function () { return !!sent; },
       parasha: PAR
     };
   }
-  window.FamilyFill = { mount: mount, weeklyQuestion: weeklyQuestion, shabbat: shabbat, parasha: function () { return C.parashot[shabbat()] || ''; } };
+  window.FamilyFill = { mount: mount, sharedList: sharedList, sharedDefault: sharedDefault, weeklyQuestion: weeklyQuestion, shabbat: shabbat, parasha: function () { return C.parashot[shabbat()] || ''; } };
 })();

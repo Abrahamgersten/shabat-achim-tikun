@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="css/base.css?v=32">
 <link rel="stylesheet" href="css/family.css?v=49">
 <link rel="stylesheet" href="css/wow.css?v=49">
-<link rel="stylesheet" href="css/fill.css?v=49">
+<link rel="stylesheet" href="css/fill.css?v=54">
 </head>
 <body class="fam">
 <a class="skip-link" href="#main">דלגו לתוכן הראשי</a>
@@ -397,13 +397,8 @@
         </div>
         <!-- עלון משותף: קודם מזמינים את המשפחות, ורק אחר כך שואלים על החלק שלכם (אברהם 20.12) -->
         <div class="done-invite" id="doneInvite" hidden>
-          <h3>עכשיו מזמינים את המשפחות</h3>
-          <p>כל משפחה שתרצו שתכתוב בעלון צריכה קישור משלה. הכנו לכם הודעת וואטסאפ שמסבירה לה הכול.</p>
-          <div class="invite-how">
-            <p class="invite-how-title" id="inviteHowTitle"></p>
-            <ol class="who-steps" id="inviteHowList"></ol>
-            <p class="invite-warn" id="inviteWarn"></p>
-          </div>
+          <h3 id="inviteDoneTitle">עכשיו מזמינים את המשפחות</h3>
+          <p id="inviteDoneLead">כל משפחה שתרצו שתכתוב בעלון צריכה קישור משלה. הכנו לכם הודעת וואטסאפ שמסבירה לה הכול.</p>
           <div class="field">
             <label for="inviteName">את מי מזמינים?</label>
             <div class="invite-row">
@@ -414,6 +409,11 @@
           </div>
           <ul class="invite-list" id="inviteList"></ul>
           <p class="fam-help" id="inviteStatus" role="status" aria-live="polite"></p>
+          <div class="invite-how">
+            <p class="invite-how-title" id="inviteHowTitle"></p>
+            <ol class="who-steps" id="inviteHowList"></ol>
+            <p class="invite-warn" id="inviteWarn"></p>
+          </div>
           <div class="done-ask-btns">
             <button class="btn btn-primary" type="button" id="inviteDone" hidden>סיימנו להזמין</button>
             <button class="btn btn-text" type="button" id="inviteLater">נזמין את המשפחות אחר כך</button>
@@ -479,7 +479,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="js/config.js?v=53"></script>
+<script src="js/config.js?v=54"></script>
 <script src="js/data.js?v=32"></script>
 <script src="js/placement.js?v=32"></script>
 <script src="js/sections.js?v=53"></script>
@@ -487,7 +487,7 @@
 <script src="js/logo_photo.js?v=50"></script>
 <script src="js/logo.js?v=50"></script>
 <script src="js/title.js?v=52"></script>
-<script src="js/wizard.js?v=53"></script>
+<script src="js/wizard.js?v=54"></script>
 <script src="js/intro.js?v=49"></script>
 </body>
 </html>

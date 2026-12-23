@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="css/base.css?v=32">
 <link rel="stylesheet" href="css/family.css?v=49">
 <link rel="stylesheet" href="css/wow.css?v=49">
-<link rel="stylesheet" href="css/fill.css?v=51">
+<link rel="stylesheet" href="css/fill.css?v=54">
 <link rel="stylesheet" href="css/fun.css?v=49">
 </head>
 <body class="fam">
@@ -67,6 +67,32 @@
 
       <!-- בית העלון (20.12): שם העלון, הפרשה, ברכה, וכפתור אחד גדול -->
       <section class="view" id="vHome" aria-labelledby="homeTitle">
+        <!-- עלון משותף (אברהם 23.12: "הקישור... צריך שיהיה בהתחלה ויופיע בצורה ברורה"): הזמנת המשפחות, לפני כל השאר.
+             הנוסחים ב-config.js (ui.inv), הקוד ב-home.js (houses) -->
+        <section class="home-card inv-card" id="hmInvite" aria-labelledby="invTitle" data-ext hidden>
+          <div class="inv-head">
+            <img src="assets/fun/houses.webp" alt="" width="72" height="72">
+            <div>
+              <h2 id="invTitle"></h2>
+              <p class="inv-lead" id="invLead"></p>
+            </div>
+          </div>
+          <ol class="inv-steps" id="invSteps"></ol>
+          <div class="inv-field">
+            <label for="invName" id="invLabel"></label>
+            <div class="invite-row">
+              <input id="invName" type="text" maxlength="40" autocomplete="off" aria-describedby="invErr">
+              <button class="btn btn-primary" type="button" id="invAdd"></button>
+            </div>
+            <p class="field-error" id="invErr" hidden></p>
+          </div>
+          <p class="inv-status" id="invStatus" role="status" aria-live="polite"></p>
+          <details class="inv-more" id="invMore" hidden>
+            <summary id="invMoreSum"></summary>
+            <ul class="invite-list" id="invList"></ul>
+          </details>
+          <p class="inv-foot"><span id="invWarn"></span> <a class="btn-text" href="#houses" id="invManage"></a></p>
+        </section>
         <div class="hm-hero">
           <div class="hm-top">
             <img id="famLogo" alt="" hidden>
@@ -82,12 +108,55 @@
           <a class="btn btn-outline hm-latest" id="hmLatest" target="_blank" rel="noopener" hidden></a>
           <img class="hm-art" src="assets/fun/newspaper.webp" alt="" width="192" height="192">
         </div>
+        <!-- השאלה המשותפת של השבוע בעלון משותף (אברהם 23.12). המארגנים בוחרים אותה כאן; משפחה מוזמנת רואה אותה ועונה אם בא לה.
+             הנוסחים ב-config.js (ui.shared), הקוד ב-home.js (sharedCard, sharedHouse) -->
+        <section class="home-card sq-card" id="hmShared" aria-labelledby="sqTitle" hidden>
+          <div class="sq-head">
+            <img src="assets/fun/red-question-mark.webp" alt="" width="56" height="56">
+            <div>
+              <h2 id="sqTitle"></h2>
+              <p class="sq-q" id="sqNow"></p>
+            </div>
+          </div>
+          <p class="sq-lead" id="sqLead"></p>
+          <p class="st-optional" id="sqFree"></p>
+          <div class="sq-org" id="sqOrg" hidden>
+            <p class="fam-help" id="sqAuto" hidden></p>
+            <div class="field">
+              <label for="sqSel" id="sqSelLabel"></label>
+              <select id="sqSel" aria-describedby="sqStatus"></select>
+            </div>
+            <div class="field" id="sqOwnBox" hidden>
+              <label for="sqOwn" id="sqOwnLabel"></label>
+              <textarea id="sqOwn" rows="2" maxlength="200" aria-describedby="sqOwnHelp sqErr"></textarea>
+              <p class="fam-help" id="sqOwnHelp"></p>
+              <div class="home-actions"><button class="btn btn-primary" type="button" id="sqSave"></button></div>
+            </div>
+            <p class="field-error" id="sqErr" role="alert" hidden></p>
+            <p class="inv-status" id="sqStatus" role="status" aria-live="polite"></p>
+          </div>
+          <div class="home-actions" id="sqHouse" hidden><a class="btn btn-navy" href="#shared" id="sqGo"></a></div>
+        </section>
         <ul class="hm-tiles" id="hmTiles">
           <li><a class="hm-tile" href="#archive"><img src="assets/fun/newspaper.webp" alt="" width="56" height="56"><span class="hm-tile-t"><span class="hm-tile-name">הגיליונות הקודמים</span><span class="hm-tile-text" id="tArchive"></span></span></a></li>
           <li data-ext hidden><a class="hm-tile" href="#houses"><img src="assets/fun/houses.webp" alt="" width="56" height="56"><span class="hm-tile-t"><span class="hm-tile-name">ניהול המשפחות</span><span class="hm-tile-text" id="tHouses"></span></span></a></li>
           <li><a class="hm-tile" href="#change"><img src="assets/fun/memo.webp" alt="" width="56" height="56"><span class="hm-tile-t"><span class="hm-tile-name">לשנות משהו בעלון</span><span class="hm-tile-text">כותבים במילים שלכם, ואנחנו מתקנים</span></span></a></li>
           <li><a class="hm-tile" href="#settings"><img src="assets/fun/gear.webp" alt="" width="56" height="56"><span class="hm-tile-t"><span class="hm-tile-name">ההגדרות של העלון</span><span class="hm-tile-text">עיצוב, מדורים, שאלה לשולחן השבת וצלילים</span></span></a></li>
         </ul>
+        <!-- משפחה מוזמנת יכולה להשאיר מייל כבר כאן, גם בלי לשלוח תכנים (אברהם 23.12: "וזה לא חובה") -->
+        <section class="home-card house-mail hm-mail" id="hmMail" aria-labelledby="hmMailTitle" hidden>
+          <h2 id="hmMailTitle"></h2>
+          <div class="field">
+            <label for="hmEmail">כתובת מייל <span class="opt">(לא חובה)</span></label>
+            <input id="hmEmail" type="email" autocomplete="email" dir="ltr" aria-describedby="hmEmailHelp hmEmailErr">
+            <p class="fam-help" id="hmEmailHelp"></p>
+            <p class="field-error" id="hmEmailErr" hidden></p>
+          </div>
+          <label class="fam-check" for="hmConsent"><input id="hmConsent" type="checkbox" aria-describedby="hmConsentErr"> <span><span id="hmConsentText"></span></span></label>
+          <p class="field-error" id="hmConsentErr" hidden></p>
+          <div class="home-actions"><button class="btn btn-navy" type="button" id="hmMailSave"></button></div>
+          <p class="inv-status" id="hmMailStatus" role="status" aria-live="polite"></p>
+        </section>
         <!-- רעיון קטן להורים, אחר בכל שבוע (21.12, חוות הדעת של GPT); הרעיונות ב-config.js: PARENT_IDEAS -->
         <div class="hm-idea" id="hmIdea" hidden>
           <img src="assets/fun/light-bulb.webp" alt="" width="40" height="40">
@@ -330,7 +399,7 @@
 <!-- דף הריאיון להדפסה: מתמלא רק כשלוחצים "הדפסת דף הריאיון" -->
 <div id="printSheet" class="print-sheet"></div>
 
-<script src="js/config.js?v=53"></script>
+<script src="js/config.js?v=54"></script>
 <script src="js/data.js?v=32"></script>
 <script src="js/placement.js?v=32"></script>
 <script src="js/sections.js?v=53"></script>
@@ -339,7 +408,7 @@
 <script src="js/logo.js?v=50"></script>
 <script src="js/title.js?v=52"></script>
 <script src="js/fun.js?v=36"></script>
-<script src="js/fill.js?v=51"></script>
-<script src="js/home.js?v=53"></script>
+<script src="js/fill.js?v=54"></script>
+<script src="js/home.js?v=54"></script>
 </body>
 </html>

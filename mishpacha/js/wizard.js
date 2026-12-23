@@ -510,6 +510,10 @@
   function invites(token, group, from) {
     var list = [];
     $('doneInvite').hidden = false; $('doneAsk').hidden = true;
+    // 23.12 (אברהם: "צריך שיהיה בהתחלה ויופיע בצורה ברורה"): ההזמנה באה מיד אחרי "סיימתם", לפני ההסבר מתי העלון מגיע
+    $('inviteDoneTitle').textContent = C.ui.inviteDoneTitle; $('inviteDoneLead').textContent = C.ui.inviteDoneLead;
+    var when = document.querySelector('.fam-done .done-when');
+    if (when) $('doneInvite').parentNode.insertBefore(when, $('doneInvite').nextSibling);
     // ההדרכה למי שמזמין (אברהם 21.12: "הדרכה מדוקדקת איך זה הולך לעבוד ואיזה קישור בדיוק לשלוח")
     $('inviteHowTitle').textContent = C.inviteHowTitle;
     var how = $('inviteHowList'); how.innerHTML = '';

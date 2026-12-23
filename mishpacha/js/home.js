@@ -53,15 +53,15 @@
     extended = fam.track === 'extended';
     if (j.logo) { $('famLogo').src = j.logo; $('famLogo').alt = 'הלוגו של משפחת ' + fam.lastName; $('famLogo').hidden = false; }
     document.title = (house ? 'בית ' + house.name : 'משפחת ' + fam.lastName) + ' - העלון המשפחתי';
-    content(j.week, j.room);
+    content(j.week, j.room, j);
     if (!house) {
       $('hdTools').hidden = false;
       each('[data-ext]', function (n) { n.hidden = !extended; });
       each('[data-iv]', function (n) { n.hidden = !showInterviews; });
       gear(); sound(); sections(); design(); change(); archive(j.archive || []);
-      if (extended) houses(fam.households || [], j.houses, j.off);
+      if (extended) { houses(fam.households || [], j.houses, j.off); sharedCard(); }
     } else {
-      $('hmTiles').hidden = true;
+      $('hmTiles').hidden = true; sharedHouse(); houseMail();
       // בית בעלון משותף רואה את העלון האחרון מהקישור שלו (20.12), כי המייל עם העלון מגיע רק למארגן
       if (j.latest && j.latest.url) { $('hmLatest').href = j.latest.url; $('hmLatest').textContent = U.houseLatest; $('hmLatest').hidden = false; }
     }
@@ -79,7 +79,7 @@
   /* ---------- המסכים: כל מסך בכתובת משלו ---------- */
   var VIEWS = ['vHome', 'p-content', 'p-houses', 'p-sections', 'p-design', 'p-archive', 'p-change', 'vSettings'];
   var ROUTES = { '': 'vHome', make: 'p-content', content: 'p-content', edit: 'p-content', table: 'p-content', interview: 'p-content',
-    houses: 'p-houses', sections: 'p-sections', design: 'p-design', archive: 'p-archive', change: 'p-change', settings: 'vSettings' };
+    shared: 'p-content', houses: 'p-houses', sections: 'p-sections', design: 'p-design', archive: 'p-archive', change: 'p-change', settings: 'vSettings' };
   function route(first) {
     var h = location.hash.replace(/^#/, ''), v = ROUTES[h];
     if (v === undefined) { if (!first) return; v = 'vHome'; }          // #main ועוגנים אחרים לא מחליפים מסך
@@ -91,7 +91,7 @@
     if (v === 'vHome') homeText();
     if (v === 'p-content') {
       $('cOk').hidden = true;
-      if (h === 'table') fill.open('weekly'); else if (h === 'interview') fill.open('interview'); else fill.start();
+      if (h === 'table') fill.open('weekly'); else if (h === 'shared') fill.open('shared'); else if (h === 'interview') fill.open('interview'); else fill.start();
       return;                                                           // המילוי ממקד בעצמו את השאלה
     }
     if (v === 'p-design' && design.open) design.open();
@@ -110,6 +110,7 @@
       $('hmLead').textContent = U.houseInvite(fam.lastName || '', par, fam.group); $('hmLead').hidden = false;
       $('goMake').textContent = sent ? U.houseEdit : U.houseCta;
       $('hmState').textContent = sent ? U.houseStateSent : '';
+      $('sqGo').textContent = fill.sharedAnswered() ? U.shared.houseEdit : U.shared.houseGo;
     } else {
       $('homeTitle').textContent = U.invite(fam.lastName || '');
       $('goMake').textContent = sent ? U.ctaEdit(par) : U.cta(par);
@@ -173,13 +174,13 @@
       img.src = url;
     });
   }
-  function content(week, room) {
+  function content(week, room, j) {
     $('contentWhere').textContent = fam.contentTargetName
       ? 'לא חובה: גם בלי זה תקבלו עלון מלא מהמדורים שבחרתם. אם תוסיפו, התכנים ייכנסו לעלון במקום המדור "' + fam.contentTargetName + '".'
       : 'לא חובה: גם בלי זה תקבלו עלון מלא מהמדורים שבחרתם. אם תוסיפו, התכנים ייכנסו לעלון במדור משלכם.';
     // עלון משותף (22.12): כמה מקום יש לבית הזה, אחרי מה שהבתים האחרים שלחו השבוע (השרת, weekRoom)
     if (room && room.units && (house || extended)) $('contentWhere').textContent = U.roomShared(room);
-    fill = window.FamilyFill.mount({ fam: fam, house: house, token: token, week: week, room: room, post: post, submit: submit, fail: fail, resize: resize });
+    fill = window.FamilyFill.mount({ fam: fam, house: house, token: token, week: week, room: room, shared: j && j.shared, seed: j && j.seed, post: post, submit: submit, fail: fail, resize: resize });
   }
 
   /* ---------- הבתים במשפחה המורחבת: קישור לכל בית, ומה נכנס לעלון (20.12) ---------- */
@@ -195,8 +196,49 @@
       housesInfo.n = list.length;
       housesInfo.sent = list.filter(function (h) { return status[h.id]; }).length;
     }
+    /* הזמנת המשפחות בראש בית העלון (אברהם 23.12): שם -> קישור -> כפתור וואטסאפ עם ההודעה המוכנה (C.inviteText).
+       אותה רשימה כמו במסך "המשפחות שכותבות בעלון", ושניהם מתעדכנים יחד. */
+    var I = U.inv, fresh = '';
+    function invite(h) { return C.inviteText(fam.group, link(h), fam.lastName ? 'משפחת ' + fam.lastName : ''); }
+    $('invLead').textContent = I.lead; $('invLabel').textContent = I.label; $('invName').placeholder = I.placeholder(fam.group);
+    $('invAdd').textContent = I.add; $('invWarn').textContent = I.warn; $('invManage').textContent = I.manage;
+    I.steps.forEach(function (t) { $('invSteps').appendChild(el('li', '', t)); });
+    function drawTop() {
+      var n = list.length, ul = $('invList'); ul.innerHTML = '';
+      $('invTitle').textContent = n ? I.title(n) : I.title0;
+      $('invLead').hidden = !!n; $('invSteps').hidden = !!n;         // אחרי ההזמנה הראשונה הכרטיס מתקצר
+      $('invMore').hidden = !n; $('invMoreSum').textContent = I.listTitle(n);
+      if (n <= 3 || fresh) $('invMore').open = true;
+      list.slice().reverse().forEach(function (h) {                  // האחרונה שהוזמנה ראשונה, מיד מתחת לשדה
+        var li = el('li', 'invite-item' + (h.id === fresh ? ' is-new' : '')), acts = el('div', 'invite-acts');
+        li.appendChild(el('strong', 'invite-name', h.name));
+        var wa = el('a', 'btn btn-navy btn-sm', I.wa); wa.target = '_blank'; wa.rel = 'noopener';
+        wa.href = 'https://wa.me/?text=' + encodeURIComponent(invite(h)); wa.setAttribute('aria-label', I.wa + ' אל ' + h.name);
+        var cp = el('button', 'btn btn-outline btn-sm', I.copy); cp.type = 'button'; cp.setAttribute('aria-label', I.copy + ' אל ' + h.name);
+        cp.addEventListener('click', function () {
+          var ok = function () { $('invStatus').textContent = I.copied(h.name); }, no = function () { $('invStatus').textContent = I.copyFail; };
+          if (navigator.clipboard) navigator.clipboard.writeText(invite(h)).then(ok, no); else no();
+        });
+        acts.appendChild(wa); acts.appendChild(cp); li.appendChild(acts); ul.appendChild(li);
+      });
+    }
+    $('invAdd').addEventListener('click', function () {
+      var name = $('invName').value.trim(), err = $('invErr'), b = $('invAdd'); err.hidden = true;
+      function bad(t) { err.textContent = t; err.hidden = false; $('invName').focus(); }
+      if (!name) { bad(I.errName); return; }
+      if (list.some(function (h) { return h.name === name; })) { bad(I.errSame); return; }
+      b.disabled = true; b.textContent = I.adding; $('invStatus').textContent = '';
+      call('household_add', { name: name }).then(function (j) {
+        list = j.households || []; fam.households = list;
+        var mine = list.filter(function (h) { return h.name === name; })[0]; fresh = mine ? mine.id : '';
+        $('invName').value = ''; draw(); homeText(); $('invStatus').textContent = I.ready(name);
+        var a = $('invList').querySelector('.invite-item a'); if (a) a.focus();
+      }).catch(function (e) { bad(String(e.message) === 'max' ? I.errMax : I.errFail); })
+        .then(function () { b.disabled = false; b.textContent = I.add; });
+    });
+    $('invName').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); $('invAdd').click(); } });
     function draw() {
-      var ul = $('houses'); ul.innerHTML = ''; $('housesEmpty').hidden = !!list.length; count();
+      var ul = $('houses'); ul.innerHTML = ''; $('housesEmpty').hidden = !!list.length; count(); drawTop();
       list.forEach(function (h) {
         var li = el('li', 'hs-row'), head = el('div', 'hs-head'), st = status[h.id];
         head.appendChild(el('strong', '', h.name));
@@ -260,6 +302,72 @@
         .then(function () { b.disabled = false; });
     });
     draw();
+  }
+
+  /* ---------- השאלה המשותפת של השבוע (אברהם 23.12) ---------- */
+  // המארגנים: רשימה נפתחת של השאלות (מ-config.js, דרך FamilyFill.sharedList), שאלה משלהם, או שבוע בלי שאלה.
+  // בלי בחירה: השאלה האקראית של השבוע. הבחירה נשמרת בשרת (shared_question), וכל משפחה רואה אותה בקישור שלה.
+  function sharedCard() {
+    var X = U.shared, list = window.FamilyFill.sharedList(), sel = $('sqSel');
+    $('hmShared').hidden = false; $('sqOrg').hidden = false;
+    $('sqTitle').textContent = X.name; $('sqLead').textContent = X.lead; $('sqFree').textContent = X.free; $('sqAuto').textContent = X.auto;
+    $('sqSelLabel').textContent = X.pick; $('sqOwnLabel').textContent = X.ownLabel; $('sqOwnHelp').textContent = X.ownHelp; $('sqSave').textContent = X.ownSave;
+    function opt(v, t) { var o = el('option', '', t); o.value = v; sel.appendChild(o); }
+    list.forEach(function (q, i) { opt('q' + i, q); });
+    opt('own', X.own); opt('off', X.off);
+    function paint() {
+      var sh = fill.shared(), k = list.indexOf(sh.q);
+      $('sqNow').textContent = sh.off ? X.offNote : sh.q; $('sqAuto').hidden = !sh.auto;
+      sel.value = sh.off ? 'off' : sh.own || k < 0 ? 'own' : 'q' + k;
+      $('sqOwnBox').hidden = sel.value !== 'own'; if (sel.value === 'own') $('sqOwn').value = sh.q;
+    }
+    function save(mode, q) {
+      sel.disabled = true; $('sqSave').disabled = true; $('sqErr').hidden = true; $('sqStatus').textContent = X.saving;
+      call('shared_question', { mode: mode, q: q }).then(function (j) {
+        fill.setShared(j.shared || null); paint(); $('sqStatus').textContent = mode === 'off' ? X.savedOff : X.saved;
+      }).catch(function () { paint(); $('sqStatus').textContent = ''; $('sqErr').textContent = X.err; $('sqErr').hidden = false; })
+        .then(function () { sel.disabled = false; $('sqSave').disabled = false; });
+    }
+    sel.addEventListener('change', function () {
+      $('sqErr').hidden = true; $('sqStatus').textContent = '';
+      if (sel.value === 'own') { $('sqOwnBox').hidden = false; if (!fill.shared().own) $('sqOwn').value = ''; $('sqOwn').focus(); return; }
+      $('sqOwnBox').hidden = true;
+      if (sel.value === 'off') save('off', ''); else save('list', list[Number(sel.value.slice(1))]);
+    });
+    $('sqSave').addEventListener('click', function () {
+      var t = $('sqOwn').value.replace(/\s+/g, ' ').trim();
+      if (t.length < 3) { $('sqErr').textContent = X.ownErr; $('sqErr').hidden = false; $('sqOwn').focus(); return; }
+      save('own', t);
+    });
+    paint();
+  }
+  // משפחה מוזמנת: רואה את השאלה כבר בדף הראשון שלה, עם ההדגשה שלא חובה לענות
+  function sharedHouse() {
+    var X = U.shared, sh = fill.shared();
+    if (!sh || sh.off || !sh.q) return;
+    $('hmShared').hidden = false; $('sqHouse').hidden = false;
+    $('sqTitle').textContent = X.tag; $('sqNow').textContent = sh.q; $('sqLead').textContent = X.help; $('sqFree').textContent = X.optional;
+  }
+
+  /* ---------- משפחה מוזמנת משאירה מייל, אם היא רוצה (אברהם 23.12: "וזה לא חובה") ---------- */
+  function houseMail() {
+    var RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    $('hmMail').hidden = false; $('hmMailTitle').textContent = U.houseMailTitle; $('hmEmailHelp').textContent = U.houseMailHelp;
+    $('hmConsentText').textContent = C.HOUSE_CONSENT; $('hmMailSave').textContent = U.houseMailSave;
+    $('hmEmail').value = house.email || ''; $('hmConsent').checked = !!house.consent;
+    function clear() { $('hmEmailErr').hidden = true; $('hmConsentErr').hidden = true; $('hmMailStatus').textContent = ''; $('hmEmail').removeAttribute('aria-invalid'); }
+    $('hmEmail').addEventListener('input', clear); $('hmConsent').addEventListener('change', clear);
+    $('hmMailSave').addEventListener('click', function () {
+      var em = $('hmEmail').value.trim(), b = $('hmMailSave'); clear();
+      if (!em || !RE.test(em)) { $('hmEmailErr').textContent = em ? U.houseMailErr : U.houseMailEmpty; $('hmEmailErr').hidden = false; $('hmEmail').setAttribute('aria-invalid', 'true'); $('hmEmail').focus(); return; }
+      if (!$('hmConsent').checked) { $('hmConsentErr').textContent = U.houseConsentErr; $('hmConsentErr').hidden = false; $('hmConsent').focus(); return; }
+      b.disabled = true;
+      call('household_mail', { email: em, consent: '1', consentText: C.HOUSE_CONSENT }).then(function () {
+        house.email = em; house.consent = true; $('hEmail').value = em; $('hConsent').checked = true;
+        $('hmMailStatus').textContent = U.houseMailSaved(em);
+      }).catch(function () { $('hmEmailErr').textContent = U.houseMailFail; $('hmEmailErr').hidden = false; })
+        .then(function () { b.disabled = false; });
+    });
   }
 
   /* ---------- החלפת מדורים: נשמר, והעלון נבנה מחדש לבד (20.12) ---------- */
