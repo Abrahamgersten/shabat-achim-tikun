@@ -904,6 +904,7 @@
       function hi() {
         var card = el('div', 'st-card jr-hi' + (reduce ? '' : ' in-next'));
         card.appendChild(icon('newspaper', 'jr-hi-ic'));
+        card.appendChild(el('p', 'jr-fun', J.hiFun));
         card.appendChild(el('p', 'jr-tag', J.hiTag));
         card.appendChild(title(J.hiTitle, 'cw-title'));
         card.appendChild(el('p', 'cw-lead', house ? J.hiHouse(fam.lastName || '', fam.group) : J.hiText));
