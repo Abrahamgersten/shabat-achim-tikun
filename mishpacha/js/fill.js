@@ -47,13 +47,48 @@
     return C.qbank.filter(function (g) { return g.qs.indexOf(q) >= 0; })[0] || { id: 'own', name: 'שאלה משלכם', head: 'השאלה שלכם לשבוע הזה', icon: 'speech-balloon' };
   }
 
+  function tint(node, id) { var c = C.catColor(id); node.style.setProperty('--c', c[0]); node.style.setProperty('--cbg', c[1]); return node; }
+  /* בחירת שאלה מהרשימה (אברהם 25.12: "הרשימה הנפתחת של השאלות נראית על הפנים"): קודם בוחרים נושא, כל נושא בצבע שלו,
+     ואז רואים רק את השאלות שלו, כל שאלה ככפתור. cur = השאלה של עכשיו, onPick(q) = מה שנבחר. */
+  function questionPicker(cur, onPick) {
+    var J = U.jr, wrap = el('div', 'qp'), open = Math.max(0, C.qbank.map(function (g) { return g.qs.indexOf(cur) >= 0; }).indexOf(true));
+    function draw(focusList) {
+      wrap.innerHTML = '';
+      wrap.appendChild(el('p', 'qp-h', J.qPickLabel));
+      var cats = el('div', 'qp-cats'); cats.setAttribute('role', 'group'); cats.setAttribute('aria-label', J.qPickLabel);
+      C.qbank.forEach(function (g, gi) {
+        var b = btn('qp-cat'); tint(b, g.id); b.setAttribute('aria-pressed', gi === open ? 'true' : 'false');
+        b.appendChild(icon(g.icon, 'qp-cat-ic')); b.appendChild(el('span', 'qp-cat-name', g.name));
+        b.addEventListener('click', function () { open = gi; draw(true); });
+        cats.appendChild(b);
+      });
+      wrap.appendChild(cats);
+      var g0 = C.qbank[open], list = el('div', 'qp-list'); tint(list, g0.id);
+      var h = el('p', 'qp-list-h', J.qPickQs(g0.name)); h.tabIndex = -1; list.appendChild(h);
+      var ul = el('ul', 'qp-qs');
+      g0.qs.forEach(function (q) {
+        var li = el('li'), b = btn('qp-q' + (q === cur ? ' is-now' : ''));
+        b.appendChild(el('span', 'qp-q-t', q));
+        if (q === cur) b.appendChild(el('span', 'qp-q-now', J.qPickNow));
+        b.addEventListener('click', function () { onPick(q); });
+        li.appendChild(b); ul.appendChild(li);
+      });
+      list.appendChild(ul); wrap.appendChild(list);
+      if (focusList) { h.focus({ preventScroll: true }); list.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); }
+    }
+    draw(false);
+    return wrap;
+  }
+
   function mount(ctx) {
     var fam = ctx.fam, house = ctx.house, extended = !!house || fam.track === 'extended';
     var POOL = extended ? C.guidedHouse : C.guided;
     var showInterviews = !house && (C.INTERVIEWS_LIVE || /[?&]preview=1/.test(location.search));
     // עלון משותף (22.12): המקום של הבית הזה מהשרת (weekRoom). מילה = יחידה, תמונה = R.photo יחידות.
     var R = extended && ctx.room && ctx.room.units ? ctx.room : null;
-    function wordCap() { return R ? Math.max(0, R.units - R.photo * photos.length) : extended ? C.HOUSE_MAX_WORDS : 0; }
+    // 25.12 (אברהם: "המלל שמצורף זה רק המלל שמצורף לתמונות... אם בוחרים להוסיף מלל, כבר בעיצוב אתה תדע איך להסתדר"):
+    // התמונות והמילים לא מתקזזות יותר זו מול זו. לכל אחת המקום שלה, והעימוד מסתדר עם מה שנשלח.
+    function wordCap() { return R ? R.units : extended ? C.HOUSE_MAX_WORDS : 0; }
     var DRAFT = 'fam-leaflet:draft:' + ctx.token.slice(-10);
     var S, photos = [], sent = null, seq = 0, view = '', shown = {}, now = {}, painted = false, cheer = '';
     var PAR = C.parashot[shabbat()] || '';
@@ -75,6 +110,14 @@
        כשהמרואיין שולח (או מתקן), התשובות שלו נכנסות לריאיון של המשפחה, ומכאן הכול כמו ריאיון שהמשפחה הקלידה. */
     // ctx.ivOn: השרת מכיר קישורים לריאיון (מחזיר את השדה iv). בלי זה מסך הריאיון נשאר כמו שהיה, עם "מתחילים לשאול" בלבד
     var IV = showInterviews && ctx.iv || null, ivFresh = false, ivOn = !!ctx.ivOn;
+    /* אירוע משפחתי של השבוע (אברהם 25.12): EV = { kind, name, custom } מהשרת. evOn = השרת מכיר אירועים, ומי שגולש השיק את העלון.
+       משפחה אחת: רשימת השאלות של האירוע במקום שאלת השבוע (S.guided.ev1..ev8). עלון משותף: השאלה הראשונה היא השאלה
+       המשותפת של השבוע (השרת קובע אותה), והשנייה נשמרת ב-S.guided.ev2 ונכתבת בעלון עם כותרת קצרה. */
+    var EV = ctx.event || null, evOn = !!ctx.eventOn && !house;
+    function evText() { return EV ? C.eventText(EV) : null; }
+    function evQs() { return EV ? C.eventQs(EV, extended) : []; }
+    function evAnswered() { return evQs().filter(function (q) { return (!extended || q.id !== 'ev1') && (S.guided[q.id] || '').trim(); }); }
+    function isEv(id) { return /^ev\d+$/.test(id); }
     function isIvPhoto(p) { return /\/iv\//.test(p.path || ''); }
     function ivWho(x) { x = x || S.interview || {}; return ((x.rel ? x.rel + ' ' : '') + (x.name || '')).trim(); }
     function linked() { return !!(IV && S.interview && S.interview.link === IV.id); }
@@ -98,7 +141,7 @@
     function photoGone(p) { if (isIvPhoto(p) && S.interview) { S.interview.photoOff = p.path; saveDraft(); } }
 
     /* ---------- השאלות: מאגר, סבב של השבוע, ניסוחים ---------- */
-    function qById(id) { return POOL.filter(function (q) { return q.id === id; })[0] || (S.gq[id] ? { id: id, q: S.gq[id] } : null); }
+    function qById(id) { if (isEv(id)) return evQs().filter(function (q) { return q.id === id; })[0] || null; return POOL.filter(function (q) { return q.id === id; })[0] || (S.gq[id] ? { id: id, q: S.gq[id] } : null); }
     function qText(q) { var k = S.alt[q.id] || 0; return k && q.alts ? q.alts[k - 1] : q.q; }
     // הסבב של השבוע: השאלה הקבועה ראשונה, ואחריה שאלות שמתחלפות משבוע לשבוע (כך משפחה לא רואה כל שבוע אותן שאלות)
     function makeRound() {
@@ -145,7 +188,8 @@
     // סדר השאלות בעלון: לפי המאגר, ואחריהן שאלות שנשלחו בשבוע שעבר בניסוח שכבר לא במאגר
     function orderedIds() {
       var ids = POOL.map(function (q) { return q.id; });
-      return ids.concat(Object.keys(S.guided).filter(function (id) { return ids.indexOf(id) < 0; }));
+      var evs = Object.keys(S.guided).filter(isEv).sort(function (a, b) { return a.slice(2) - b.slice(2); });
+      return evs.concat(ids, Object.keys(S.guided).filter(function (id) { return ids.indexOf(id) < 0 && !isEv(id); }));
     }
     function weeklyAns() { return SH && SH.off ? [] : S.weekly.filter(function (w) { return (w.text || '').trim(); }); }
     function weeklyOn() { return (!extended && S.wq.on) || weeklyAns().length > 0; }
@@ -155,6 +199,7 @@
       var L = [];
       orderedIds().forEach(function (id) {
         var a = (S.guided[id] || '').trim(), q = qById(id); if (!a || !q) return;
+        if (isEv(id) && extended) { if (id !== 'ev1') L.push(q.s + ': ' + a.replace(/\s*\n+\s*/g, ' ')); return; }
         if (!extended) L.push(heading(qText(q)));
         a.split(/\n+/).forEach(function (p) { if (p.trim()) L.push(p.trim()); });
       });
@@ -169,6 +214,7 @@
       var sk = S.interview && sketchOf(S.interview.sketch);
       return {
         v: 2, shabbat: shabbat(), parasha: PAR, label: house ? (S.label || '').trim() : '',
+        event: EV && evText() ? { kind: EV.kind, name: EV.name, custom: EV.custom || '', full: evText().full } : null,
         guided: orderedIds().filter(function (id) { return (S.guided[id] || '').trim() && qById(id); }).map(function (id) { return { id: id, q: qText(qById(id)), a: S.guided[id].trim() }; }),
         weekly: { q: wqText(), on: extended ? !SH.off : weeklyOn(), own: extended ? SH.own : !!S.wq.own, shared: extended, answers: weeklyAns().map(function (w) { return { name: (w.name || '').trim(), text: w.text.trim() }; }) },
         interview: sk && interviewLines().length ? { sketch: sk.id, sketchName: sk.name, legend: !!sk.legend, name: (S.interview.name || '').trim(), rel: S.interview.rel || '', by: (S.interview.by || '').trim(),
@@ -177,9 +223,9 @@
     }
     function hasContent() { return !!(compose().trim() || photos.length); }
     function maxPhotos() {
-      var w = ownWords();
-      if (R) return Math.max(0, Math.min(R.photos, Math.floor((R.units - w) / R.photo)));
-      var m = C.photoLimit(w); return extended ? Math.min(m, C.HOUSE_MAX_PHOTOS) : m;
+      // 25.12 (אברהם: "גם כשיש כמה משפחות... לכל משפחה לצרף לפחות כ-4-5 תמונות"): עד 3 בתים 5 תמונות לבית, ומעבר לזה 4
+      if (extended) return Math.max(R ? R.photos : 0, R && R.houses > 3 ? C.HOUSE_PHOTOS_MANY : C.HOUSE_MAX_PHOTOS);
+      return C.MAX_PHOTOS_PER_WEEK;
     }
     function overWords() { return extended ? ownWords() - wordCap() : 0; }
 
@@ -253,6 +299,10 @@
       var any = false;
       orderedIds().forEach(function (id) {
         var a = (S.guided[id] || '').trim(), q = qById(id); if (!a || !q) return; any = true;
+        if (isEv(id) && extended) {
+          // השאלה השנייה של האירוע בעלון משותף: שורה אחת עם כותרת קצרה, כמו ב-compose
+          if (id === 'ev1') return; var be = block('g:' + id), pe = el('p', 'sh-a'); pe.appendChild(el('strong', '', q.s + ': ')); pe.appendChild(document.createTextNode(a.replace(/\s*\n+\s*/g, ' '))); be.appendChild(pe); sh.appendChild(be); return;
+        }
         var b = block('g:' + id); if (!extended) b.appendChild(el('p', 'sh-q', qText(q))); b.appendChild(el('p', 'sh-a', a)); sh.appendChild(b);
       });
       if (S.free.trim()) { any = true; var f = block('free'); f.appendChild(el('p', 'sh-a', S.free.trim())); sh.appendChild(f); }
@@ -626,18 +676,21 @@
     })();
 
     /* ---------- ריאיון משפחתי ---------- */
+    function ivSuggest() { return C.interviews[((weekNo() % C.interviews.length) + C.interviews.length) % C.interviews.length]; }
     var interview = (function () {
       var box = $('fInterview'), before = null;
       function note() { return el('p', 'fam-help iv-draft', 'מה שתכתבו נשמר במכשיר הזה כטיוטה, ואפשר לחזור לריאיון מתי שרוצים.'); }
       function pick() {
         box.innerHTML = ''; backBar(box, 'חזרה', 'hub');
-        var h = el('h3', 'st-q', 'את מי מראיינים, ועל מה?'); h.tabIndex = -1; box.appendChild(h);
-        box.appendChild(el('p', 'fam-help', 'בוחרים סקיצה, והשאלות מוכנות. הילדים שואלים, מישהו כותב, והריאיון נכנס לעלון. לא חובה.'));
-        var g = el('div', 'iv-grid');
-        C.interviews.forEach(function (sk) {
-          var b = btn('iv-card' + (S.interview && S.interview.sketch === sk.id ? ' is-selected' : ''));
+        var X = U.ivPick, h = el('h3', 'st-q', X.title); h.tabIndex = -1; box.appendChild(h);
+        box.appendChild(el('p', 'fam-help', X.lead));
+        var g = el('div', 'iv-grid'), wk = ivSuggest(), tones = ['memories', 'us', 'adventure', 'ideas', 'fun', 'values', 'inventions', 'choices'];
+        C.interviews.forEach(function (sk, k) {
+          var b = btn('iv-card' + (S.interview && S.interview.sketch === sk.id ? ' is-selected' : '')); tint(b, tones[k % tones.length]);
+          if (sk.id === wk.id) b.appendChild(el('span', 'iv-week', X.week));
           b.appendChild(el('span', 'iv-name', sk.name)); b.appendChild(el('span', 'iv-who', sk.who));
-          b.appendChild(el('span', 'iv-taste', sk.legend ? 'שלושה סיפורים, והקוראים מנחשים' : 'למשל: ' + sk.q[0]));
+          b.appendChild(el('span', 'iv-taste', sk.legend ? X.legend : X.taste + sk.q[0]));
+          b.appendChild(el('span', 'iv-count', X.count(sk.q.length)));
           b.addEventListener('click', function () {
             if (linked() && S.interview.sketch !== sk.id) unlink();      // סקיצה אחרת = ריאיון אחר, והקישור הקודם מתבטל
             if (!S.interview || S.interview.sketch !== sk.id) S.interview = { sketch: sk.id, name: S.interview ? S.interview.name : '', rel: S.interview ? S.interview.rel : '', by: S.interview ? S.interview.by : '', a: [], legendFalse: 0 };
@@ -789,11 +842,10 @@
     /* ---------- כתיבה חופשית ותמונות (כמו שהיה, ועכשיו גם החלפת תמונה) ---------- */
     function limit() {
       var MAX = maxPhotos(), w = words(compose()), over = photos.length - MAX, t;
-      if (over > 0) t = 'עם הטקסט שכתבתם יש במדור מקום ל-' + count(MAX) + ', והוספתם ' + photos.length + '. כדי לשלוח צריך להסיר ' + count(over) + ' או לקצר את הטקסט.';
-      else if (!photos.length) t = w ? 'עם הטקסט שכתבתם יש במדור מקום ל-' + count(MAX) + '. ככל שהטקסט קצר יותר, נכנסות יותר תמונות.'
-        : 'בלי טקסט אפשר לשלוח עד ' + count(MAX) + '. ככל שכותבים יותר טקסט, נשאר מקום לפחות תמונות.';
+      if (over > 0) t = 'בעלון יש מקום ל-' + count(MAX) + ', והוספתם ' + photos.length + '. כדי לשלוח צריך להסיר ' + count(over) + '.';
+      else if (!photos.length) t = 'אפשר לשלוח עד ' + count(MAX) + '.';
       else if (over < 0) t = 'הוספתם ' + count(photos.length) + '. אפשר להוסיף עוד ' + count(-over) + '.';
-      else t = 'הוספתם ' + count(photos.length) + ', וזה המספר שנכנס במדור עם הטקסט שכתבתם.';
+      else t = 'הוספתם ' + count(photos.length) + ', וזה המספר שנכנס בעלון.';
       $('photoLimit').textContent = t; $('photoLimit').classList.toggle('over', over > 0);
       $('pick').disabled = over >= 0; $('groupHelp').hidden = photos.length < 2;
       return over;
@@ -883,7 +935,7 @@
       $('hMail').hidden = !(house && atEnd);
     }
     var journey = (function () {
-      var box = $('fJourney'), J = U.jr, step = 'hi', flipped = false, flipIn = false, tool = '', status = '';
+      var box = $('fJourney'), J = U.jr, E = U.ev, step = 'hi', flipped = false, flipIn = false, tool = '', status = '', evDraft = null;
       function syncWq() { if (!extended) S.wq.on = weeklyAns().length > 0; }
       function to(s, focus) {
         step = s; if (view !== 'journey') return;
@@ -922,6 +974,113 @@
         var nav = el('div', 'st-nav'), go1 = btn('btn btn-primary btn-lg', J.hiGo);
         go1.addEventListener('click', function () { fun('stars', go1); to('photos'); });
         nav.appendChild(go1); box.appendChild(nav);
+        if (evOn) {
+          var t0 = evText();
+          box.appendChild(offer('party-popper', t0 ? E.homeHas(t0.full) : E.ask, t0 ? E.toolChange : E.askText, '', 'off-ev jr-iv', function () { to('event'); }));
+        }
+      }
+
+      /* אירוע משפחתי של השבוע: מי שהשיק את העלון בוחר את סוג האירוע וכותב מי בעל השמחה */
+      function eventStep() {
+        if (!evOn) { to('q'); return; }
+        if (!evDraft) evDraft = { kind: EV ? EV.kind : '', name: EV ? EV.name : '', custom: EV ? EV.custom || '' : '' };
+        var D = evDraft, t = el('div', 'st-top'), bk = btn('btn-text', E.back); bk.addEventListener('click', function () { evDraft = null; to('q'); }); t.appendChild(bk); box.appendChild(t);
+        var card = tint(el('div', 'st-card jr-card jr-front jr-evform'), 'event');
+        card.appendChild(icon('party-popper', 'st-ic')); card.appendChild(title(E.formTitle));
+        card.appendChild(el('p', 'fam-help', extended ? E.formLeadShared : E.formLead));
+        var rg = el('div', 'st-starters jr-ev-kinds'); rg.setAttribute('role', 'group'); rg.setAttribute('aria-label', E.kindLabel); rg.appendChild(el('span', 'st-starters-h', E.kindLabel));
+        C.EVENTS.forEach(function (k) {
+          var b = btn('chip', k.name); b.setAttribute('aria-pressed', D.kind === k.id ? 'true' : 'false');
+          b.addEventListener('click', function () { D.kind = k.id; to('event', false); var p = box.querySelector('.jr-ev-kinds [aria-pressed="true"]'); if (p) p.focus(); });
+          rg.appendChild(b);
+        });
+        card.appendChild(rg);
+        var kind = C.eventKind(D.kind), cu = null;
+        if (D.kind === 'other') {
+          var f0 = el('div', 'field'), l0 = el('label', '', E.customLabel); l0.htmlFor = 'evCustom'; cu = el('input'); cu.id = 'evCustom'; cu.type = 'text'; cu.maxLength = 40; cu.value = D.custom; cu.placeholder = E.customPh;
+          cu.addEventListener('input', function () { D.custom = cu.value; }); f0.appendChild(l0); f0.appendChild(cu); card.appendChild(f0);
+        }
+        var f1 = el('div', 'field'), l1 = el('label', '', E.nameLabel); l1.htmlFor = 'evName'; var nm = el('input'); nm.id = 'evName'; nm.type = 'text'; nm.maxLength = 40; nm.value = D.name; nm.placeholder = E.namePh; nm.autocomplete = 'off';
+        nm.addEventListener('input', function () { D.name = nm.value; }); f1.appendChild(l1); f1.appendChild(nm);
+        if (kind && kind.baby) f1.appendChild(el('p', 'fam-help', E.nameBaby));
+        card.appendChild(f1);
+        var err = el('p', 'home-err'); err.setAttribute('role', 'alert'); err.hidden = true; card.appendChild(err);
+        box.appendChild(card);
+        function bad(text, node) { err.textContent = text; err.hidden = false; if (node) node.focus(); }
+        function after(j) {
+          EV = j.event || null; evDraft = null; flipped = true; flipIn = true;
+          if (extended) setShared(j.shared || null);
+          saveDraft(); paint(); if (extended && ctx.onShared) ctx.onShared(); if (ctx.onEvent) ctx.onEvent();
+        }
+        var nav = el('div', 'st-nav'), sv = btn('btn btn-primary btn-lg', E.save);
+        sv.addEventListener('click', function () {
+          err.hidden = true;
+          var ev = { kind: D.kind, name: D.name.replace(/\s+/g, ' ').trim(), custom: D.custom.replace(/\s+/g, ' ').trim() };
+          if (!kind) { bad(E.errKind, box.querySelector('.jr-ev-kinds .chip')); return; }
+          if (ev.kind === 'other' && ev.custom.length < 2) { bad(E.errCustom, cu); return; }
+          if (ev.name.length < 2) { bad(E.errName, nm); return; }
+          sv.disabled = true; sv.textContent = E.saving;
+          ctx.call('event', { on: '1', kind: ev.kind, name: ev.name, custom: ev.custom, q: (C.eventQs(ev, true)[0] || {}).q || '' }).then(function (j) {
+            after(j); fun('stars', sv); to('q');
+          }).catch(function () { sv.disabled = false; sv.textContent = E.save; bad(E.errFail); });
+        });
+        nav.appendChild(sv); box.appendChild(nav);
+        if (EV) {
+          var more = el('div', 'st-more'), rm = btn('btn-text', E.remove);
+          rm.addEventListener('click', function () {
+            rm.disabled = true;
+            ctx.call('event', { on: '0' }).then(function (j) { after(j); to('q'); }).catch(function () { rm.disabled = false; bad(E.errFail); });
+          });
+          more.appendChild(rm); box.appendChild(more);
+        }
+      }
+      // מה שמי שהשיק את העלון רואה מתחת לשאלה: להגריל, לבחור מהרשימה, לנסח בעצמו, או אירוע משפחתי
+      function tools(qNow, evt) {
+        var tl = el('div', 'jr-tools'); tl.appendChild(el('p', 'fam-help', evt ? E.toolHas(evt.full) : extended ? J.qLauncherShared : J.qLauncher));
+        var bar = el('div', 'jr-tools-bar');
+        if (!evt) {
+          var dr = btn('btn btn-outline btn-sm', J.qDraw), pk = btn('btn btn-outline btn-sm', J.qPick), ow = btn('btn btn-outline btn-sm', J.qOwn);
+          dr.addEventListener('click', function () { var all = sharedList().filter(function (x) { return x !== qNow; }); setQuestion(all[Math.floor(Math.random() * all.length)], false); });
+          pk.setAttribute('aria-expanded', tool === 'pick' ? 'true' : 'false'); ow.setAttribute('aria-expanded', tool === 'own' ? 'true' : 'false');
+          pk.addEventListener('click', function () { tool = tool === 'pick' ? '' : 'pick'; to('q', false); var s0 = box.querySelector('.qp-cat[aria-pressed="true"]'); if (s0) { s0.focus({ preventScroll: true }); box.querySelector('.qp').scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); } });
+          ow.addEventListener('click', function () { tool = tool === 'own' ? '' : 'own'; to('q', false); var s1 = box.querySelector('#jrOwn'); if (s1) s1.focus(); });
+          bar.appendChild(dr); bar.appendChild(pk); bar.appendChild(ow);
+        }
+        if (evOn) { var eb = btn('btn btn-outline btn-sm jr-ev-btn', evt ? E.toolChange : E.toolAdd); eb.addEventListener('click', function () { tool = ''; to('event'); }); bar.appendChild(eb); }
+        tl.appendChild(bar);
+        if (!evt && tool === 'pick') tl.appendChild(questionPicker(qNow, function (q) { setQuestion(q, false); }));
+        if (!evt && tool === 'own') {
+          var fo = el('div', 'field'), lo = el('label', '', J.qOwnLabel), to2 = el('textarea'); lo.htmlFor = 'jrOwn'; to2.id = 'jrOwn'; to2.rows = 2; to2.maxLength = 200;
+          to2.value = (extended ? SH.own : S.wq.own) ? qNow : '';
+          var sv = btn('btn btn-navy btn-sm', J.qOwnSave);
+          sv.addEventListener('click', function () { var t2 = to2.value.replace(/\s+/g, ' ').trim(); if (t2.length < 3) { to2.focus(); return; } setQuestion(t2, true); });
+          fo.appendChild(lo); fo.appendChild(to2); tl.appendChild(fo); tl.appendChild(sv);
+        }
+        var st = el('p', 'inv-status', status); st.setAttribute('role', 'status'); tl.appendChild(st); status = '';
+        box.appendChild(tl);
+      }
+      // משפחה אחת בשבוע של אירוע: רשימת השאלות של האירוע, ועונים על מה שרוצים
+      function eventList(evt) {
+        var card = tint(el('div', 'st-card jr-card jr-front jr-ev' + (reduce ? '' : ' in-next')), 'event');
+        card.appendChild(icon('party-popper', 'st-ic'));
+        card.appendChild(el('p', 'jr-tag', E.label));
+        card.appendChild(title(E.listTitle(evt.full)));
+        card.appendChild(el('p', 'fam-help', E.listLead));
+        var prog = el('p', 'jr-ev-done'); prog.setAttribute('role', 'status');
+        function upd() { var k = evAnswered().length; prog.textContent = k ? E.done(k) : ''; }
+        var ol = el('ol', 'jr-ev-list');
+        evQs().forEach(function (q, k) {
+          var li = el('li', 'jr-ev-item' + ((S.guided[q.id] || '').trim() ? ' has' : '')), id = 'jrev' + k, lab = el('label', 'jr-ev-q', q.q); lab.htmlFor = id;
+          var num = el('span', 'jr-ev-n', String(k + 1)); num.setAttribute('aria-hidden', 'true');
+          var ta = el('textarea'); ta.id = id; ta.rows = 2; ta.value = S.guided[q.id] || ''; ta.placeholder = E.answer;
+          ta.addEventListener('input', function () { S.guided[q.id] = ta.value; li.classList.toggle('has', !!ta.value.trim()); changed(); upd(); });
+          li.appendChild(num); li.appendChild(lab); li.appendChild(ta); ol.appendChild(li);
+        });
+        card.appendChild(ol); card.appendChild(prog); upd(); box.appendChild(card);
+        if (!house) tools('', evt);
+        var nav = el('div', 'st-nav'), ok = btn('btn btn-primary btn-lg', J.qDone);
+        ok.addEventListener('click', function () { changed(); if (evAnswered().length) fun('done', ok); to('end'); });
+        nav.appendChild(ok); box.appendChild(nav);
       }
 
       /* צעד 1: תמונות. לא חובה, ולא חייבות להיות מהשבוע האחרון */
@@ -973,9 +1132,11 @@
       }
       function question() {
         top(J.qCount, 'photos');
-        var off = extended && SH && SH.off, qNow = wqText(), cat = catOf(qNow);
+        var off = extended && SH && SH.off, qNow = wqText(), cat = catOf(qNow), evt = evText();
         if (off && house) { to('end'); return; }
-        if (weeklyAns().length || off) flipped = true;
+        if (evt && !extended) { eventList(evt); return; }
+        var evHere = !!evt && !off && (evQs()[0] || {}).q === qNow;      // בעלון משותף: השאלה המשותפת היא השאלה הראשונה של האירוע
+        if (weeklyAns().length || off || evt) flipped = true;
         if (!flipped) {
           // גב הקלף
           var back = el('div', 'st-card jr-card jr-back' + (reduce ? '' : ' in-next'));
@@ -991,9 +1152,9 @@
           back.appendChild(fl); box.appendChild(back);
           return;
         }
-        var card = el('div', 'st-card jr-card jr-front' + (flipIn && !reduce ? ' is-in' : '')); flipIn = false;
-        card.appendChild(icon(cat.icon, 'st-ic'));
-        card.appendChild(el('p', 'jr-tag', off ? U.shared.name : cat.head));
+        var card = tint(el('div', 'st-card jr-card jr-front' + (flipIn && !reduce ? ' is-in' : '')), evHere ? 'event' : cat.id); flipIn = false;
+        card.appendChild(icon(evHere ? 'party-popper' : cat.icon, 'st-ic'));
+        card.appendChild(el('p', 'jr-tag', off ? U.shared.name : evHere ? E.tag(evt.full) : cat.head));
         card.appendChild(title(off ? J.qOff : qNow));
         if (!off) {
           card.appendChild(el('p', 'fam-help', J.qLead));
@@ -1018,38 +1179,17 @@
           var add = btn('btn btn-outline btn-sm jr-add', J.qAdd);
           add.addEventListener('click', function () { S.weekly.push({ name: '', text: '' }); to('q', false); var ins = box.querySelectorAll('.wk-row input'); if (ins.length) ins[ins.length - 1].focus(); });
           card.appendChild(add);
+          var q2 = evt && extended ? evQs()[1] : null;
+          if (q2) {
+            // השאלה השנייה של האירוע: התשובה נכתבת בעלון תחת שם הבית, עם כותרת קצרה
+            var f3 = el('div', 'field jr-ev2'), l3 = el('label', 'jr-ev-q', q2.q); l3.htmlFor = 'jrev2';
+            var t3 = el('textarea'); t3.id = 'jrev2'; t3.rows = 3; t3.value = S.guided[q2.id] || ''; t3.placeholder = E.answer;
+            t3.addEventListener('input', function () { S.guided[q2.id] = t3.value; changed(); });
+            f3.appendChild(el('p', 'jr-tag jr-tag-sm', E.second)); f3.appendChild(l3); f3.appendChild(t3); card.appendChild(f3);
+          }
         }
         box.appendChild(card);
-        if (!house) {
-          // מי שהשיק את העלון בוחר את השאלה (אברהם: "להגריל שוב ושוב", "רשימה נפתחת לכל אחת מהקטגוריות")
-          var tl = el('div', 'jr-tools'); tl.appendChild(el('p', 'fam-help', extended ? J.qLauncherShared : J.qLauncher));
-          var bar = el('div', 'jr-tools-bar'), dr = btn('btn btn-outline btn-sm', J.qDraw), pk = btn('btn btn-outline btn-sm', J.qPick), ow = btn('btn btn-outline btn-sm', J.qOwn);
-          dr.addEventListener('click', function () { var all = sharedList().filter(function (x) { return x !== qNow; }); setQuestion(all[Math.floor(Math.random() * all.length)], false); });
-          pk.setAttribute('aria-expanded', tool === 'pick' ? 'true' : 'false'); ow.setAttribute('aria-expanded', tool === 'own' ? 'true' : 'false');
-          pk.addEventListener('click', function () { tool = tool === 'pick' ? '' : 'pick'; to('q', false); var s0 = box.querySelector('#jrPick'); if (s0) s0.focus(); });
-          ow.addEventListener('click', function () { tool = tool === 'own' ? '' : 'own'; to('q', false); var s1 = box.querySelector('#jrOwn'); if (s1) s1.focus(); });
-          bar.appendChild(dr); bar.appendChild(pk); bar.appendChild(ow); tl.appendChild(bar);
-          if (tool === 'pick') {
-            var fp = el('div', 'field'), lp = el('label', '', J.qPickLabel), sel = el('select'); lp.htmlFor = 'jrPick'; sel.id = 'jrPick';
-            var o0 = el('option', '', J.qPickLabel); o0.value = ''; sel.appendChild(o0);
-            C.qbank.forEach(function (g, gi) {
-              var og = document.createElement('optgroup'); og.label = g.name;
-              g.qs.forEach(function (q, qi) { var o = el('option', '', q); o.value = gi + ':' + qi; if (q === qNow) o.selected = true; og.appendChild(o); });
-              sel.appendChild(og);
-            });
-            sel.addEventListener('change', function () { if (!sel.value) return; var v = sel.value.split(':'); setQuestion(C.qbank[+v[0]].qs[+v[1]], false); });
-            fp.appendChild(lp); fp.appendChild(sel); tl.appendChild(fp);
-          }
-          if (tool === 'own') {
-            var fo = el('div', 'field'), lo = el('label', '', J.qOwnLabel), to2 = el('textarea'); lo.htmlFor = 'jrOwn'; to2.id = 'jrOwn'; to2.rows = 2; to2.maxLength = 200;
-            to2.value = (extended ? SH.own : S.wq.own) ? qNow : '';
-            var sv = btn('btn btn-navy btn-sm', J.qOwnSave);
-            sv.addEventListener('click', function () { var t2 = to2.value.replace(/\s+/g, ' ').trim(); if (t2.length < 3) { to2.focus(); return; } setQuestion(t2, true); });
-            fo.appendChild(lo); fo.appendChild(to2); tl.appendChild(fo); tl.appendChild(sv);
-          }
-          var st = el('p', 'inv-status', status); st.setAttribute('role', 'status'); tl.appendChild(st); status = '';
-          box.appendChild(tl);
-        }
+        if (!house) tools(qNow, evt);
         var nav = el('div', 'st-nav'), ok = btn('btn btn-primary btn-lg', J.qDone);
         ok.addEventListener('click', function () { syncWq(); changed(); if (weeklyAns().length) fun('done', ok); to('end'); });
         nav.appendChild(ok); box.appendChild(nav);
@@ -1065,7 +1205,9 @@
         card.appendChild(el('p', 'fam-help', has ? J.endText : J.endTextEmpty));
         var rows = el('ul', 'cw-rows jr-rows');
         row(rows, 'framed-picture', J.rowPhotos(photos.length), photos.length ? 'נכנסות לעלון' : '', J.endEditPhotos, function () { to('photos'); }, 'לא חובה');
-        if (!(extended && SH && SH.off)) row(rows, 'red-question-mark', J.rowAnswers(weeklyAns().length), weeklyAns().length ? wqText() : '', J.endEditQ, function () { to('q'); }, wqText());
+        var evt = evText();
+        if (evt && !extended) row(rows, 'party-popper', E.row(evAnswered().length), evAnswered().length ? evt.full : '', E.edit, function () { to('q'); }, evt.full);
+        else if (!(extended && SH && SH.off)) row(rows, 'red-question-mark', J.rowAnswers(weeklyAns().length), weeklyAns().length ? wqText() : '', J.endEditQ, function () { to('q'); }, wqText());
         card.appendChild(rows);
         var f = el('div', 'field jr-more'), l = el('label', '', J.endMore); l.htmlFor = 'jrFree';
         var ta = el('textarea'); ta.id = 'jrFree'; ta.rows = 3; ta.value = S.free; ta.placeholder = J.endMorePh;
@@ -1077,11 +1219,10 @@
         if (!house && showInterviews) {
           // ריאיון: מוצע בכל שבוע למי שהשיק את העלון, כל שבוע סקיצה אחרת (אברהם 24.12)
           var iv = S.interview && sketchOf(S.interview.sketch), ia = iv ? (S.interview.a || []).filter(function (x) { return (x || '').trim(); }).length : 0;
-          var sug = C.interviews[((weekNo() % C.interviews.length) + C.interviews.length) % C.interviews.length];
+          var sug = ivSuggest();
           var live = iv && (ia || linked());
           box.appendChild(offer('microphone', J.ivTitle, live ? (linked() && !ia ? U.ivl.stateWaiting(ivWho()) : J.ivHas(ivWho() || iv.name)) : J.ivText(sug.name), '', 'off-iv jr-iv', function () {
-            if (!S.interview) { S.interview = { sketch: sug.id, name: '', rel: '', by: '', a: [], legendFalse: 0 }; saveDraft(); }
-            go('interview');
+            go('interview');       // בלי ריאיון פעיל נפתחת הרשימה, וההצעה של השבוע מסומנת בה
           }));
         }
         $('cSend').dataset.label = sent ? J.endSendAgain : J.endSend;
@@ -1113,7 +1254,7 @@
         ed.addEventListener('click', function () { to('end'); });
         nav.appendChild(ed); nav.appendChild(hm); box.appendChild(nav);
       }
-      function draw() { box.innerHTML = ''; ({ hi: hi, photos: photosStep, q: question, end: end, next: next })[step](); }
+      function draw() { box.innerHTML = ''; ({ hi: hi, photos: photosStep, q: question, end: end, next: next, event: eventStep })[step](); box.dataset.step = step; }
       return { draw: draw, to: to, step: function () { return step; }, set: function (s) { step = s; } };
     })();
 
@@ -1149,7 +1290,9 @@
     // מה שהאזור האישי צריך מכאן: לפתוח את המילוי, או ישר שאלה לשולחן השבת / ריאיון (מתפריט ההגדרות)
     return {
       start: function () { journey.set(hasContent() || sent ? 'end' : 'hi'); go('journey'); },
-      open: function (v) { if (v === 'shared' || v === 'weekly') { journey.set('q'); go('journey'); return; } go(v); },
+      open: function (v) { if (v === 'event') { journey.set(evOn ? 'event' : 'q'); go('journey'); return; } if (v === 'shared' || v === 'weekly') { journey.set('q'); go('journey'); return; } go(v); },
+      // האירוע המשפחתי של השבוע: מה להציג בבית העלון (on = אפשר לקבוע אירוע, full = "בר המצווה של נועם")
+      event: function () { var t = evText(); return { on: evOn, full: t ? t.full : '' }; },
       // השאלה המשותפת: מה היא עכשיו, ועדכון אחרי שהמארגנים בחרו אחרת בבית העלון
       shared: function () { return SH; },
       setShared: function (x) { setShared(x); saveDraft(); paint(); },
@@ -1161,5 +1304,5 @@
       parasha: PAR
     };
   }
-  window.FamilyFill = { mount: mount, sharedList: sharedList, sharedDefault: sharedDefault, weeklyQuestion: weeklyQuestion, shabbat: shabbat, parasha: function () { return C.parashot[shabbat()] || ''; } };
+  window.FamilyFill = { mount: mount, questionPicker: questionPicker, sharedList: sharedList, sharedDefault: sharedDefault, weeklyQuestion: weeklyQuestion, shabbat: shabbat, parasha: function () { return C.parashot[shabbat()] || ''; } };
 })();

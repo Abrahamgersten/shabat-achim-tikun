@@ -79,7 +79,7 @@
   /* ---------- המסכים: כל מסך בכתובת משלו ---------- */
   var VIEWS = ['vHome', 'p-content', 'p-houses', 'p-sections', 'p-design', 'p-archive', 'p-change', 'vSettings'];
   var ROUTES = { '': 'vHome', make: 'p-content', content: 'p-content', edit: 'p-content', table: 'p-content', interview: 'p-content',
-    shared: 'p-content', houses: 'p-houses', sections: 'p-sections', design: 'p-design', archive: 'p-archive', change: 'p-change', settings: 'vSettings' };
+    shared: 'p-content', event: 'p-content', houses: 'p-houses', sections: 'p-sections', design: 'p-design', archive: 'p-archive', change: 'p-change', settings: 'vSettings' };
   function route(first) {
     var h = location.hash.replace(/^#/, ''), v = ROUTES[h];
     if (v === undefined) { if (!first) return; v = 'vHome'; }          // #main ועוגנים אחרים לא מחליפים מסך
@@ -91,7 +91,7 @@
     if (v === 'vHome') homeText();
     if (v === 'p-content') {
       $('cOk').hidden = true;
-      if (h === 'table') fill.open('weekly'); else if (h === 'shared') fill.open('shared'); else if (h === 'interview') fill.open('interview'); else fill.start();
+      if (h === 'table') fill.open('weekly'); else if (h === 'shared') fill.open('shared'); else if (h === 'interview') fill.open('interview'); else if (h === 'event') fill.open('event'); else fill.start();
       return;                                                           // המילוי ממקד בעצמו את השאלה
     }
     if (v === 'p-design' && design.open) design.open();
@@ -129,6 +129,10 @@
         var wk = Math.floor((Date.parse(window.FamilyFill.shabbat()) || Date.now()) / 6048e5);
         $('hmIdeaText').textContent = ideas[((wk % ideas.length) + ideas.length) % ideas.length]; $('hmIdea').hidden = false;
       }
+      // אירוע משפחתי של השבוע (25.12): מי שהשיק את העלון קובע אותו כאן, והשאלות של השבוע הן על האירוע
+      var ev = fill.event();
+      $('hmEvent').hidden = !ev.on;
+      if (ev.on) { $('hmEvent').classList.toggle('is-in', !!ev.full); $('hmEventText').textContent = ev.full ? U.ev.homeHas(ev.full) : U.ev.ask + ' ' + U.ev.askText; $('hmEventGo').textContent = ev.full ? U.ev.homeGo : U.ev.askGo; }
       $('hmSecret').hidden = false;
       $('tArchive').textContent = archiveCount ? (archiveCount === 1 ? 'גיליון אחד שמור כאן' : archiveCount + ' גיליונות שמורים כאן') : 'הגיליון הראשון שלכם עוד בהכנה';
       if (extended) $('tHouses').textContent = !housesInfo.n ? 'עוד לא הוספתם בתים. מוסיפים, ושולחים לכל בית קישור.'
@@ -189,7 +193,7 @@
       : 'לא חובה: גם בלי זה תקבלו עלון מלא מהמדורים שבחרתם. אם תוסיפו, התכנים ייכנסו לעלון במדור משלכם.';
     // עלון משותף (22.12): כמה מקום יש לבית הזה, אחרי מה שהבתים האחרים שלחו השבוע (השרת, weekRoom)
     if (room && room.units && (house || extended)) $('contentWhere').textContent = U.roomShared(room);
-    fill = window.FamilyFill.mount({ fam: fam, house: house, token: token, week: week, room: room, shared: j && j.shared, seed: j && j.seed, iv: j && j.iv, ivOn: !!j && 'iv' in j, deadline: j && j.deadline, onShared: function () { if (sharedRepaint) sharedRepaint(); }, call: call, onLink: ivCard, post: post, submit: submit, fail: fail, resize: resize });
+    fill = window.FamilyFill.mount({ fam: fam, house: house, token: token, week: week, room: room, shared: j && j.shared, seed: j && j.seed, iv: j && j.iv, ivOn: !!j && 'iv' in j, event: j && j.event, eventOn: !!j && 'event' in j, onEvent: function () { homeText(); if (sharedRepaint) sharedRepaint(); }, deadline: j && j.deadline, onShared: function () { if (sharedRepaint) sharedRepaint(); }, call: call, onLink: ivCard, post: post, submit: submit, fail: fail, resize: resize });
   }
 
   /* ---------- הבתים במשפחה המורחבת: קישור לכל בית, ומה נכנס לעלון (20.12) ---------- */
@@ -233,10 +237,14 @@
       $('invTitle').textContent = n ? I.title(n) : I.title0;
       $('invLead').hidden = !!n; $('invSteps').hidden = !!n;         // אחרי ההזמנה הראשונה הכרטיס מתקצר
       $('invMore').hidden = !n; $('invMoreSum').textContent = I.listTitle(n);
-      if (n <= 3 || fresh) $('invMore').open = true;
+      var k = list.filter(function (h) { return status[h.id]; }).length, sum = $('invSent');
+      if (!sum) { sum = el('p', 'inv-sent'); sum.id = 'invSent'; $('invMore').parentNode.insertBefore(sum, $('invMore')); }
+      sum.hidden = !n; sum.textContent = n ? I.sentSum(k, n) : ''; sum.classList.toggle('has', k > 0); sum.classList.toggle('all', n > 0 && k === n);
+      if (n <= 3 || fresh || k) $('invMore').open = true;
       list.slice().reverse().forEach(function (h) {                  // האחרונה שהוזמנה ראשונה, מיד מתחת לשדה
         var li = el('li', 'invite-item' + (h.id === fresh ? ' is-new' : '')), acts = el('div', 'invite-acts');
         li.appendChild(el('strong', 'invite-name', h.name));
+        li.appendChild(el('span', 'inv-chip' + (status[h.id] ? ' has' : ''), status[h.id] ? I.sentYes : I.sentNo));
         var wa = el('a', 'btn btn-navy btn-sm', I.wa); wa.target = '_blank'; wa.rel = 'noopener';
         wa.href = 'https://wa.me/?text=' + encodeURIComponent(invite(h)); wa.setAttribute('aria-label', I.wa + ' אל ' + h.name);
         var cp = el('button', 'btn btn-outline btn-sm', I.copy); cp.type = 'button'; cp.setAttribute('aria-label', I.copy + ' אל ' + h.name);
@@ -334,36 +342,40 @@
   // בלי בחירה: השאלה האקראית של השבוע. הבחירה נשמרת בשרת (shared_question), וכל משפחה רואה אותה בקישור שלה.
   var sharedRepaint = null;
   function sharedCard() {
-    var X = U.shared, list = window.FamilyFill.sharedList(), sel = $('sqSel');
-    $('hmShared').hidden = false; $('sqOrg').hidden = false;
+    var X = U.shared, org = $('sqOrg'), mode = '', busy = false;
+    $('hmShared').hidden = false; org.hidden = false;
     $('sqTitle').textContent = X.name; $('sqLead').textContent = X.lead; $('sqFree').textContent = X.free; $('sqAuto').textContent = X.auto;
-    $('sqSelLabel').textContent = X.pick; $('sqOwnLabel').textContent = X.ownLabel; $('sqOwnHelp').textContent = X.ownHelp; $('sqSave').textContent = X.ownSave;
-    function opt(v, t) { var o = el('option', '', t); o.value = v; sel.appendChild(o); }
-    list.forEach(function (q, i) { opt('q' + i, q); });
-    opt('own', X.own); opt('off', X.off);
+    $('sqOwnLabel').textContent = X.ownLabel; $('sqOwnHelp').textContent = X.ownHelp; $('sqSave').textContent = X.ownSave;
+    $('sqSel').closest('.field').hidden = true;                       // הרשימה הנפתחת הארוכה הוחלפה בבחירה לפי נושא (25.12)
+    function b(text) { var x = el('button', 'btn btn-outline btn-sm', text); x.type = 'button'; return x; }
+    var bar = el('div', 'jr-tools-bar sq-bar'), bPick = b(X.pickOpen), bOwn = b(X.own), bOff = b(X.off), holder = el('div', 'sq-picker'), evNote = el('p', 'fam-help sq-ev');
+    bar.appendChild(bPick); bar.appendChild(bOwn); bar.appendChild(bOff);
+    org.insertBefore(evNote, $('sqOwnBox')); org.insertBefore(bar, $('sqOwnBox')); org.insertBefore(holder, $('sqOwnBox'));
     function paint() {
-      var sh = fill.shared(), k = list.indexOf(sh.q);
-      $('sqNow').textContent = sh.off ? X.offNote : sh.q; $('sqAuto').hidden = !sh.auto;
-      sel.value = sh.off ? 'off' : sh.own || k < 0 ? 'own' : 'q' + k;
-      $('sqOwnBox').hidden = sel.value !== 'own'; if (sel.value === 'own') $('sqOwn').value = sh.q;
+      var sh = fill.shared(), ev = fill.event();
+      $('sqNow').textContent = sh.off ? X.offNote : sh.q; $('sqAuto').hidden = !sh.auto || !!ev.full;
+      evNote.hidden = !ev.full; evNote.textContent = ev.full ? U.ev.toolHas(ev.full) : ''; bar.hidden = !!ev.full; if (ev.full) mode = '';
+      bOff.textContent = sh.off ? X.offBack : X.off;
+      bPick.setAttribute('aria-expanded', mode === 'pick' ? 'true' : 'false'); bOwn.setAttribute('aria-expanded', mode === 'own' ? 'true' : 'false');
+      holder.innerHTML = '';
+      if (mode === 'pick') holder.appendChild(window.FamilyFill.questionPicker(sh.off ? '' : sh.q, function (q) { mode = ''; save('list', q); }));
+      $('sqOwnBox').hidden = mode !== 'own'; if (mode === 'own' && sh.own && !$('sqOwn').value) $('sqOwn').value = sh.q;
+      [bPick, bOwn, bOff, $('sqSave')].forEach(function (x) { x.disabled = busy; });
     }
-    function save(mode, q) {
-      sel.disabled = true; $('sqSave').disabled = true; $('sqErr').hidden = true; $('sqStatus').textContent = X.saving;
-      call('shared_question', { mode: mode, q: q }).then(function (j) {
-        fill.setShared(j.shared || null); paint(); $('sqStatus').textContent = mode === 'off' ? X.savedOff : X.saved;
-      }).catch(function () { paint(); $('sqStatus').textContent = ''; $('sqErr').textContent = X.err; $('sqErr').hidden = false; })
-        .then(function () { sel.disabled = false; $('sqSave').disabled = false; });
+    function save(m, q) {
+      busy = true; $('sqErr').hidden = true; $('sqStatus').textContent = X.saving; paint();
+      call('shared_question', { mode: m, q: q }).then(function (j) {
+        busy = false; fill.setShared(j.shared || null); paint(); $('sqStatus').textContent = m === 'off' ? X.savedOff : X.saved;
+      }).catch(function () { busy = false; paint(); $('sqStatus').textContent = ''; $('sqErr').textContent = X.err; $('sqErr').hidden = false; });
     }
-    sel.addEventListener('change', function () {
-      $('sqErr').hidden = true; $('sqStatus').textContent = '';
-      if (sel.value === 'own') { $('sqOwnBox').hidden = false; if (!fill.shared().own) $('sqOwn').value = ''; $('sqOwn').focus(); return; }
-      $('sqOwnBox').hidden = true;
-      if (sel.value === 'off') save('off', ''); else save('list', list[Number(sel.value.slice(1))]);
-    });
+    function clear() { $('sqErr').hidden = true; $('sqStatus').textContent = ''; }
+    bPick.addEventListener('click', function () { clear(); mode = mode === 'pick' ? '' : 'pick'; paint(); var f = holder.querySelector('.qp-cat[aria-pressed="true"]'); if (f) f.focus({ preventScroll: true }); });
+    bOwn.addEventListener('click', function () { clear(); mode = mode === 'own' ? '' : 'own'; paint(); if (mode === 'own') $('sqOwn').focus(); });
+    bOff.addEventListener('click', function () { clear(); mode = ''; if (fill.shared().off) save('auto', ''); else save('off', ''); });
     $('sqSave').addEventListener('click', function () {
       var t = $('sqOwn').value.replace(/\s+/g, ' ').trim();
       if (t.length < 3) { $('sqErr').textContent = X.ownErr; $('sqErr').hidden = false; $('sqOwn').focus(); return; }
-      save('own', t);
+      mode = ''; save('own', t);
     });
     sharedRepaint = paint;
     paint();

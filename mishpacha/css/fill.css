@@ -495,3 +495,106 @@
   @keyframes jr-bob { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-8px) rotate(4deg); } }
 }
 .jr-fun { font-weight: 800; color: var(--navy); background: var(--yellow); border-radius: 999px; padding: 6px 16px; font-size: .98rem; }
+
+/* ============================================================
+   25.12 (אברהם: "חיוור וחסר צבע, תוסיף לו חיות"; "הרשימה הנפתחת נראית על הפנים"; אירוע משפחתי; מי כבר מילא)
+   לכל נושא של שאלות צבע משלו (qbank.js CAT_COLORS): --c = הצבע החזק, --cbg = הרקע הבהיר שלו. fill.js tint() שם אותם על הכרטיס.
+   ============================================================ */
+#fJourney { --c: #1f4d8c; --cbg: #e4f4ff; }
+#fJourney[data-step="hi"] { --c: #b45309; --cbg: #fff1d6; }
+#fJourney[data-step="photos"] { --c: #0f766e; --cbg: #dff6f3; }
+#fJourney[data-step="end"] { --c: #7e22ce; --cbg: #f3e8ff; }
+#fJourney[data-step="next"] { --c: #15803d; --cbg: #e3f7e8; }
+#fJourney .st-card { border: 0; border-top: 8px solid var(--c); background: linear-gradient(180deg, var(--cbg) 0, var(--paper) 170px); box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 22%, transparent), 0 14px 30px -22px var(--c); }
+#fJourney .jr-hi { background: linear-gradient(180deg, #ffe9a8 0%, #fff6dd 46%, var(--paper) 100%); }
+#fJourney .st-q { color: var(--c); }
+#fJourney .jr-back { border: 0; border-top: 0; }
+#fJourney .jr-back .st-q { color: #fff; }
+#fJourney .jr-tag { display: inline-block; justify-self: center; background: var(--c); color: #fff; border-radius: 999px; padding: 5px 16px; font-size: .98rem; }
+#fJourney .jr-tag-sm { justify-self: start; font-size: .88rem; padding: 3px 12px; }
+#fJourney .jr-front { border-top: 8px solid var(--c); }
+#fJourney .st-ic { background: #fff; border-radius: 50%; padding: 8px; width: 80px; height: 80px; box-shadow: 0 0 0 3px var(--c), 0 8px 16px -10px var(--c); }
+#fJourney .jr-dots li:nth-child(1) { --d: #0f766e; } #fJourney .jr-dots li:nth-child(2) { --d: #b4235a; } #fJourney .jr-dots li:nth-child(3) { --d: #7e22ce; }
+#fJourney .jr-dots li { height: 8px; }
+#fJourney .jr-dots li.done { background: var(--d); opacity: .55; }
+#fJourney .jr-dots li.cur { background: var(--d); }
+#fJourney .st-count { background: var(--c); color: #fff; border-radius: 999px; padding: 3px 12px; font-weight: 700; }
+#fJourney .jr-rows .cw-row-ic { background: var(--cbg); border-radius: 12px; padding: 5px; }
+#fJourney .jr-thumb { border: 0; box-shadow: 0 0 0 3px #fff, 0 0 0 4px color-mix(in srgb, var(--c) 35%, transparent), 0 8px 16px -8px rgba(20, 40, 80, .35); }
+#fJourney .jr-idea { background: var(--cbg); }
+#fJourney .jr-tools { border: 2px dashed color-mix(in srgb, var(--c) 40%, transparent); background: var(--paper); }
+#fJourney .jr-tip { border-inline-start-color: #b4235a; background: #fff5f8; }
+.off-ev { --c: #b4235a; background: #ffe9f1; box-shadow: 0 0 0 2px #f4b7cd; }
+.jr-ev-btn { border-color: #b4235a; color: #b4235a; }
+
+/* בית העלון: כל אריח בצבע משלו */
+.hm-tiles > li:nth-child(1) .hm-tile { background: #e9f6ff; box-shadow: inset 0 -4px 0 #9fd3f7; }
+.hm-tiles > li:nth-child(2) .hm-tile { background: #e8f8ee; box-shadow: inset 0 -4px 0 #9bdcb4; }
+.hm-tiles > li:nth-child(3) .hm-tile { background: #fff3d9; box-shadow: inset 0 -4px 0 #f5cf7a; }
+.hm-tiles > li:nth-child(4) .hm-tile { background: #f4ecff; box-shadow: inset 0 -4px 0 #cfb3f5; }
+.hm-ev { background: #ffe9f1; border-color: #f4b7cd; color: #7a1740; }
+.hm-ev.is-in { background: #ffd9e7; border-color: #ec8fb3; color: #7a1740; }
+.fam .home-card.sq-card { background: linear-gradient(180deg, #ffe9f1 0, var(--surface) 120px); border-top: 6px solid #b4235a; }
+.sq-bar { margin-top: 4px; }
+.sq-picker:empty { display: none; }
+.sq-ev { font-weight: 700; color: #7a1740; }
+
+/* בחירת שאלה: נושאים צבעוניים, ואז השאלות של הנושא */
+.qp { display: grid; gap: 12px; text-align: start; }
+.qp-h { font-weight: 800; color: var(--heading); }
+.qp-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.qp-cat { font: inherit; cursor: pointer; display: flex; align-items: center; gap: 8px; text-align: start; min-height: 56px; padding: 8px 10px; border-radius: 14px;
+  border: 2px solid transparent; background: var(--cbg); color: var(--c); font-weight: 800; line-height: 1.25; transition: transform 140ms var(--ease-out), box-shadow 140ms var(--ease-out); }
+.qp-cat-ic { width: 32px; height: 32px; flex: none; }
+@media (hover: hover) { .qp-cat:hover { box-shadow: 0 6px 14px -8px var(--c); transform: translateY(-1px); } }
+.qp-cat:active { transform: scale(.97); }
+.qp-cat:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.qp-cat[aria-pressed="true"] { background: var(--c); color: #fff; box-shadow: 0 8px 16px -10px var(--c); }
+.qp-list { border-radius: 16px; background: var(--cbg); padding: 12px; display: grid; gap: 10px; border-inline-start: 6px solid var(--c); }
+.qp-list-h { font-weight: 800; color: var(--c); }
+.qp-list-h:focus { outline: none; }
+.qp-qs { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.qp-q { font: inherit; cursor: pointer; width: 100%; text-align: start; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; min-height: 52px; padding: 10px 14px;
+  border-radius: 12px; border: 2px solid transparent; background: #fff; color: #1c2b3a; font-weight: 600; line-height: 1.4; box-shadow: 0 1px 0 rgba(20, 44, 86, .08); transition: border-color 140ms var(--ease-out), transform 140ms var(--ease-out); }
+@media (hover: hover) { .qp-q:hover { border-color: var(--c); } }
+.qp-q:active { transform: scale(.99); }
+.qp-q:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.qp-q.is-now { border-color: var(--c); }
+.qp-q-now { background: var(--c); color: #fff; border-radius: 999px; padding: 2px 10px; font-size: .82rem; font-weight: 800; white-space: nowrap; }
+
+/* ריאיון: הרשימה לבחירה */
+.iv-card { border: 0; border-inline-start: 8px solid var(--c, var(--navy-2)); background: linear-gradient(90deg, #fff 55%, var(--cbg, #fff)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--c, #1f4d8c) 25%, transparent); position: relative; }
+.iv-card .iv-name { color: var(--c, var(--heading)); }
+.iv-card .iv-who, .iv-card .iv-taste { color: #2b3a4a; }
+.iv-card.is-selected { box-shadow: 0 0 0 3px var(--c, var(--navy-2)); }
+.iv-week { justify-self: start; background: var(--c); color: #fff; border-radius: 999px; padding: 2px 10px; font-size: .8rem; font-weight: 800; }
+.iv-count { font-size: .85rem; font-weight: 700; color: var(--c); }
+
+/* אירוע משפחתי */
+.jr-ev-kinds { width: 100%; text-align: start; }
+.jr-evform .field { width: 100%; text-align: start; }
+.jr-evform input { font: inherit; width: 100%; min-height: 48px; border: 1px solid var(--paper-edge); border-radius: 10px; padding: 8px 12px; background: #fff; color: #1c2b3a; }
+.jr-evform input:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; border-color: var(--c); }
+.jr-ev-list { list-style: none; padding: 0; margin: 0; width: 100%; display: grid; gap: 10px; text-align: start; }
+.jr-ev-item { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: start; background: #fff; border-radius: 14px; padding: 12px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 22%, transparent); }
+.jr-ev-item textarea { grid-column: 1 / -1; }
+.jr-ev-n { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--cbg); color: var(--c); font-weight: 800; }
+.jr-ev-item.has { box-shadow: 0 0 0 2px var(--c); }
+.jr-ev-item.has .jr-ev-n { background: var(--c); color: #fff; }
+.jr-ev-q { font-weight: 800; color: #1c2b3a; line-height: 1.35; padding-top: 3px; }
+.jr-ev-done { font-weight: 800; color: var(--c); min-height: 1.3em; }
+.jr-ev2 { margin-top: 8px; padding-top: 12px; border-top: 2px dashed color-mix(in srgb, var(--c) 35%, transparent); display: grid; gap: 6px; }
+
+/* מי כבר מילא השבוע */
+.inv-sent { font-weight: 800; color: var(--ink-soft); padding: 8px 12px; border-radius: 12px; background: #fff; border: 1px dashed var(--paper-edge); }
+.inv-sent.has { color: #14573b; background: var(--leaf-light); border: 1px solid #b5dfc8; }
+.inv-chip { font-size: .85rem; font-weight: 800; border-radius: 999px; padding: 3px 10px; background: #eef1f5; color: #4a5a6b; white-space: nowrap; }
+.inv-chip.has { background: #18724e; color: #fff; }
+.inv-chip.has::before { content: "✓ "; }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) #fJourney, :root:not([data-theme="light"]) #fJourney [style*="--cbg"], :root:not([data-theme="light"]) .qp [style*="--cbg"], :root:not([data-theme="light"]) .iv-card { --cbg: var(--surface) !important; --c: #9cc7ff !important; }
+  :root:not([data-theme="light"]) .hm-tiles > li .hm-tile, :root:not([data-theme="light"]) .fam .home-card.sq-card, :root:not([data-theme="light"]) .hm-ev, :root:not([data-theme="light"]) .off-ev, :root:not([data-theme="light"]) .inv-sent, :root:not([data-theme="light"]) .jr-ev-item, :root:not([data-theme="light"]) .iv-card { background: var(--surface); color: var(--ink); }
+  :root:not([data-theme="light"]) #fJourney .jr-tag, :root:not([data-theme="light"]) #fJourney .st-count, :root:not([data-theme="light"]) .qp-cat[aria-pressed="true"], :root:not([data-theme="light"]) .qp-q-now, :root:not([data-theme="light"]) .iv-week { color: #0f1824; }
+}
+#fJourney .jr-back { background: repeating-linear-gradient(45deg, #b4235a 0 16px, #9d1c4e 16px 32px); box-shadow: inset 0 0 0 6px #ffb400, 0 14px 30px -18px #b4235a; }
