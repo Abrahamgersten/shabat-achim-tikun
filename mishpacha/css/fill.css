@@ -442,3 +442,55 @@
 .hm-iv img { width: 36px; height: 36px; flex: none; }
 .hm-iv span { flex: 1 1 200px; }
 .hm-iv .btn { min-height: 44px; }
+
+/* ---------- המסע השבועי (24.12): פתיחה, תמונות, קלף עם שאלה אחת, סיום, רעיון לשבוע הבא. הקוד: fill.js (journey) ---------- */
+.jr-dots { justify-content: center; }
+.jr-tag { font-weight: 800; color: var(--navy-2); letter-spacing: .01em; }
+.jr-hi { text-align: center; justify-items: center; padding: 26px 20px; background: linear-gradient(180deg, #fff8dc 0%, var(--paper) 62%); }
+.jr-hi-ic { width: 92px; height: 92px; }
+.jr-hi .cw-lead { max-width: 34ch; }
+.jr-how { max-width: 38ch; }
+.jr-hi .field { width: 100%; max-width: 420px; text-align: start; }
+.jr-deadline { font-weight: 700; color: var(--navy); background: #fff; border: 1px dashed var(--navy-2); border-radius: 12px; padding: 8px 14px; }
+.jr-any { font-weight: 600; color: var(--navy); }
+.jr-thumbs { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.jr-thumb { display: grid; gap: 6px; background: #fff; border: 1px solid var(--paper-edge); border-radius: 14px; padding: 8px; transform: rotate(-1deg); box-shadow: 0 3px 10px rgba(20, 40, 80, .10); }
+.jr-thumb:nth-child(even) { transform: rotate(1.2deg); }
+.jr-thumb img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 9px; }
+.jr-thumb input { font: inherit; width: 100%; border: 1px solid var(--paper-edge); border-radius: 9px; padding: 8px 10px; min-height: 44px; }
+.jr-thumb input:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+.jr-thumb .btn-text { justify-self: start; min-height: 44px; }
+.jr-pick { width: 100%; }
+.jr-card { text-align: center; justify-items: center; padding: 24px 18px; }
+.jr-card .field, .jr-card .wk-list, .jr-card .wk-row { width: 100%; text-align: start; }
+.jr-back { min-height: 300px; align-content: center; border: 3px solid var(--navy); color: #fff;
+  background: repeating-linear-gradient(45deg, var(--navy) 0 14px, var(--navy-2) 14px 28px); }
+.jr-back .st-q, .jr-back .fam-help { color: #fff; }
+.jr-back-ic { width: 104px; height: 104px; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .25)); }
+.jr-front { border: 3px solid var(--yellow); box-shadow: 0 10px 26px rgba(20, 40, 80, .14); }
+.jr-front .st-q { font-size: clamp(1.3rem, 5vw, 1.7rem); text-wrap: balance; max-width: 26ch; }
+.jr-words { color: #8a4b00; min-height: 1.2em; }
+.jr-add { justify-self: center; }
+.jr-tools { margin-top: 14px; padding: 14px; border: 1px dashed var(--paper-edge); border-radius: var(--radius); display: grid; gap: 10px; }
+.jr-tools-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+.jr-tools select, .jr-tools textarea, .inv-deadline select { font: inherit; width: 100%; min-height: 46px; border: 1px solid var(--paper-edge); border-radius: 10px; padding: 8px 10px; background: #fff; }
+.jr-tools select:focus-visible, .jr-tools textarea:focus-visible, .inv-deadline select:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+.jr-end .jr-rows { margin: 4px 0; }
+.jr-more label { font-family: var(--display); font-weight: 800; color: var(--navy); font-size: 1.1rem; }
+.jr-iv { margin-top: 14px; width: 100%; }
+.jr-idea { display: flex; gap: 12px; align-items: flex-start; background: #fff8dc; border-radius: 14px; padding: 14px; }
+.jr-idea-ic { width: 52px; height: 52px; flex: none; }
+.jr-idea-h { font-family: var(--display); font-weight: 800; color: var(--navy); font-size: 1.1rem; }
+.jr-tease { font-weight: 600; color: var(--navy); }
+.jr-tip { margin-top: 14px; padding: 14px 16px; border-inline-start: 5px solid var(--yellow); background: #fff; border-radius: 12px; display: grid; gap: 6px; justify-items: start; }
+.jr-tip-h { font-weight: 800; color: var(--navy-2); }
+.inv-deadline { margin-top: 12px; display: grid; gap: 6px; }
+.inv-deadline label { font-weight: 700; color: var(--navy); }
+@media (prefers-reduced-motion: no-preference) {
+  .jr-back.is-out { animation: jr-flip-out 260ms cubic-bezier(.5, 0, .9, .4) both; }
+  .jr-front.is-in { animation: jr-flip-in 420ms cubic-bezier(.2, .9, .3, 1.15) both; }
+  .jr-back-ic { animation: jr-bob 1.8s ease-in-out infinite; }
+  @keyframes jr-flip-out { to { transform: perspective(900px) rotateY(90deg) scale(.96); opacity: .4; } }
+  @keyframes jr-flip-in { from { transform: perspective(900px) rotateY(-90deg) scale(.96); opacity: .4; } to { transform: none; opacity: 1; } }
+  @keyframes jr-bob { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-8px) rotate(4deg); } }
+}

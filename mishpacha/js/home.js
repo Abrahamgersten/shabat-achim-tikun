@@ -189,7 +189,7 @@
       : 'לא חובה: גם בלי זה תקבלו עלון מלא מהמדורים שבחרתם. אם תוסיפו, התכנים ייכנסו לעלון במדור משלכם.';
     // עלון משותף (22.12): כמה מקום יש לבית הזה, אחרי מה שהבתים האחרים שלחו השבוע (השרת, weekRoom)
     if (room && room.units && (house || extended)) $('contentWhere').textContent = U.roomShared(room);
-    fill = window.FamilyFill.mount({ fam: fam, house: house, token: token, week: week, room: room, shared: j && j.shared, seed: j && j.seed, iv: j && j.iv, ivOn: !!j && 'iv' in j, call: call, onLink: ivCard, post: post, submit: submit, fail: fail, resize: resize });
+    fill = window.FamilyFill.mount({ fam: fam, house: house, token: token, week: week, room: room, shared: j && j.shared, seed: j && j.seed, iv: j && j.iv, ivOn: !!j && 'iv' in j, deadline: j && j.deadline, onShared: function () { if (sharedRepaint) sharedRepaint(); }, call: call, onLink: ivCard, post: post, submit: submit, fail: fail, resize: resize });
   }
 
   /* ---------- הבתים במשפחה המורחבת: קישור לכל בית, ומה נכנס לעלון (20.12) ---------- */
@@ -208,7 +208,23 @@
     /* הזמנת המשפחות בראש בית העלון (אברהם 23.12): שם -> קישור -> כפתור וואטסאפ עם ההודעה המוכנה (C.inviteText).
        אותה רשימה כמו במסך "המשפחות שכותבות בעלון", ושניהם מתעדכנים יחד. */
     var I = U.inv, fresh = '';
-    function invite(h) { return C.inviteText(fam.group, link(h), fam.lastName ? 'משפחת ' + fam.lastName : ''); }
+    function invite(h) { return C.inviteText(fam.group, link(h), fam.lastName ? 'משפחת ' + fam.lastName : '', C.deadlineText(fam.deadline)); }
+    // עד מתי שולחים תכנים (אברהם 24.12: "דדליין שמשיק העלון בוחר"): נכנס להזמנה בוואטסאפ, ולדף של כל משפחה מוזמנת
+    (function () {
+      if ($('dlSel')) return;
+      var f = el('div', 'inv-field inv-deadline'), l = el('label', '', 'עד מתי המשפחות שולחות תכנים לעלון של השבת?'), sel = el('select'), st = el('p', 'inv-status');
+      l.htmlFor = 'dlSel'; sel.id = 'dlSel'; st.setAttribute('role', 'status');
+      C.DEADLINES.forEach(function (d) { var o = el('option', '', d.text); o.value = d.id; sel.appendChild(o); });
+      sel.value = fam.deadline == null ? C.DEADLINE_DEFAULT : fam.deadline;
+      sel.addEventListener('change', function () {
+        var v = sel.value; sel.disabled = true; st.textContent = 'שומרים...';
+        call('deadline', { day: v }).then(function () { fam.deadline = v; st.textContent = v ? 'שמרנו. המועד מופיע בהזמנה שאתם שולחים, ובדף של כל משפחה.' : 'שמרנו. ההזמנה יוצאת בלי מועד.'; drawTop(); })
+          .catch(function () { sel.value = fam.deadline == null ? C.DEADLINE_DEFAULT : fam.deadline; st.textContent = 'לא הצלחנו לשמור את המועד. נסו שוב בעוד רגע.'; })
+          .then(function () { sel.disabled = false; });
+      });
+      f.appendChild(l); f.appendChild(sel); f.appendChild(st);
+      $('invStatus').parentNode.insertBefore(f, $('invStatus'));
+    })();
     $('invLead').textContent = I.lead; $('invLabel').textContent = I.label; $('invName').placeholder = I.placeholder(fam.group);
     $('invAdd').textContent = I.add; $('invWarn').textContent = I.warn; $('invManage').textContent = I.manage;
     I.steps.forEach(function (t) { $('invSteps').appendChild(el('li', '', t)); });
@@ -288,7 +304,7 @@
           if (navigator.clipboard) navigator.clipboard.writeText(inp.value).then(done, function () { inp.select(); document.execCommand('copy'); done(); }); else { inp.select(); document.execCommand('copy'); done(); }
         });
         var share = el('a', 'btn btn-navy btn-sm', 'שליחת הקישור בוואטסאפ'); share.target = '_blank'; share.rel = 'noopener';
-        share.href = 'https://wa.me/?text=' + encodeURIComponent(C.inviteText(fam.group, inp.value, fam.lastName ? 'משפחת ' + fam.lastName : ''));
+        share.href = 'https://wa.me/?text=' + encodeURIComponent(C.inviteText(fam.group, inp.value, fam.lastName ? 'משפחת ' + fam.lastName : '', C.deadlineText(fam.deadline)));
         var del = el('button', 'btn-text hs-del', 'הסרת הבית'); del.type = 'button';
         del.addEventListener('click', function () {
           if (!confirm('להסיר את "' + h.name + '"? הקישור שלהם יפסיק לעבוד.')) return;
@@ -316,6 +332,7 @@
   /* ---------- השאלה המשותפת של השבוע (אברהם 23.12) ---------- */
   // המארגנים: רשימה נפתחת של השאלות (מ-config.js, דרך FamilyFill.sharedList), שאלה משלהם, או שבוע בלי שאלה.
   // בלי בחירה: השאלה האקראית של השבוע. הבחירה נשמרת בשרת (shared_question), וכל משפחה רואה אותה בקישור שלה.
+  var sharedRepaint = null;
   function sharedCard() {
     var X = U.shared, list = window.FamilyFill.sharedList(), sel = $('sqSel');
     $('hmShared').hidden = false; $('sqOrg').hidden = false;
@@ -348,6 +365,7 @@
       if (t.length < 3) { $('sqErr').textContent = X.ownErr; $('sqErr').hidden = false; $('sqOwn').focus(); return; }
       save('own', t);
     });
+    sharedRepaint = paint;
     paint();
   }
   // משפחה מוזמנת: רואה את השאלה כבר בדף הראשון שלה, עם ההדגשה שלא חובה לענות
