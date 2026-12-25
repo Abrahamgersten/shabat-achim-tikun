@@ -6,7 +6,7 @@
   var $ = function (id) { return document.getElementById(id); };
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
 
-  var st = { first: '', last: '', phone: '', email: '', title: '', subtitle: '', logoText: '', logoStyle: '', logoSpec: null, logoRound: 0, logoSet: 'lux', titleStyle: '', titleSpec: null, titleRound: 0, design: '', bg: '',
+  var st = { first: '', last: '', phone: '', email: '', title: '', subtitle: '', logoText: '', logoStyle: '', logoSpec: null, logoRound: 0, logoSet: 'lux', titleStyle: '', titleSpec: null, titleRound: 0, design: '', bg: '', photoStyle: '1',
     sections: {}, contentTarget: '', extraSheets: 0, note: '', plan: '', cta: '', marketing: false, track: 'home', group: 'family', zmanim: 'one', cities: [],
     city: '', cityCustom: '', salutation: 'משפחה יקרה', salutationCustom: '', dedication: '', step: '', touched: {} };
   try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) Object.keys(st).forEach(function (k) { if (saved[k] !== undefined) st[k] = saved[k]; }); } catch (e) {}
@@ -14,7 +14,7 @@
 
   // הרקע ועיצוב שם העלון במסך אחד (חוות הדעת של GPT, אברהם 21.12: "תבצע את כולם"): השלב 'bg' מציג את שני החלקים,
   // וכל עיצוב רואה רק את מה שיש בו (מגילה: רק רקע; נוף מצויר: רק שם העלון)
-  var ORDER = ['intro', 'who', 'details', 'logo', 'design', 'bg', 'sections', 'plan', 'cta', 'summary', 'done'];
+  var ORDER = ['intro', 'who', 'details', 'logo', 'design', 'bg', 'pstyle', 'sections', 'plan', 'cta', 'summary', 'done'];
   if (st.step === 'title') st.step = 'bg';
   var cur = 'intro', busy = false, logos = [], logosFor = '', ownLogo = null, titles = [], titlesFor = '';
   if (st.logoStyle === 'own') st.logoStyle = '';   // לוגו שהועלה לא נשמר בין טעינות; מבקשים לבחור שוב
@@ -55,6 +55,7 @@
     if (name === 'logo') drawLogos();
     if (name === 'bg' && lp.title) drawTitles();
     if (name === 'design') drawDesigns();
+    if (name === 'pstyle') drawPhotoStyles();
     if (name === 'bg' && lp.bg) drawBgs();
     if (name === 'sections') window.FamilySections.mount($('sectionsRoot'), st, save);
     if (name === 'plan') drawPlans();
@@ -194,6 +195,16 @@
     lab.appendChild(body);
     if (opts.extra) lab.appendChild(opts.extra);
     return lab;
+  }
+  function pstyleOf(id) { return (C.photoStyles || []).filter(function (s) { return s.id === id; })[0] || null; }
+  /* עיצוב התמונות (אברהם 25.12) */
+  function drawPhotoStyles() {
+    var g = $('photoStyleGrid'); g.innerHTML = '';
+    C.photoStyles.forEach(function (s) {
+      var im = el('img'); im.src = s.img; im.alt = 'שתי תמונות בעיצוב ' + s.name; im.width = 800; im.height = 304;
+      g.appendChild(optCard({ group: 'pstyle', id: s.id, name: s.name, hint: s.hint + '.', selected: st.photoStyle === s.id, media: im, mediaClass: 'opt-media-pstyle',
+        onPick: function () { st.photoStyle = s.id; save(); clearErr('pstyle'); drawPhotoStyles(); g.querySelector('input:checked').focus({ preventScroll: true }); } }));
+    });
   }
   function clearErr(name) { var e = panel(name).querySelector('[data-err]'); if (e) e.hidden = true; }
 
@@ -424,6 +435,7 @@
     else if (st.titleSpec) row(dl, 'עיצוב הכותרת', window.FamilyTitle.name(st.titleSpec), 'bg');
     var d = design();
     row(dl, 'העיצוב', 'עיצוב ' + d.name + (d.fixedBg ? ' (הרקע קבוע)' : ', רקע ' + bgOf(st.bg).name), 'design');
+    if (pstyleOf(st.photoStyle)) row(dl, 'עיצוב התמונות', pstyleOf(st.photoStyle).name, 'pstyle');
     var ul = el('ul', 'fam-sum-list');
     window.FamilySections.describe(st).forEach(function (s) { ul.appendChild(el('li', '', s.name)); });
     row(dl, 'המדורים', ul, 'sections');
@@ -447,6 +459,7 @@
       title: st.title.trim(), subtitle: st.subtitle.trim(), logoText: window.FamilyLogo.words(st.logoText).join(' '), logoStyle: st.logoStyle, logoName: st.logoStyle === 'own' ? 'לוגו שהמשפחה העלתה' : st.logoSpec ? window.FamilyLogo.name(st.logoSpec) : 'זר, בכחול (ברירת המחדל)',
       titleStyle: d.plainTitle ? '' : st.titleStyle, titleSpec: d.plainTitle ? null : st.titleSpec, titleStyleName: d.plainTitle ? '' : window.FamilyTitle.name(st.titleSpec),
       design: d.id, designName: d.name, background: d.fixedBg ? '' : st.bg, backgroundName: d.fixedBg ? '' : bgOf(st.bg).name,
+      photoStyle: st.photoStyle, photoStyleName: (pstyleOf(st.photoStyle) || {}).name || '',
       city: zmanim() === 'none' ? '' : zmanim() === 'many' ? (st.cities[0] || '') : st.city === '__other__' ? st.cityCustom.trim() : st.city,
       zmanim: zmanim(), cities: zmanim() === 'many' ? st.cities.slice() : [],
       zmanimName: zmanim() === 'none' ? 'בלי זמני שבת (במקומם ברכת שבת שלום מכל המשפחות)' : zmanim() === 'many' ? 'טבלה של כמה ערים' : 'עיר אחת',
@@ -592,6 +605,7 @@
       return okB && okT;
     }
     if (cur === 'design') return need(!!design());
+    if (cur === 'pstyle') return need(!!pstyleOf(st.photoStyle));
     if (cur === 'sections') return need(window.FamilySections.count(st) > 0);
     if (cur === 'plan') return need(!!planOf(st.plan));
     if (cur === 'cta') return need(!!ctaOf(st.cta) && (st.cta !== 'alt' || multiWeek()));

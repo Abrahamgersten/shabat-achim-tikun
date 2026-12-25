@@ -60,6 +60,16 @@ window.FAMILY = {
     { id: 'g3', name: 'פרחים', hint: 'עיגולים, עלים ופרחים', img: 'assets/designs/g3-p1.webp?v=5', img2: 'assets/designs/g3-p2.webp?v=5', label: [9, 2, 32], bgDefault: 'purple', titleDefault: { style: 'plaque', palette: 'teal' } },
     { id: 'g4', name: 'נוף מצויר', hint: 'העיצוב החדש: שלטי עץ ונוף מצויר', img: 'assets/designs/g4-p1.webp', img2: 'assets/designs/g4-p2.webp', fixedBg: true, isNew: true, label: [8, 6, 30], titleDefault: { style: 'sticker', palette: 'plum' } }
   ],
+  // עיצוב התמונות של המשפחה (אברהם 25.12: מתוך 12 הדוגמאות "1,3,4,7,11,12 אהבתי"). התצוגות ב-assets/photostyles/ נוצרות
+  // מאותו קוד שמצייר בעלון (produce/photo_styles.py), עם אנשים דתיים בדוגמאות. המספרים הם המספרים של דף הדוגמאות.
+  photoStyles: [
+    { id: '1', name: 'פינות מעוגלות', hint: 'פינות עגולות ומסגרת דקה בצבע', img: 'assets/photostyles/s1.webp' },
+    { id: '3', name: 'שוליים לבנים וצל', hint: 'כמו תמונה אמיתית שמונחת על הדף', img: 'assets/photostyles/s3.webp' },
+    { id: '4', name: 'מודבק בסלוטייפ', hint: 'שתי רצועות צבעוניות בפינות', img: 'assets/photostyles/s4.webp' },
+    { id: '7', name: 'ענן', hint: 'מסגרת גלית בצבע', img: 'assets/photostyles/s7.webp' },
+    { id: '11', name: 'בול דואר', hint: 'שוליים משוננים כמו בול', img: 'assets/photostyles/s11.webp' },
+    { id: '12', name: 'משיכות מכחול', hint: 'קצוות חופשיים כמו ציור', img: 'assets/photostyles/s12.webp' }
+  ],
   // הרשמה קצרה (אברהם 20.12, הצעה 3: "קיבלתי"): בהרשמה שואלים רק את מה שחייבים. את השלבים האלה מדלגים, ובמקומם
   // ברירת מחדל: רקע ועיצוב שם לפי העיצוב (bgDefault, titleDefault, כמו בדוגמה שלו), לוגו זר עם שם המשפחה, והפתקית CTA_DEFAULT.
   // המשפחה משנה כל אחד מהם באזור האישי, ב"שינוי העיצוב". להחזיר שלב להרשמה: למחוק אותו מהרשימה.

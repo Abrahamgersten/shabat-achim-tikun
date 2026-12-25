@@ -99,6 +99,8 @@
     function setShared(x) {
       if (!extended) return;
       SH = x && (x.off || x.q) ? { q: x.off ? '' : x.q, own: !!x.own, off: !!x.off, auto: false } : { q: sharedDefault(SEED), own: false, off: false, auto: true };
+      // 25.12: תשובה שנכתבה לשאלה אחרת לא עוברת לשאלה החדשה (בעלון של גורסטן יצאה תשובה על שיר מתחת לשאלה על מטלות הבית)
+      if (S && WQ && WQ !== SH.q && S.weekly) S.weekly = [];
       WQ = SH.q;
     }
     setShared(ctx.shared);
@@ -251,6 +253,7 @@
           });
           var W = P.weekly || {};
           S.weekly = (W.answers || []).map(function (a) { return { name: a.name, text: a.text }; });
+          if (extended && (W.q || '').trim() && (W.q || '').trim() !== (WQ || '').trim()) S.weekly = [];
           S.wq = { on: !!W.on || S.weekly.length > 0, q: W.q && W.q !== WQ ? W.q : '', own: !!W.own };
           noWq(S);
           if (P.label) S.label = P.label;
@@ -932,6 +935,7 @@
     function bars() {
       var atEnd = view === 'journey' && journey && journey.step() === 'end';
       $('cSendBar').hidden = !(atEnd && hasContent());
+      if (atEnd && !$('cSend').disabled) { $('cSend').dataset.label = same() ? U.jr.endFinish : sent ? U.jr.endSendAgain : U.jr.endSend; $('cSend').textContent = $('cSend').dataset.label; }
       $('hMail').hidden = !(house && atEnd);
     }
     var journey = (function () {
@@ -939,7 +943,9 @@
       function syncWq() { if (!extended) S.wq.on = weeklyAns().length > 0; }
       function to(s, focus) {
         step = s; if (view !== 'journey') return;
+        if (s !== 'end') autoState = '';
         draw(); bars();
+        if (s === 'end') send(true);
         if (focus !== false) { var h = box.querySelector('[data-focus]'); if (h) h.focus({ preventScroll: true }); $('p-content').scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' }); }
       }
       function top(count, back) {
@@ -1204,16 +1210,17 @@
         card.appendChild(title(has ? J.endTitle : J.endTitleEmpty));
         card.appendChild(el('p', 'fam-help', has ? J.endText : J.endTextEmpty));
         var rows = el('ul', 'cw-rows jr-rows');
-        row(rows, 'framed-picture', J.rowPhotos(photos.length), photos.length ? 'נכנסות לעלון' : '', J.endEditPhotos, function () { to('photos'); }, 'לא חובה');
+        row(rows, 'framed-picture', J.rowPhotos(photos.length), photos.length ? (photos.every(function (p) { return p.path; }) ? 'נכנסות לעלון' : J.rowWait) : '', J.endEditPhotos, function () { to('photos'); }, 'לא חובה');
         var evt = evText();
         if (evt && !extended) row(rows, 'party-popper', E.row(evAnswered().length), evAnswered().length ? evt.full : '', E.edit, function () { to('q'); }, evt.full);
         else if (!(extended && SH && SH.off)) row(rows, 'red-question-mark', J.rowAnswers(weeklyAns().length), weeklyAns().length ? wqText() : '', J.endEditQ, function () { to('q'); }, wqText());
         card.appendChild(rows);
+        var stat = el('p', 'jr-saved'); stat.id = 'jrSaved'; stat.setAttribute('role', 'status'); card.appendChild(stat);
         var f = el('div', 'field jr-more'), l = el('label', '', J.endMore); l.htmlFor = 'jrFree';
         var ta = el('textarea'); ta.id = 'jrFree'; ta.rows = 3; ta.value = S.free; ta.placeholder = J.endMorePh;
         var room = el('p', 'st-room');
         function upd() { var left = extended ? wordCap() - ownWords() : null; room.textContent = left == null || left > 15 ? '' : left >= 0 ? U.endWords(left) : U.endOver(-left); room.classList.toggle('over', left != null && left < 0); }
-        ta.addEventListener('input', function () { S.free = ta.value; $('cText').value = ta.value; changed(); upd(); bars(); });
+        ta.addEventListener('input', function () { S.free = ta.value; $('cText').value = ta.value; changed(); upd(); bars(); sayState(); });
         f.appendChild(l); f.appendChild(el('p', 'fam-help', J.endMoreHelp)); f.appendChild(ta); f.appendChild(room); upd();
         card.appendChild(f); box.appendChild(card);
         if (!house && showInterviews) {
@@ -1225,8 +1232,17 @@
             go('interview');       // בלי ריאיון פעיל נפתחת הרשימה, וההצעה של השבוע מסומנת בה
           }));
         }
-        $('cSend').dataset.label = sent ? J.endSendAgain : J.endSend;
+        $('cSend').dataset.label = same() ? J.endFinish : sent ? J.endSendAgain : J.endSend;
         if (!$('cSend').disabled) $('cSend').textContent = $('cSend').dataset.label;
+        sayState();
+      }
+      // מה קרה לשליחה שיצאה כשהגענו למסך הסיום
+      function sayState() {
+        var p = $('jrSaved'); if (!p) return;
+        var unsent = hasContent() && !same();
+        var t = autoState === 'busy' ? J.endSaving : autoState === 'lost' ? J.endLost : unsent ? J.endNotSent : (autoState === 'ok' || sent) && hasContent() ? J.endSaved : '';
+        p.textContent = t; p.hidden = !t; p.dataset.state = autoState === 'busy' ? 'busy' : autoState === 'lost' || unsent ? 'wait' : 'ok';
+        if (autoState === 'ok') { var r = box.querySelector('.jr-rows .cw-row-state'); if (r && photos.length) r.textContent = 'נכנסות לעלון'; }
       }
 
       /* אחרי השליחה: רעיון קטן לשבוע הבא, וטיפ אחד למי שהשיק את העלון */
@@ -1255,17 +1271,27 @@
         nav.appendChild(ed); nav.appendChild(hm); box.appendChild(nav);
       }
       function draw() { box.innerHTML = ''; ({ hi: hi, photos: photosStep, q: question, end: end, next: next, event: eventStep })[step](); box.dataset.step = step; }
-      return { draw: draw, to: to, step: function () { return step; }, set: function (s) { step = s; } };
+      return { draw: draw, to: to, status: sayState, step: function () { return step; }, set: function (s) { step = s; } };
     })();
 
     /* ---------- שליחה ---------- */
-    function send() {
+    var sending = false, autoState = '';
+    function send(quiet) {
+      quiet = quiet === true;
+      if (sending) return;
       var text = compose().trim();
+      if (quiet) {
+        // 25.12 (אברהם: "צרפתי תמונות לעלון שלנו והם לא הוזנו"): מסך הסיום אומר "הוספתם לעלון", ולכן מה שנאסף נשלח כבר כשמגיעים אליו.
+        var qm = house ? $('hEmail').value.trim() : '';
+        if ((!text && !photos.length) || overWords() > 0 || photos.length > maxPhotos() || same()) return;
+        if (qm && (!EMAIL_RE.test(qm) || !$('hConsent').checked)) return;
+      }
+      if (!quiet && view === 'journey' && same()) { journey.to('next'); return; }
       if (!text && !photos.length) { ctx.fail('cErr', 'כדי לשלוח צריך לענות על שאלה אחת לפחות, לכתוב משהו או להוסיף תמונה.'); $('cErr').scrollIntoView({ block: 'center' }); return; }
       if (overWords() > 0) { ctx.fail('cErr', 'כתבתם ' + ownWords() + ' מילים, ובמדור יש מקום לעד ' + wordCap() + '. אפשר לקצר באחת התשובות, ואז לשלוח.'); $('cErr').scrollIntoView({ block: 'center' }); return; }
       if (limit() > 0) { ctx.fail('cErr', $('photoLimit').textContent); $('cErr').scrollIntoView({ block: 'center' }); return; }
       var houseMail = '';
-      if (house) { houseMail = houseContact(); if (houseMail === null) return; }
+      if (house) { houseMail = quiet ? $('hEmail').value.trim() : houseContact(); if (houseMail === null) return; }
       if (same()) { ctx.fail('cErr', 'זה בדיוק מה שכבר שלחתם לנו השבוע. כדי לשלוח שוב צריך להוסיף או לשנות משהו.'); $('cErr').scrollIntoView({ block: 'center' }); return; }
       photos.forEach(function (p) { if (p.same) p.cap = ''; });
       var keep = photos.filter(function (p) { return p.path; }).map(function (p) { return { path: p.path, caption: p.cap.trim() }; });
@@ -1273,14 +1299,34 @@
       photos = photos.filter(function (p) { return p.path; }).concat(neu);
       var data = { text: text, free: S.free.trim(), notes: S.notes.trim(), parts: parts(), target: fam.contentTarget || '', targetName: fam.contentTargetName || '', photoGroups: groups(), keep: keep };
       if (house) { data.householdLabel = (S.label || '').trim(); data.houseEmail = houseMail; data.houseConsent = !!houseMail; data.houseConsentText = houseMail ? C.HOUSE_CONSENT : ''; }
+      if (quiet) {
+        var order = photos.slice(), snap = JSON.stringify([text, order.length]);
+        sending = true; autoState = 'busy'; journey.status(); $('cSend').disabled = true;
+        ctx.post('content', data, neu).then(function (j) {
+          var w = j.week;
+          if (!w || (w.photos || []).length !== order.length) { autoState = w ? 'lost' : 'fail'; if (w) { dropDraft(); load(w); } return; }
+          sent = w; order.forEach(function (p, i) { p.path = w.photos[i].path; });
+          if (house && houseMail) { house.email = houseMail; house.consent = true; }
+          if (JSON.stringify([compose().trim(), photos.length]) === snap) { dropDraft(); $('cDraft').hidden = true; }
+          autoState = 'ok'; renderPhotos(); paint(); if (ctx.onSent) ctx.onSent();
+        }).catch(function () { autoState = 'fail'; }).then(function () {
+          sending = false; $('cSend').disabled = false; bars(); journey.status();
+        });
+        return;
+      }
+      var asked = photos.length;
       ctx.submit($('cSend'), 'cErr', 'cOk', function () {
         return ctx.post('content', data, neu).then(function (j) {
+          if (j.week && (j.week.photos || []).length < asked) setTimeout(function () { ctx.fail('cErr', U.jr.endLost); }, 50);
           dropDraft(); $('cDraft').hidden = true; justSent = true; load(j.week || null); fun('send');
           if (house && houseMail) { house.email = houseMail; house.consent = true; }
         });
       }, house ? U.houseSent : U.sent);
     }
     $('cSend').addEventListener('click', send);
+    window.addEventListener('beforeunload', function (e) {
+      if (sending || (photos.some(function (p) { return !p.path; }) && !same())) { e.preventDefault(); e.returnValue = ''; }
+    });
     $('cDraftDrop').addEventListener('click', function () { dropDraft(); $('cDraft').hidden = true; load(sent); });
     $('freeBack').addEventListener('click', function () { go(hasContent() ? 'hub' : 'choose'); });
     var freeBefore = null;

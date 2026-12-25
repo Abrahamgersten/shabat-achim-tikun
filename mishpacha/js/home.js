@@ -439,7 +439,7 @@
   /* ---------- שינוי העיצוב: עיצוב, רקע ועיצוב שם העלון (אברהם 15.12) ---------- */
   function design() {
     var T = window.FamilyTitle, ds = { design: fam.design || '', bg: fam.background || '', titleStyle: fam.titleStyle || '', titleSpec: fam.titleSpec || null, round: 0,
-      cta: famCta() };
+      cta: famCta(), photoStyle: fam.photoStyle || '1' };
     var titles = [], current = null, drawn = false;
     function txt() { return { subtitle: $('dSub').value.trim(), salutation: $('dSal').value.trim() || 'משפחה יקרה', dedication: $('dDed').value.trim() }; }
     $('dSub').value = fam.subtitle || ''; $('dSal').value = fam.salutation || 'משפחה יקרה'; $('dDed').value = fam.dedication || '';
@@ -466,6 +466,15 @@
         var big = el('a', 'btn-text opt-zoom', 'פתיחת הדוגמה בגדול'); big.href = d.img; big.target = '_blank'; big.rel = 'noopener';
         g.appendChild(card({ group: 'dDesign', id: d.id, name: 'עיצוב ' + d.name, selected: ds.design === d.id, media: im, mediaClass: 'opt-media-design', hint: d.hint + '.', extra: big,
           onPick: function () { ds.design = d.id; drawAll(); refocus(g); } }));
+      });
+    }
+    function psOf(id) { return C.photoStyles.filter(function (s) { return s.id === id; })[0] || null; }
+    function drawPhotoStyles() {
+      var g = $('dPhotoGrid'); g.innerHTML = '';
+      C.photoStyles.forEach(function (s) {
+        var im = el('img'); im.src = s.img; im.alt = 'שתי תמונות בעיצוב ' + s.name; im.loading = 'lazy'; im.width = 800; im.height = 304;
+        g.appendChild(card({ group: 'dPhoto', id: s.id, name: s.name, selected: ds.photoStyle === s.id, media: im, mediaClass: 'opt-media-pstyle', hint: s.hint + '.',
+          onPick: function () { ds.photoStyle = s.id; drawPhotoStyles(); refocus(g); } }));
       });
     }
     function drawBgs() {
@@ -561,7 +570,7 @@
         g.appendChild(lab);
       });
     }
-    function drawAll() { drawDesigns(); drawBgs(); drawTitles(); drawCta(); if (!drawAll.logos) { drawAll.logos = true; drawLogos(); } }
+    function drawAll() { drawDesigns(); drawBgs(); drawPhotoStyles(); drawTitles(); drawCta(); if (!drawAll.logos) { drawAll.logos = true; drawLogos(); } }
     $('dTitleMore').addEventListener('click', function () { ds.round += 1; drawTitles(); $('dTitleStatus').textContent = 'הנה שלוש כותרות אחרות.'; });
     design.open = function () { if (!drawn) { drawn = true; drawAll(); } };
     $('dSend').addEventListener('click', function () {
@@ -571,13 +580,14 @@
       if (!d.plainTitle && !ds.titleSpec) { fail('dErr', 'בעיצוב שבחרתם צריך לבחור גם עיצוב לשם העלון.'); $('dTitleBox').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
       var data = { design: d.id, designName: d.name, background: d.fixedBg ? '' : b.id, backgroundName: d.fixedBg ? '' : b.name,
         titleStyle: d.plainTitle ? '' : ds.titleStyle, titleSpec: d.plainTitle ? null : ds.titleSpec, titleStyleName: d.plainTitle ? '' : T.name(ds.titleSpec),
+        photoStyle: ds.photoStyle, photoStyleName: (psOf(ds.photoStyle) || {}).name || '',
         cta: ds.cta, ctaName: ctaOf(ds.cta) ? ctaOf(ds.cta).name : '' };
       var tx = txt(); Object.keys(tx).forEach(function (k) { data[k] = tx[k]; });
       var same = data.design === (fam.design || '') && data.background === (fam.background || '') && JSON.stringify(data.titleSpec || null) === JSON.stringify(fam.titleSpec || null)
-        && data.cta === famCta() && tx.subtitle === (fam.subtitle || '') && tx.salutation === (fam.salutation || 'משפחה יקרה') && tx.dedication === (fam.dedication || '');
+        && data.photoStyle === (fam.photoStyle || '1') && data.cta === famCta() && tx.subtitle === (fam.subtitle || '') && tx.salutation === (fam.salutation || 'משפחה יקרה') && tx.dedication === (fam.dedication || '');
       var newLogo = lg.picked;
       if (newLogo) { data.logoStyle = newLogo.id; data.logoName = newLogo.id === 'own' ? 'לוגו שהמשפחה העלתה' : L.name(newLogo.spec); if (newLogo.id !== 'own') data.logoText = lwords().join(' '); }
-      if (same && !newLogo) { fail('dErr', 'זה מה שכבר יש לעלון שלכם. כדי לשנות, בחרו עיצוב, רקע, כותרת, לוגו או פתקית אחרים, או שנו את כותרת המשנה, הפנייה או ההקדשה, ואז לחצו על שמירה.'); return; }
+      if (same && !newLogo) { fail('dErr', 'זה מה שכבר יש לעלון שלכם. כדי לשנות, בחרו עיצוב, רקע, עיצוב תמונות, כותרת, לוגו או פתקית אחרים, או שנו את כותרת המשנה, הפנייה או ההקדשה, ואז לחצו על שמירה.'); return; }
       submit($('dSend'), 'dErr', 'dOk', function () {
         return (newLogo ? L.toBlob(newLogo.canvas) : Promise.resolve(null)).then(function (blob) {
           if (newLogo && !blob) throw new Error('logo');
