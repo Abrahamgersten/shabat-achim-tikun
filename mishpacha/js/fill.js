@@ -877,7 +877,7 @@
         var li = el('li', 'home-photo'), pic = el('div', 'pic'), im = el('img'); im.src = p.url; im.alt = 'תמונה ' + (i + 1);
         if (p.path) pic.appendChild(el('span', 'was', 'כבר נשלחה'));
         var del = btn('del', 'הסרה'); del.setAttribute('aria-label', 'הסרת תמונה ' + (i + 1));
-        del.addEventListener('click', function () { if (!p.path) URL.revokeObjectURL(p.url); photoGone(p); photos.splice(i, 1); renderPhotos(); paint(); });
+        del.addEventListener('click', function () { if (!p.path) URL.revokeObjectURL(p.url); photoGone(p); photos.splice(i, 1); overGone(); renderPhotos(); paint(); });
         pic.appendChild(im); pic.appendChild(del);
         var rep = btn('btn-text ph-rep', 'החלפת התמונה'); rep.setAttribute('aria-label', 'החלפת תמונה ' + (i + 1) + ' בתמונה אחרת');
         rep.addEventListener('click', function () { stepPick = { replace: p.id, view: view }; $('file').click(); });
@@ -893,6 +893,8 @@
         cap.appendChild(field); cap.appendChild(rep); li.appendChild(pic); li.appendChild(cap); ul.appendChild(li);
       });
     }
+    // 28.12: ההודעה "הוספנו את הראשונות" נעלמת כשמסירים תמונה, ולא נשארת ומבלבלת
+    function overGone() { var e = $('cErr'); if (!e.hidden && e.dataset.kind === 'over' && /הוספנו את הראשונות/.test(e.textContent)) { e.hidden = true; e.dataset.kind = ''; } }
     function groups() { var g = []; photos.forEach(function (p, i) { if (i && p.same) g[g.length - 1].push(i + 1); else g.push([i + 1]); }); return g; }
 
     $('cText').addEventListener('input', function () { S.free = this.value; changed(); });
@@ -913,7 +915,8 @@
         return;
       }
       var room = Math.max(0, maxPhotos() - photos.length);
-      if (files.length > room) ctx.fail('cErr', 'בחרתם ' + count(files.length) + ', ובמדור יש מקום לעוד ' + count(room) + ' בלבד. הוספנו את הראשונות.');
+      $('cErr').dataset.kind = '';
+      if (files.length > room) { ctx.fail('cErr', 'בחרתם ' + count(files.length) + ', ובמדור יש מקום לעוד ' + count(room) + ' בלבד. הוספנו את הראשונות.'); $('cErr').dataset.kind = 'over'; }
       Promise.all(files.slice(0, room).map(ctx.resize)).then(function (blobs) {
         blobs.forEach(function (b) { photos.push({ id: ++seq, blob: b, url: URL.createObjectURL(b), cap: ctxPick ? ctxPick.cap : '', same: false, step: ctxPick ? ctxPick.step : '' }); });
         renderPhotos(); paint();
