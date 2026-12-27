@@ -77,14 +77,27 @@
   }
 
   /* ---------- המסכים: כל מסך בכתובת משלו ---------- */
-  var VIEWS = ['vHome', 'p-content', 'p-houses', 'p-sections', 'p-design', 'p-archive', 'p-change', 'vSettings'];
+  var VIEWS = ['vHome', 'p-content', 'p-houses', 'p-sections', 'p-design', 'p-archive', 'p-change', 'vSettings', 'vIvPrint'];
   var ROUTES = { '': 'vHome', make: 'p-content', content: 'p-content', edit: 'p-content', table: 'p-content', interview: 'p-content',
-    shared: 'p-content', event: 'p-content', houses: 'p-houses', sections: 'p-sections', design: 'p-design', archive: 'p-archive', change: 'p-change', settings: 'vSettings' };
+    shared: 'p-content', event: 'p-content', houses: 'p-houses', sections: 'p-sections', design: 'p-design', archive: 'p-archive', change: 'p-change', settings: 'vSettings',
+    ivprint: 'vIvPrint' };
+  // דפי ריאיון להדפסה, מההגדרות (אברהם 27.12: "שבהגדרות יהיה אופציה להדפסה של הראיונות")
+  function ivPrintList() {
+    var ul = $('ivpList'); if (!ul || ul.children.length) return;
+    (C.interviews || []).forEach(function (sk) {
+      var li = el('li', 'ivp-item'), t = el('div', 'ivp-t');
+      t.appendChild(el('strong', 'ivp-name', sk.name)); t.appendChild(el('span', 'ivp-who', sk.who + ' · ' + sk.q.length + ' שאלות'));
+      var b = el('button', 'btn btn-outline btn-sm', 'הדפסה'); b.type = 'button'; b.setAttribute('aria-label', 'הדפסת דף הריאיון "' + sk.name + '"');
+      b.addEventListener('click', function () { if (fill && fill.printInterview) fill.printInterview(sk.id); });
+      li.appendChild(t); li.appendChild(b); ul.appendChild(li);
+    });
+  }
   function route(first) {
     var h = location.hash.replace(/^#/, ''), v = ROUTES[h];
     if (v === undefined) { if (!first) return; v = 'vHome'; }          // #main ועוגנים אחרים לא מחליפים מסך
     if (house && v !== 'p-content') v = 'vHome';
-    if ((v === 'p-houses' && !extended) || (h === 'interview' && !showInterviews)) v = 'vHome';
+    if ((v === 'p-houses' && !extended) || ((h === 'interview' || h === 'ivprint') && !showInterviews)) v = 'vHome';
+    if (v === 'vIvPrint') ivPrintList();
     closeGear();
     VIEWS.forEach(function (id) { $(id).hidden = id !== v; });
     if (!first || h) window.scrollTo(0, 0);
@@ -243,18 +256,22 @@
       if (queue.length) {
         var h = queue[0], go = el('a', 'btn btn-primary btn-lg rm-go', I.rmGo(h.name, first(h)));
         go.id = 'rmGo'; go.href = 'https://wa.me/?text=' + encodeURIComponent(message(h)); go.target = '_blank'; go.rel = 'noopener';
-        go.addEventListener('click', function () {
+        function rmSent(video) {
           var d = rmGet(); if (d.indexOf(h.id) < 0) d.push(h.id); rmSet(d);
-          setTimeout(function () { drawRemind(I.rmSentTo(h.name)); var g = $('rmGo') || $('rmAgain'); if (g) g.focus(); }, 400);
-        });
+          var say = video === true && C.inviteVideo.sentTo ? C.inviteVideo.sentTo(h.name) : I.rmSentTo(h.name);
+          setTimeout(function () { drawRemind(say); var g = $('rmGo') || $('rmAgain'); if (g) g.focus(); }, 400);
+        }
         box.appendChild(el('p', 'fam-help rm-how', I.rmHow));
         var row = el('div', 'rm-row'); row.appendChild(go);
+        // 27.12: הזמנה ראשונה יוצאת עם הסרטון של בצלאל (invite-video.js). תזכורת: בלי סרטון
+        var rmSt = el('p', 'inv-status iv-video-status'); rmSt.setAttribute('role', 'status');
+        if (!(first(h) && window.FamilyInviteVideo && FamilyInviteVideo.attach(go, { group: fam.group, text: function () { return message(h); }, onSent: rmSent, status: rmSt }))) go.addEventListener('click', rmSent);
         if (queue.length > 1) {
           var sk = el('button', 'btn-text rm-skip', I.rmSkip); sk.type = 'button';
           sk.addEventListener('click', function () { rmSkipped = rmSkipped.filter(function (x) { return x !== h.id; }).concat([h.id]); drawRemind(); var g = $('rmGo'); if (g) g.focus(); });
           row.appendChild(sk);
         }
-        box.appendChild(row);
+        box.appendChild(row); box.appendChild(rmSt);
         if (queue[1]) box.appendChild(el('p', 'rm-next', I.rmNext(queue[1].name)));
       } else {
         box.appendChild(el('p', 'rm-done', I.rmDone));
@@ -310,6 +327,7 @@
           if (navigator.clipboard) navigator.clipboard.writeText(message(h)).then(ok, no); else no();
         });
         acts.appendChild(wa); acts.appendChild(cp); li.appendChild(acts); ul.appendChild(li);
+        if (first(h) && window.FamilyInviteVideo) FamilyInviteVideo.attach(wa, { group: fam.group, text: function () { return message(h); }, status: $('invStatus') });
       });
       drawRemind();
     }
@@ -378,6 +396,7 @@
         });
         acts.appendChild(copy); acts.appendChild(share); acts.appendChild(del); li.appendChild(acts);
         ul.appendChild(li);
+        if (first(h) && window.FamilyInviteVideo) FamilyInviteVideo.attach(share, { group: fam.group, text: function () { return message(h); }, status: $('housesStatus') });
       });
     }
     function change(action, extra) { return call(action, extra).then(function (j) { list = j.households || []; fam.households = list; draw(); return j; }); }

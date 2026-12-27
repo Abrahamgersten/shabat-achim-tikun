@@ -558,6 +558,8 @@
           (navigator.clipboard ? navigator.clipboard.writeText(msg) : Promise.reject()).then(ok, function () { toast('לא הצלחנו להעתיק. אפשר לשלוח בוואטסאפ.'); });
         });
         acts.appendChild(wa); acts.appendChild(cp); li.appendChild(acts); ul.appendChild(li);
+        // 27.12: ההזמנה יוצאת עם הסרטון של בצלאל (invite-video.js)
+        if (window.FamilyInviteVideo) FamilyInviteVideo.attach(wa, { group: group, text: function () { return msg; }, status: $('inviteStatus') });
       });
       $('inviteDone').hidden = !list.length;
       $('inviteLater').hidden = !!list.length;

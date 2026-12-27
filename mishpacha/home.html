@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="css/base.css?v=32">
 <link rel="stylesheet" href="css/family.css?v=49">
 <link rel="stylesheet" href="css/wow.css?v=49">
-<link rel="stylesheet" href="css/fill.css?v=60">
+<link rel="stylesheet" href="css/fill.css?v=64">
 <link rel="stylesheet" href="css/fun.css?v=49">
 </head>
 <body class="fam">
@@ -394,11 +394,20 @@
           <li><a class="hm-tile" href="#sections"><img src="assets/fun/books.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">בחירת מדורים</span><span class="hm-tile-text">אילו מדורים יהיו בעלון שלכם</span></span></a></li>
           <li><a class="hm-tile" href="#table"><img src="assets/fun/red-question-mark.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">שאלה לשולחן השבת</span><span class="hm-tile-text">השאלה של השבוע, או שאלה משלכם</span></span></a></li>
           <li data-iv><a class="hm-tile" href="#interview"><img src="assets/fun/microphone.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">ריאיון משפחתי</span><span class="hm-tile-text">סבא מספר, נעים להכיר, אמת או אגדה</span></span></a></li>
+          <li data-iv><a class="hm-tile" href="#ivprint"><img src="assets/fun/printer.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">דפי ריאיון להדפסה</span><span class="hm-tile-text">מראיינים עם דף ועט, ואחר כך מקלידים</span></span></a></li>
           <li data-ext hidden><a class="hm-tile" href="#houses"><img src="assets/fun/houses.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">ניהול המשפחות</span><span class="hm-tile-text">קישור לכל בית, ומה נכנס לעלון</span></span></a></li>
           <li><a class="hm-tile" href="#change"><img src="assets/fun/memo.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">לשנות משהו בעלון</span><span class="hm-tile-text">כותבים במילים שלכם מה לשנות, ואנחנו מתקנים</span></span></a></li>
           <li><a class="hm-tile" href="#archive"><img src="assets/fun/newspaper.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">הגיליונות הקודמים</span><span class="hm-tile-text">כל העלונים שקיבלתם</span></span></a></li>
           <li><button class="hm-tile set-sound" type="button" id="soundRow" aria-pressed="true"><img id="soundRowIc" src="assets/fun/speaker.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">צלילים של חגיגה</span><span class="hm-tile-text" id="soundRowText">פועלים: מחיאות כפיים קצרות כשמסיימים</span></span></button></li>
         </ul>
+      </section>
+
+      <!-- דפי ריאיון להדפסה (אברהם 27.12: "שבהגדרות יהיה אופציה להדפסה של הראיונות") -->
+      <section class="home-card view" id="vIvPrint" aria-labelledby="ivpTitle" hidden>
+        <div class="vw-back"><a class="btn-text" href="#settings">חזרה להגדרות</a></div>
+        <h2 tabindex="-1" id="ivpTitle">דפי ריאיון להדפסה</h2>
+        <p class="fam-help">מעדיפים לראיין עם דף ועט? בוחרים ריאיון ומדפיסים את הדף. אחרי הריאיון נכנסים ל"ריאיון משפחתי" ומקלידים את התשובות.</p>
+        <ul class="ivp-list" id="ivpList"></ul>
       </section>
     </div>
   </div>
@@ -411,7 +420,8 @@
 <!-- דף הריאיון להדפסה: מתמלא רק כשלוחצים "הדפסת דף הריאיון" -->
 <div id="printSheet" class="print-sheet"></div>
 
-<script src="js/config.js?v=63"></script>
+<script src="js/config.js?v=64"></script>
+<script src="js/invite-video.js?v=64"></script>
 <script src="js/qbank.js?v=61"></script>
 <script src="js/data.js?v=32"></script>
 <script src="js/placement.js?v=32"></script>
@@ -421,7 +431,7 @@
 <script src="js/logo.js?v=50"></script>
 <script src="js/title.js?v=52"></script>
 <script src="js/fun.js?v=59"></script>
-<script src="js/fill.js?v=63"></script>
-<script src="js/home.js?v=61"></script>
+<script src="js/fill.js?v=64"></script>
+<script src="js/home.js?v=64"></script>
 </body>
 </html>

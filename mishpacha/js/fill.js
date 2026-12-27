@@ -712,9 +712,11 @@
         if (S.interview) { var clr = btn('btn-text', 'ביטול הריאיון של השבוע'); clr.addEventListener('click', function () { if (linked()) unlink(); S.interview = null; changed(); pick(); }); box.appendChild(clr); }
       }
       function who() {
-        var sk = sketchOf(S.interview.sketch); box.innerHTML = ''; backBar(box, 'חזרה', 'hub');
+        var sk = sketchOf(S.interview.sketch), L = U.ivl; box.innerHTML = ''; backBar(box, 'חזרה', 'hub');
         var card = el('div', 'st-card'); card.appendChild(icon('microphone', 'st-ic'));
         var h = el('h3', 'st-q', sk.name + ': את מי מראיינים?'); h.tabIndex = -1; card.appendChild(h);
+        // 27.12 (אברהם: "כשרוצים להוסיף ראיון שיהיה אפשרות לבחור את הראיון המבוקש מתוך רשימת הראיונות")
+        var sw = btn('btn-text iv-switch', L.otherIv); sw.addEventListener('click', pick); card.appendChild(sw);
         var f = el('div', 'field'), l = el('label', '', 'השם'); l.htmlFor = 'ivName'; var n = el('input'); n.id = 'ivName'; n.type = 'text'; n.value = S.interview.name || '';
         n.addEventListener('input', function () { S.interview.name = n.value; changed(); });
         f.appendChild(l); f.appendChild(n); card.appendChild(f);
@@ -725,21 +727,23 @@
           rg.appendChild(b);
         });
         card.appendChild(rg);
-        var f2 = el('div', 'field'), l2 = el('label', '', 'מי מראיין? (לא חובה)'); l2.htmlFor = 'ivBy'; var by = el('input'); by.id = 'ivBy'; by.type = 'text'; by.value = S.interview.by || '';
-        by.addEventListener('input', function () { S.interview.by = by.value; changed(); });
-        f2.appendChild(l2); f2.appendChild(by); card.appendChild(f2);
-        // דף ריאיון מודפס (אברהם 20.12): ממלאים ביד, וחוזרים אחר כך להקליד
-        var pr = el('div', 'iv-print'); pr.appendChild(el('p', 'fam-help', 'מעדיפים לראיין עם דף ועט? מדפיסים את דף הריאיון, ואחר כך חוזרים לכאן ומקלידים את התשובות.'));
-        var pb = btn('btn btn-outline btn-sm', 'הדפסת דף הריאיון'); pb.addEventListener('click', function () { printSheet(sk); }); pr.appendChild(pb);
-        card.appendChild(pr); card.appendChild(note());
         box.appendChild(card);
-        // שתי דרכים לראיין (אברהם 23.12 בלילה): אנחנו שואלים וכותבים, או קישור שמי שמתראיין ממלא לבד
-        var L = U.ivl, how = el('h4', 'cw-sub iv-how-title', L.howTitle), g = el('div', 'cw-pick iv-how'), err = el('p', 'home-err'); err.setAttribute('role', 'alert'); err.hidden = true;
-        var b1 = btn('cw-big pick-guide'), t1 = el('span', 'cw-big-t'); b1.appendChild(icon('microphone', 'cw-big-ic'));
-        t1.appendChild(el('span', 'cw-big-name', L.askName)); t1.appendChild(el('span', 'cw-big-text', L.askText)); b1.appendChild(t1);
-        var b2 = btn('cw-big pick-free'), t2 = el('span', 'cw-big-t'), n2 = el('span', 'cw-big-name', L.linkName); b2.appendChild(icon('love-letter', 'cw-big-ic'));
+        // מי מראיין: רק כשהמשפחה שואלת וכותבת בעצמה
+        function byField() {
+          var f2 = el('div', 'field'), l2 = el('label', '', 'מי מראיין? (לא חובה)'); l2.htmlFor = 'ivBy'; var by = el('input'); by.id = 'ivBy'; by.type = 'text'; by.value = S.interview.by || '';
+          by.addEventListener('input', function () { S.interview.by = by.value; changed(); });
+          f2.appendChild(l2); f2.appendChild(by); return f2;
+        }
+        if (!ivOn) {
+          card.appendChild(byField()); card.appendChild(note());
+          var nav0 = el('div', 'st-nav'), go2 = btn('btn btn-primary', 'מתחילים לשאול'); go2.addEventListener('click', ask);
+          nav0.appendChild(go2); box.appendChild(nav0); return;
+        }
+        // 27.12 (אברהם: "שהאופציה הראשית לגבי הראיונות היא שליחת קישור ומילוי עצמי"): הקישור הוא הכפתור הגדול,
+        // ו"אנחנו שואלים וכותבים" נשאר אפשרות קטנה מתחתיו. דף להדפסה נמצא בהגדרות
+        var err = el('p', 'home-err'); err.setAttribute('role', 'alert'); err.hidden = true;
+        var b2 = btn('cw-big pick-free iv-main'), t2 = el('span', 'cw-big-t'), n2 = el('span', 'cw-big-name', L.linkName); b2.appendChild(icon('love-letter', 'cw-big-ic'));
         t2.appendChild(n2); t2.appendChild(el('span', 'cw-big-text', L.linkText)); b2.appendChild(t2);
-        b1.addEventListener('click', ask);
         b2.addEventListener('click', function () {
           err.hidden = true;
           if (!(S.interview.name || '').trim()) { err.textContent = L.errName; err.hidden = false; n.focus(); return; }
@@ -748,10 +752,11 @@
             IV = j.iv; S.interview.name = IV.name; S.interview.by = ''; S.interview.link = IV.id; S.interview.seen = ''; changed(); share(true);
           }).catch(function () { b2.disabled = false; n2.textContent = L.linkName; err.textContent = L.errFail; err.hidden = false; });
         });
-        if (ivOn) { g.appendChild(b2); g.appendChild(b1); box.appendChild(how); box.appendChild(g); box.appendChild(err); }
-        var nav = el('div', 'st-nav'), other = btn('btn btn-outline', 'בחירת סקיצה אחרת'), go2 = btn('btn btn-primary', 'מתחילים לשאול');
-        other.addEventListener('click', pick); go2.addEventListener('click', ask);
-        nav.appendChild(other); if (!ivOn) nav.appendChild(go2); box.appendChild(nav);
+        box.appendChild(b2); box.appendChild(err);
+        var alt = el('div', 'iv-alt'); alt.appendChild(el('h4', 'iv-alt-title', L.askLead)); alt.appendChild(el('p', 'fam-help', L.askText));
+        alt.appendChild(byField());
+        var b1 = btn('btn btn-outline', L.askName); b1.addEventListener('click', ask); alt.appendChild(b1);
+        alt.appendChild(note()); box.appendChild(alt);
       }
       function unlink() {
         var id = IV && IV.id; IV = null;
@@ -802,9 +807,11 @@
           }).catch(function () { chk.disabled = false; chk.textContent = L.check; cs.textContent = L.checkFail; });
         });
         self.addEventListener('click', ask);
+        var other = btn('btn-text', L.otherIv); other.addEventListener('click', function () { unlink(); changed(); pick(); });
         cancel.addEventListener('click', function () { unlink(); changed(); who0(L.cancelled); });
         if (!got) more.appendChild(chk);
         if (!got) more.appendChild(self);
+        if (!got) more.appendChild(other);
         more.appendChild(cancel); box.appendChild(more);
         var nav = el('div', 'st-nav'), ok = btn('btn ' + (got ? 'btn-outline' : 'btn-primary'), L.back); ok.addEventListener('click', function () { done(before || mark()); });
         nav.appendChild(ok); box.appendChild(nav);
@@ -834,7 +841,10 @@
         var nav = el('div', 'st-nav'), ok = btn('btn btn-primary', 'סיימנו את הריאיון'); ok.addEventListener('click', function () { done(before); });
         nav.appendChild(ok); box.appendChild(nav); h.focus({ preventScroll: true });
       }
-      return { open: function () { before = mark(); if (!S.interview) pick(); else if (linked()) share(); else if (!(S.interview.name || '').trim()) who(); else ask(); } };
+      // 27.12: כל ריאיון שעוד לא התחיל (בלי קישור ובלי תשובה) נפתח ברשימה, והריאיון שנבחר מסומן בה
+      function begun() { return (S.interview.a || []).some(function (x) { return (x || '').trim(); }); }
+      return { open: function () { before = mark(); if (!S.interview || !linked() && !begun()) pick(); else if (linked()) share(); else ask(); },
+        print: function (id) { var sk = sketchOf(id); if (sk) printSheet(sk); } };
     })();
     function printSheet(sk) {
       var P = $('printSheet'); P.innerHTML = '';
@@ -1352,6 +1362,8 @@
       sharedAnswered: function () { return weeklyAns().length > 0; },
       // ריאיון למילוי עצמי: מה להציג בבית העלון (null = אין קישור פעיל)
       ivLink: function () { return linked() ? { who: ivWho(), answered: !!IV.at } : null; },
+      // דף ריאיון להדפסה, מההגדרות (אברהם 27.12: "שבהגדרות יהיה אופציה להדפסה של הראיונות")
+      printInterview: function (id) { interview.print(id); },
       has: hasContent,
       sent: function () { return !!sent; },
       parasha: PAR
