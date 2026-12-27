@@ -52,13 +52,13 @@ window.FAMILY = {
   subtitleDefault: function (last) { return 'עלון שבועי של משפחת ' + last; },
   logoDefault: function (last) { return 'משפחת ' + last; },
 
-  // ארבעת העיצובים. התמונות של g1-g3 הן מעלונים אמיתיים (PDF עם הפונטים שלנו), ושל g4 מהתבנית.
+  // ארבעת העיצובים. התמונות של ארבעתם הן עלוני הדוגמה שאברהם אישר ב-27.12 (samples/showcase.py site).
   // ארבעת העיצובים. fixedBg: true = העיצוב החדש, שהרקע שלו קבוע ולא בוחרים לו רקע.
   designs: [
-    { id: 'g1', name: 'עננים', hint: 'כותרות המדורים בבועות ענן', img: 'assets/designs/g1-p1.webp?v=5', img2: 'assets/designs/g1-p2.webp?v=5', label: [5, 1, 38], bgDefault: 'green', titleDefault: { style: 'tallhand', palette: 'navy' } },
-    { id: 'g2', name: 'מגילה', hint: 'שם העלון על מגילה, כותרות בסרטים', img: 'assets/designs/g2-p1.webp?v=5', img2: 'assets/designs/g2-p2.webp?v=5', plainTitle: true, label: [10, 8, 31] },
-    { id: 'g3', name: 'פרחים', hint: 'עיגולים, עלים ופרחים', img: 'assets/designs/g3-p1.webp?v=5', img2: 'assets/designs/g3-p2.webp?v=5', label: [9, 2, 32], bgDefault: 'purple', titleDefault: { style: 'plaque', palette: 'teal' } },
-    { id: 'g4', name: 'נוף מצויר', hint: 'העיצוב החדש: שלטי עץ ונוף מצויר', img: 'assets/designs/g4-p1.webp', img2: 'assets/designs/g4-p2.webp', fixedBg: true, isNew: true, label: [8, 6, 30], titleDefault: { style: 'sticker', palette: 'plum' } }
+    { id: 'g1', name: 'עננים', hint: 'כותרות המדורים בבועות ענן', img: 'assets/designs/g1-p1.webp?v=6', img2: 'assets/designs/g1-p2.webp?v=6', label: [5, 1, 38], bgDefault: 'green', titleDefault: { style: 'tallhand', palette: 'navy' } },
+    { id: 'g2', name: 'מגילה', hint: 'שם העלון על מגילה, כותרות בסרטים', img: 'assets/designs/g2-p1.webp?v=6', img2: 'assets/designs/g2-p2.webp?v=6', plainTitle: true, label: [10, 8, 31] },
+    { id: 'g3', name: 'פרחים', hint: 'עיגולים, עלים ופרחים', img: 'assets/designs/g3-p1.webp?v=6', img2: 'assets/designs/g3-p2.webp?v=6', label: [9, 2, 32], bgDefault: 'purple', titleDefault: { style: 'plaque', palette: 'teal' } },
+    { id: 'g4', name: 'נוף מצויר', hint: 'העיצוב החדש: שלטי עץ ונוף מצויר', img: 'assets/designs/g4-p1.webp?v=1', img2: 'assets/designs/g4-p2.webp?v=1', fixedBg: true, isNew: true, label: [8, 6, 30], titleDefault: { style: 'sticker', palette: 'plum' } }
   ],
   // עיצוב התמונות של המשפחה (אברהם 25.12: מתוך 12 הדוגמאות "1,3,4,7,11,12 אהבתי"). התצוגות ב-assets/photostyles/ נוצרות
   // מאותו קוד שמצייר בעלון (produce/photo_styles.py), עם אנשים דתיים בדוגמאות. המספרים הם המספרים של דף הדוגמאות.
