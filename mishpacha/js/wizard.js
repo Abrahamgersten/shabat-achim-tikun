@@ -435,7 +435,7 @@
     else if (st.titleSpec) row(dl, 'עיצוב הכותרת', window.FamilyTitle.name(st.titleSpec), 'bg');
     var d = design();
     row(dl, 'העיצוב', 'עיצוב ' + d.name + (d.fixedBg ? ' (הרקע קבוע)' : ', רקע ' + bgOf(st.bg).name), 'design');
-    if (pstyleOf(st.photoStyle)) row(dl, 'עיצוב התמונות', pstyleOf(st.photoStyle).name, 'pstyle');
+    if (!skipped('pstyle') && pstyleOf(st.photoStyle)) row(dl, 'עיצוב התמונות', pstyleOf(st.photoStyle).name, 'pstyle');
     var ul = el('ul', 'fam-sum-list');
     window.FamilySections.describe(st).forEach(function (s) { ul.appendChild(el('li', '', s.name)); });
     row(dl, 'המדורים', ul, 'sections');
