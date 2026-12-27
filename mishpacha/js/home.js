@@ -213,6 +213,63 @@
        אותה רשימה כמו במסך "המשפחות שכותבות בעלון", ושניהם מתעדכנים יחד. */
     var I = U.inv, fresh = '';
     function invite(h) { return C.inviteText(fam.group, link(h), fam.lastName ? 'משפחת ' + fam.lastName : '', C.deadlineText(fam.deadline)); }
+    // 27.12 (אברהם: "אם זה לא האלון הראשון שהניסוח יהיה בהתאם לכך"): הזמנה מלאה למשפחה שהוזמנה השבוע, או כשעוד לא יצא
+    // אף עלון; לכל השאר תזכורת באותן מילים (C.remindText), עם הפרשה ושאלת השבוע שהמארגנים בחרו
+    var weekFrom = (Date.parse(window.FamilyFill.shabbat()) || Date.now()) - 7 * 864e5 + 17 * 36e5;   // מוצאי השבת הקודמת
+    function first(h) { return !archiveCount || !!(h.at && Date.parse(h.at) >= weekFrom); }
+    function message(h) {
+      if (first(h)) return invite(h);
+      var sh = fill && fill.shared ? fill.shared() : null;
+      return C.remindText(fam.group, link(h), C.deadlineText(fam.deadline), fill ? fill.parasha : '', sh && !sh.off ? sh.q : '');
+    }
+    /* שליחה מהירה, משפחה אחרי משפחה (אברהם 27.12: "אפשרות מהירה וזמינה לשלוח וואטסאפ אחד אחרי השני בקלות שמזכיר לכל
+       בני המשפחה למלא את התכנים"). כפתור אחד שמחכה למשפחה הבאה שעוד לא שלחה השבוע. למי כבר נשלח נשמר במכשיר, לשבוע הזה. */
+    var rmSkipped = [];
+    function rmKey() { return 'flRemind:' + String(token).slice(-12) + ':' + window.FamilyFill.shabbat(); }
+    function rmGet() { try { return JSON.parse(localStorage.getItem(rmKey()) || '[]'); } catch (e) { return []; } }
+    function rmSet(a) { try { localStorage.setItem(rmKey(), JSON.stringify(a)); } catch (e) {} }
+    function drawRemind(note) {
+      var box = $('hmRemind'); if (!box) return;
+      box.innerHTML = '';
+      var n = list.length; box.hidden = !n; if (!n) return;
+      var left = list.filter(function (h) { return !status[h.id]; }), done = rmGet();
+      var wait = left.filter(function (h) { return done.indexOf(h.id) < 0; });
+      var queue = wait.filter(function (h) { return rmSkipped.indexOf(h.id) < 0; }).concat(wait.filter(function (h) { return rmSkipped.indexOf(h.id) >= 0; }));
+      var head = el('div', 'rm-head'), ic = el('img'); ic.src = 'assets/fun/love-letter.webp'; ic.alt = ''; ic.width = 56; ic.height = 56;
+      var hd = el('div'), t = el('h2', '', I.rmTitle); t.id = 'rmTitle'; hd.appendChild(t);
+      hd.appendChild(el('p', 'rm-lead' + (left.length ? '' : ' rm-all'), left.length ? I.rmLead(left.length, n) : I.rmAll));
+      head.appendChild(ic); head.appendChild(hd); box.appendChild(head);
+      if (!left.length) return;
+      if (queue.length) {
+        var h = queue[0], go = el('a', 'btn btn-primary btn-lg rm-go', I.rmGo(h.name, first(h)));
+        go.id = 'rmGo'; go.href = 'https://wa.me/?text=' + encodeURIComponent(message(h)); go.target = '_blank'; go.rel = 'noopener';
+        go.addEventListener('click', function () {
+          var d = rmGet(); if (d.indexOf(h.id) < 0) d.push(h.id); rmSet(d);
+          setTimeout(function () { drawRemind(I.rmSentTo(h.name)); var g = $('rmGo') || $('rmAgain'); if (g) g.focus(); }, 400);
+        });
+        box.appendChild(el('p', 'fam-help rm-how', I.rmHow));
+        var row = el('div', 'rm-row'); row.appendChild(go);
+        if (queue.length > 1) {
+          var sk = el('button', 'btn-text rm-skip', I.rmSkip); sk.type = 'button';
+          sk.addEventListener('click', function () { rmSkipped = rmSkipped.filter(function (x) { return x !== h.id; }).concat([h.id]); drawRemind(); var g = $('rmGo'); if (g) g.focus(); });
+          row.appendChild(sk);
+        }
+        box.appendChild(row);
+        if (queue[1]) box.appendChild(el('p', 'rm-next', I.rmNext(queue[1].name)));
+      } else {
+        box.appendChild(el('p', 'rm-done', I.rmDone));
+        var again = el('button', 'btn btn-outline btn-sm', I.rmAgain); again.type = 'button'; again.id = 'rmAgain';
+        again.addEventListener('click', function () { rmSet([]); rmSkipped = []; drawRemind(); var g = $('rmGo'); if (g) g.focus(); });
+        box.appendChild(again);
+      }
+      var ul = el('ul', 'rm-chips'); ul.setAttribute('aria-label', I.rmLead(left.length, n));
+      left.forEach(function (x) {
+        var sent_ = done.indexOf(x.id) >= 0, next_ = queue[0] && queue[0].id === x.id;
+        ul.appendChild(el('li', 'rm-chip' + (sent_ ? ' is-sent' : next_ ? ' is-next' : ''), x.name + (sent_ ? ' · ' + I.rmChipSent : first(x) ? ' · ' + I.rmChipFirst : '')));
+      });
+      box.appendChild(ul);
+      var st = el('p', 'inv-status', note || ''); st.id = 'rmStatus'; st.setAttribute('role', 'status'); st.setAttribute('aria-live', 'polite'); box.appendChild(st);
+    }
     // עד מתי שולחים תכנים (אברהם 24.12: "דדליין שמשיק העלון בוחר"): נכנס להזמנה בוואטסאפ, ולדף של כל משפחה מוזמנת
     (function () {
       if ($('dlSel')) return;
@@ -245,15 +302,16 @@
         var li = el('li', 'invite-item' + (h.id === fresh ? ' is-new' : '')), acts = el('div', 'invite-acts');
         li.appendChild(el('strong', 'invite-name', h.name));
         li.appendChild(el('span', 'inv-chip' + (status[h.id] ? ' has' : ''), status[h.id] ? I.sentYes : I.sentNo));
-        var wa = el('a', 'btn btn-navy btn-sm', I.wa); wa.target = '_blank'; wa.rel = 'noopener';
-        wa.href = 'https://wa.me/?text=' + encodeURIComponent(invite(h)); wa.setAttribute('aria-label', I.wa + ' אל ' + h.name);
+        var waT = first(h) ? I.wa : I.waRemind, wa = el('a', 'btn btn-navy btn-sm', waT); wa.target = '_blank'; wa.rel = 'noopener';
+        wa.href = 'https://wa.me/?text=' + encodeURIComponent(message(h)); wa.setAttribute('aria-label', waT + ' אל ' + h.name);
         var cp = el('button', 'btn btn-outline btn-sm', I.copy); cp.type = 'button'; cp.setAttribute('aria-label', I.copy + ' אל ' + h.name);
         cp.addEventListener('click', function () {
           var ok = function () { $('invStatus').textContent = I.copied(h.name); }, no = function () { $('invStatus').textContent = I.copyFail; };
-          if (navigator.clipboard) navigator.clipboard.writeText(invite(h)).then(ok, no); else no();
+          if (navigator.clipboard) navigator.clipboard.writeText(message(h)).then(ok, no); else no();
         });
         acts.appendChild(wa); acts.appendChild(cp); li.appendChild(acts); ul.appendChild(li);
       });
+      drawRemind();
     }
     $('invAdd').addEventListener('click', function () {
       var name = $('invName').value.trim(), err = $('invErr'), b = $('invAdd'); err.hidden = true;
@@ -312,7 +370,7 @@
           if (navigator.clipboard) navigator.clipboard.writeText(inp.value).then(done, function () { inp.select(); document.execCommand('copy'); done(); }); else { inp.select(); document.execCommand('copy'); done(); }
         });
         var share = el('a', 'btn btn-navy btn-sm', 'שליחת הקישור בוואטסאפ'); share.target = '_blank'; share.rel = 'noopener';
-        share.href = 'https://wa.me/?text=' + encodeURIComponent(C.inviteText(fam.group, inp.value, fam.lastName ? 'משפחת ' + fam.lastName : '', C.deadlineText(fam.deadline)));
+        share.href = 'https://wa.me/?text=' + encodeURIComponent(message(h));
         var del = el('button', 'btn-text hs-del', 'הסרת הבית'); del.type = 'button';
         del.addEventListener('click', function () {
           if (!confirm('להסיר את "' + h.name + '"? הקישור שלהם יפסיק לעבוד.')) return;

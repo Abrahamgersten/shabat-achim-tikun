@@ -604,3 +604,26 @@
 .jr-saved[data-state="wait"] { background: #fff3d6; color: #7a4d00; }
 .jr-saved[data-state="busy"] { background: #eef1f6; color: #3b4658; }
 @media (prefers-color-scheme: dark) { .jr-saved { background: #173a27; color: #bfe8cf; } .jr-saved[data-state="wait"] { background: #44330c; color: #ffe2a3; } .jr-saved[data-state="busy"] { background: #262d3a; color: #d5dbe6; } }
+
+/* 27.12: תזכורת למשפחות, משפחה אחרי משפחה (home.js drawRemind) */
+.fam .home-card.rm-card { display: grid; gap: 12px; background: #f3fbf6; box-shadow: 0 0 0 2px #9fd7b7, 0 14px 28px -20px rgba(20, 44, 86, .5); }
+.rm-head { display: flex; gap: 14px; align-items: flex-start; }
+.rm-head img { width: 56px; height: 56px; flex: none; }
+.rm-head h2 { margin: 0; font-size: clamp(1.2rem, 4.6vw, 1.5rem); line-height: 1.25; color: var(--navy); }
+.rm-lead { margin: 6px 0 0; font-weight: 700; color: #14573b; line-height: 1.5; }
+.rm-lead.rm-all { color: #14573b; }
+.rm-how { margin: 0; }
+.rm-row { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.rm-go { white-space: normal; text-align: center; }
+.rm-skip { min-height: 44px; display: inline-flex; align-items: center; }
+.rm-next, .rm-done { margin: 0; font-weight: 700; color: var(--ink-soft); }
+.rm-done { color: #14573b; }
+.rm-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.rm-chip { font-size: .9rem; font-weight: 700; border-radius: 999px; padding: 4px 12px; background: #fff; border: 1px solid var(--paper-edge); color: #4a5a6b; }
+.rm-chip.is-next { border-color: var(--navy); color: var(--navy); box-shadow: 0 0 0 1px var(--navy); }
+.rm-chip.is-sent { background: #18724e; border-color: #18724e; color: #fff; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .fam .home-card.rm-card, :root:not([data-theme="light"]) .rm-chip { background: var(--surface); color: var(--ink); }
+  :root:not([data-theme="light"]) .rm-lead, :root:not([data-theme="light"]) .rm-done { color: #bfe8cf; }
+  :root:not([data-theme="light"]) .rm-chip.is-sent { background: #18724e; color: #fff; }
+}

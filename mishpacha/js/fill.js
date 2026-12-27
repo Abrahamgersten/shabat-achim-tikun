@@ -331,10 +331,14 @@
     }
 
     /* ---------- מעבר בין המסכים ---------- */
+    // 27.12 (אברהם: "לחצתי שאני רוצה להזין תכנים של המשפחה שלי אז פשוט צריך להזין את התכנים של המשפחה שלי בלי לעבור
+    // דרך הדף ביניים הזה"): מי שהשיק את העלון נכנס ישר לתמונות. דף הפתיחה נשאר רק לבית מוזמן: שם הוא כותב איך השם
+    // שלו ייכתב בעלון, רואה עד מתי שולחים, ומבין שזה רגע משפחתי כיפי (האפיון של 24.12).
+    function firstStep() { return house ? 'hi' : 'photos'; }
     var BOX = { journey: 'fJourney', choose: 'fChoose', hub: 'cHub', guided: 'fGuided', weekly: 'fWeekly', interview: 'fInterview', free: 'fFree' };
     function go(v, focus) {
       // 24.12: המסע הוא הדרך היחידה למלא. המסכים הישנים (בחירה, סיכום, שאלות מנחות, הזנה חופשית, שאלה לשולחן) מובילים אליו
-      if (v !== 'journey' && v !== 'interview') { journey.set(v === 'weekly' ? 'q' : hasContent() || sent ? 'end' : 'hi'); v = 'journey'; }
+      if (v !== 'journey' && v !== 'interview') { journey.set(v === 'weekly' ? 'q' : hasContent() || sent ? 'end' : firstStep()); v = 'journey'; }
       view = v; $('p-content').dataset.view = v;    // ה-CSS מסתיר את "חזרה לבית העלון" בזמן המילוי, ואת הדף שמתמלא במסך הבחירה
       Object.keys(BOX).forEach(function (k) { $(BOX[k]).hidden = k !== v; });
       $('contentWhere').hidden = v !== 'journey';
@@ -1091,7 +1095,7 @@
 
       /* צעד 1: תמונות. לא חובה, ולא חייבות להיות מהשבוע האחרון */
       function photosStep() {
-        top(J.phCount, 'hi');
+        top(J.phCount, firstStep() === 'hi' ? 'hi' : '');      // בלי דף פתיחה: "חזרה לבית העלון" שמעליו מספיק
         var room = Math.max(0, maxPhotos() - photos.length), card = el('div', 'st-card jr-photos' + (reduce ? '' : ' in-next'));
         card.appendChild(icon('camera-with-flash', 'st-ic'));
         card.appendChild(title(J.phTitle));
@@ -1335,7 +1339,7 @@
 
     // מה שהאזור האישי צריך מכאן: לפתוח את המילוי, או ישר שאלה לשולחן השבת / ריאיון (מתפריט ההגדרות)
     return {
-      start: function () { journey.set(hasContent() || sent ? 'end' : 'hi'); go('journey'); },
+      start: function () { journey.set(hasContent() || sent ? 'end' : firstStep()); go('journey'); },
       open: function (v) { if (v === 'event') { journey.set(evOn ? 'event' : 'q'); go('journey'); return; } if (v === 'shared' || v === 'weekly') { journey.set('q'); go('journey'); return; } go(v); },
       // האירוע המשפחתי של השבוע: מה להציג בבית העלון (on = אפשר לקבוע אירוע, full = "בר המצווה של נועם")
       event: function () { var t = evText(); return { on: evOn, full: t ? t.full : '' }; },

@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="css/base.css?v=32">
 <link rel="stylesheet" href="css/family.css?v=49">
 <link rel="stylesheet" href="css/wow.css?v=49">
-<link rel="stylesheet" href="css/fill.css?v=59">
+<link rel="stylesheet" href="css/fill.css?v=60">
 <link rel="stylesheet" href="css/fun.css?v=49">
 </head>
 <body class="fam">
@@ -67,7 +67,30 @@
 
       <!-- בית העלון (20.12): שם העלון, הפרשה, ברכה, וכפתור אחד גדול -->
       <section class="view" id="vHome" aria-labelledby="homeTitle">
-        <!-- עלון משותף (אברהם 23.12: "הקישור... צריך שיהיה בהתחלה ויופיע בצורה ברורה"): הזמנת המשפחות, לפני כל השאר.
+        <div class="hm-hero">
+          <div class="hm-top">
+            <img id="famLogo" alt="" hidden>
+            <div class="hm-id">
+              <p class="hm-leaflet" id="hmLeaflet"></p>
+              <p class="hm-par" id="hmPar"></p>
+            </div>
+          </div>
+          <h1 class="hm-title" id="homeTitle" tabindex="-1"></h1>
+          <p class="hm-lead" id="hmLead" hidden></p>
+          <a class="btn btn-primary btn-lg hm-cta" id="goMake" href="#make"></a>
+          <p class="hm-state" id="hmState"></p>
+          <!-- ריאיון למילוי עצמי (אברהם 23.12 בלילה): מחכים לתשובות, או שהן כבר הגיעו. home.js ivCard -->
+          <p class="hm-iv" id="hmIv" role="status" hidden><img src="assets/fun/microphone.webp" alt="" width="36" height="36"><span id="hmIvText"></span> <a class="btn btn-outline btn-sm" href="#interview" id="hmIvGo"></a></p>
+          <!-- אירוע משפחתי של השבוע (25.12): בר מצווה, חתונה, לידה... הנוסחים ב-qbank.js (ui.ev), המסך ב-fill.js (eventStep) -->
+          <p class="hm-iv hm-ev" id="hmEvent" hidden><img src="assets/fun/party-popper.webp" alt="" width="36" height="36"><span id="hmEventText"></span> <a class="btn btn-outline btn-sm" href="#event" id="hmEventGo"></a></p>
+          <a class="btn btn-outline hm-latest" id="hmLatest" target="_blank" rel="noopener" hidden></a>
+          <img class="hm-art" src="assets/fun/newspaper.webp" alt="" width="192" height="192">
+        </div>
+        <!-- תזכורת למשפחות, משפחה אחרי משפחה (אברהם 27.12). נבנה ב-home.js (houses: drawRemind), הנוסחים ב-config.js
+             (ui.inv.rm*, remindText) -->
+        <section class="home-card rm-card" id="hmRemind" aria-labelledby="rmTitle" data-ext hidden></section>
+        <!-- עלון משותף: הזמנת המשפחות. 27.12 (אברהם: "להפוך את הסדר למעלה שיהיה את האפשרות שלי לבוא לשבוע הזה ומתחת
+             לזה שיהיה את האפשרות לצרף או להזין את המשפחות"): מתחת לכפתור של השבוע ולתזכורות, ולא לפניהם.
              הנוסחים ב-config.js (ui.inv), הקוד ב-home.js (houses) -->
         <section class="home-card inv-card" id="hmInvite" aria-labelledby="invTitle" data-ext hidden>
           <div class="inv-head">
@@ -93,25 +116,6 @@
           </details>
           <p class="inv-foot"><span id="invWarn"></span> <a class="btn-text" href="#houses" id="invManage"></a></p>
         </section>
-        <div class="hm-hero">
-          <div class="hm-top">
-            <img id="famLogo" alt="" hidden>
-            <div class="hm-id">
-              <p class="hm-leaflet" id="hmLeaflet"></p>
-              <p class="hm-par" id="hmPar"></p>
-            </div>
-          </div>
-          <h1 class="hm-title" id="homeTitle" tabindex="-1"></h1>
-          <p class="hm-lead" id="hmLead" hidden></p>
-          <a class="btn btn-primary btn-lg hm-cta" id="goMake" href="#make"></a>
-          <p class="hm-state" id="hmState"></p>
-          <!-- ריאיון למילוי עצמי (אברהם 23.12 בלילה): מחכים לתשובות, או שהן כבר הגיעו. home.js ivCard -->
-          <p class="hm-iv" id="hmIv" role="status" hidden><img src="assets/fun/microphone.webp" alt="" width="36" height="36"><span id="hmIvText"></span> <a class="btn btn-outline btn-sm" href="#interview" id="hmIvGo"></a></p>
-          <!-- אירוע משפחתי של השבוע (25.12): בר מצווה, חתונה, לידה... הנוסחים ב-qbank.js (ui.ev), המסך ב-fill.js (eventStep) -->
-          <p class="hm-iv hm-ev" id="hmEvent" hidden><img src="assets/fun/party-popper.webp" alt="" width="36" height="36"><span id="hmEventText"></span> <a class="btn btn-outline btn-sm" href="#event" id="hmEventGo"></a></p>
-          <a class="btn btn-outline hm-latest" id="hmLatest" target="_blank" rel="noopener" hidden></a>
-          <img class="hm-art" src="assets/fun/newspaper.webp" alt="" width="192" height="192">
-        </div>
         <!-- השאלה המשותפת של השבוע בעלון משותף (אברהם 23.12). המארגנים בוחרים אותה כאן; משפחה מוזמנת רואה אותה ועונה אם בא לה.
              הנוסחים ב-config.js (ui.shared), הקוד ב-home.js (sharedCard, sharedHouse) -->
         <section class="home-card sq-card" id="hmShared" aria-labelledby="sqTitle" hidden>
@@ -407,7 +411,7 @@
 <!-- דף הריאיון להדפסה: מתמלא רק כשלוחצים "הדפסת דף הריאיון" -->
 <div id="printSheet" class="print-sheet"></div>
 
-<script src="js/config.js?v=62"></script>
+<script src="js/config.js?v=63"></script>
 <script src="js/qbank.js?v=61"></script>
 <script src="js/data.js?v=32"></script>
 <script src="js/placement.js?v=32"></script>
@@ -417,7 +421,7 @@
 <script src="js/logo.js?v=50"></script>
 <script src="js/title.js?v=52"></script>
 <script src="js/fun.js?v=59"></script>
-<script src="js/fill.js?v=59"></script>
-<script src="js/home.js?v=60"></script>
+<script src="js/fill.js?v=60"></script>
+<script src="js/home.js?v=61"></script>
 </body>
 </html>
