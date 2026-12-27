@@ -121,7 +121,9 @@
     function evAnswered() { return evQs().filter(function (q) { return (!extended || q.id !== 'ev1') && (S.guided[q.id] || '').trim(); }); }
     function isEv(id) { return /^ev\d+$/.test(id); }
     function isIvPhoto(p) { return /\/iv\//.test(p.path || ''); }
-    function ivWho(x) { x = x || S.interview || {}; return ((x.rel ? x.rel + ' ' : '') + (x.name || '')).trim(); }
+    // 27.12, טסט דרך האתר: שם "סבא יוסף" עם הקשר "סבא" יצא "שלום סבא סבא יוסף!". כשהשם כבר פותח במילת הקשר, הקשר לא נוסף שוב
+    function relFor(name, rel) { name = (name || '').trim(); rel = (rel || '').trim(); return rel && (name === rel || name.indexOf(rel + ' ') === 0) ? '' : rel; }
+    function ivWho(x) { x = x || S.interview || {}; var r = relFor(x.name, x.rel); return ((r ? r + ' ' : '') + (x.name || '')).trim(); }
     function linked() { return !!(IV && S.interview && S.interview.link === IV.id); }
     function applyLink() {
       var L = IV, fresh = false;
@@ -171,11 +173,12 @@
 
     /* ---------- הטקסט שנכנס לעלון ---------- */
     function sketchOf(id) { return C.interviews.filter(function (s) { return s.id === id; })[0] || null; }
-    function heading(q) { return /[?:!]$/.test(q) ? q : q + ':'; }
+    // 27.12, טסט דרך האתר: "ספרו זיכרון יפה עם אליה." יצא "...אליה.:". נקודה בסוף מתחלפת בנקודתיים
+    function heading(q) { q = (q || '').trim(); return /[?:!]$/.test(q) ? q : q.replace(/[.\s]+$/, '') + ':'; }
     function interviewLines() {
       var iv = S.interview, sk = iv && sketchOf(iv.sketch), out = [];
       if (!sk || !(iv.a || []).some(function (x) { return (x || '').trim(); })) return out;
-      var who = ((iv.rel ? iv.rel + ' ' : '') + (iv.name || '')).trim();
+      var who = ivWho(iv);
       if (sk.legend) {
         out.push('אמת או אגדה' + (who ? ' עם ' + who : '') + ': אחד הסיפורים לא קרה באמת. נחשו איזה!');
         iv.a.forEach(function (a, i) { if ((a || '').trim()) out.push((i + 1) + '. ' + a.trim()); });
@@ -219,7 +222,7 @@
         event: EV && evText() ? { kind: EV.kind, name: EV.name, custom: EV.custom || '', full: evText().full } : null,
         guided: orderedIds().filter(function (id) { return (S.guided[id] || '').trim() && qById(id); }).map(function (id) { return { id: id, q: qText(qById(id)), a: S.guided[id].trim() }; }),
         weekly: { q: wqText(), on: extended ? !SH.off : weeklyOn(), own: extended ? SH.own : !!S.wq.own, shared: extended, answers: weeklyAns().map(function (w) { return { name: (w.name || '').trim(), text: w.text.trim() }; }) },
-        interview: sk && interviewLines().length ? { sketch: sk.id, sketchName: sk.name, legend: !!sk.legend, name: (S.interview.name || '').trim(), rel: S.interview.rel || '', by: (S.interview.by || '').trim(),
+        interview: sk && interviewLines().length ? { sketch: sk.id, sketchName: sk.name, legend: !!sk.legend, name: (S.interview.name || '').trim(), rel: relFor(S.interview.name, S.interview.rel), by: (S.interview.by || '').trim(),
           qa: sk.q.map(function (q, i) { return { q: q, a: (S.interview.a[i] || '').trim() }; }).filter(function (x) { return x.a; }), legendFalse: S.interview.legendFalse || 0, link: S.interview.link || '', seen: S.interview.seen || '' } : null
       };
     }
@@ -741,7 +744,7 @@
           err.hidden = true;
           if (!(S.interview.name || '').trim()) { err.textContent = L.errName; err.hidden = false; n.focus(); return; }
           b2.disabled = true; n2.textContent = L.making;
-          ctx.call('interview_link', { sketch: JSON.stringify({ id: sk.id, name: sk.name, legend: !!sk.legend, q: sk.q }), name: S.interview.name.trim(), rel: S.interview.rel || '' }).then(function (j) {
+          ctx.call('interview_link', { sketch: JSON.stringify({ id: sk.id, name: sk.name, legend: !!sk.legend, q: sk.q }), name: S.interview.name.trim(), rel: relFor(S.interview.name, S.interview.rel) }).then(function (j) {
             IV = j.iv; S.interview.name = IV.name; S.interview.by = ''; S.interview.link = IV.id; S.interview.seen = ''; changed(); share(true);
           }).catch(function () { b2.disabled = false; n2.textContent = L.linkName; err.textContent = L.errFail; err.hidden = false; });
         });

@@ -33,7 +33,10 @@
 
   function start(j) {
     $('loading').hidden = true;
-    who = ((iv.rel ? iv.rel + ' ' : '') + (iv.name || '')).trim();
+    // 27.12: "סבא יוסף" עם הקשר "סבא" לא נכתב "סבא סבא יוסף" (קישורים שנוצרו לפני התיקון)
+    var rel = (iv.rel || '').trim(), nm = (iv.name || '').trim();
+    if (rel && (nm === rel || nm.indexOf(rel + ' ') === 0)) rel = '';
+    who = ((rel ? rel + ' ' : '') + nm).trim();
     document.title = 'ריאיון עם ' + who + ' - העלון של משפחת ' + (fam.lastName || '');
     if (iv.state === 'closed') { closed(); return; }
     if (iv.max) MAX = Math.min(MAX, iv.max);
