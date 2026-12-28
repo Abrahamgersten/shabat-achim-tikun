@@ -13,6 +13,16 @@
   var HIDE = (window.FAMILY && window.FAMILY.HIDDEN_SECTIONS) || [];
   var LIST = D.sections.filter(function (s) { return HIDE.indexOf(s.key) < 0; });
   var byKey = {}; LIST.forEach(function (s) { byKey[s.key] = s; });
+  var APART = (window.FAMILY && window.FAMILY.SECTIONS_APART) || [];
+  // המדור שכבר נבחר ולא נכנס לעלון יחד עם המדור הזה, או ''
+  function partnerOf(state, k) {
+    for (var i = 0; i < APART.length; i++) {
+      var j = APART[i].indexOf(k);
+      if (j < 0) continue;
+      for (var m = 0; m < APART[i].length; m++) if (m !== j && state.sections[APART[i][m]] && byKey[APART[i][m]]) return APART[i][m];
+    }
+    return '';
+  }
 
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   function keys(state) { return Object.keys(state.sections || {}).filter(function (k) { return byKey[k]; }); }
@@ -54,10 +64,15 @@
       var a = el('div', 'sec-actions');
       var btn = el('button', 'btn btn-sm ' + (picked ? 'btn-outline' : 'btn-navy'), picked ? 'בחרתם. להסרה לחצו כאן' : 'בחירה'); btn.type = 'button';
       btn.setAttribute('aria-pressed', picked ? 'true' : 'false'); btn.setAttribute('aria-label', (picked ? 'הסרת המדור ' : 'בחירת המדור ') + s.name);
+      var pk = picked ? '' : partnerOf(state, s.key);
       if (!picked && full) { btn.disabled = true; btn.textContent = 'כבר בחרתם ' + MAX + ' מדורים'; }
+      else if (pk) {
+        btn.disabled = true; btn.textContent = 'לא ביחד עם "' + byKey[pk].name + '"';
+        b.appendChild(el('p', 'sec-note', 'המדור הזה לא נכנס לעלון יחד עם "' + byKey[pk].name + '", כי לפעמים יש בשניהם אותו תוכן. אפשר לבחור אחד מהם.'));   // before the button: `a` is added below
+      }
       btn.addEventListener('click', function () {
         if (state.sections[s.key]) { delete state.sections[s.key]; if (state.contentTarget === s.key) state.contentTarget = ''; }
-        else if (keys(state).length < MAX) state.sections[s.key] = {};
+        else if (keys(state).length < MAX && !partnerOf(state, s.key)) state.sections[s.key] = {};
         refresh(); onChange();
       });
       a.appendChild(btn); b.appendChild(a); c.appendChild(th); c.appendChild(b);

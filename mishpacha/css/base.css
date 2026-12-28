@@ -265,6 +265,8 @@ body.has-selbar { padding-bottom: 88px; }
 .sec-name { font-size: 1.05rem; font-weight: 800; color: var(--heading); line-height: 1.3; }
 .sec-tag { display: inline-block; margin-inline-start: 6px; padding: 1px 8px; border-radius: 999px; background: #fff1cc; color: #6b4200; font-size: .75rem; font-weight: 700; vertical-align: middle; }
 .sec-desc { color: var(--ink-soft); font-size: .92rem; line-height: 1.5; }
+.sec-note { color: var(--ink-soft); font-size: .88rem; line-height: 1.5; margin-top: .35rem; }
+.sec-actions .btn[disabled] { opacity: .45; cursor: not-allowed; box-shadow: none; }
 .sec-more { background: none; border: 0; padding: 0; text-align: start; color: var(--navy-2); font-size: .88rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; align-self: flex-start; min-height: 44px; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .sec-more { color: #9fd0ff; }
