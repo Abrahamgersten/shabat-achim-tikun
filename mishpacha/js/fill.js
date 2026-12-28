@@ -142,7 +142,7 @@
         photos.push({ id: ++seq, path: path, url: L.photo.url, cap: ivWho(L), same: false, step: 'ivlink' });
       return fresh;
     }
-    function photoGone(p) { if (isIvPhoto(p) && S.interview) { S.interview.photoOff = p.path; saveDraft(); } }
+    function photoGone(p) { overGone(); if (isIvPhoto(p) && S.interview) { S.interview.photoOff = p.path; saveDraft(); } }
 
     /* ---------- השאלות: מאגר, סבב של השבוע, ניסוחים ---------- */
     function qById(id) { if (isEv(id)) return evQs().filter(function (q) { return q.id === id; })[0] || null; return POOL.filter(function (q) { return q.id === id; })[0] || (S.gq[id] ? { id: id, q: S.gq[id] } : null); }
@@ -877,7 +877,7 @@
         var li = el('li', 'home-photo'), pic = el('div', 'pic'), im = el('img'); im.src = p.url; im.alt = 'תמונה ' + (i + 1);
         if (p.path) pic.appendChild(el('span', 'was', 'כבר נשלחה'));
         var del = btn('del', 'הסרה'); del.setAttribute('aria-label', 'הסרת תמונה ' + (i + 1));
-        del.addEventListener('click', function () { if (!p.path) URL.revokeObjectURL(p.url); photoGone(p); photos.splice(i, 1); overGone(); renderPhotos(); paint(); });
+        del.addEventListener('click', function () { if (!p.path) URL.revokeObjectURL(p.url); photoGone(p); photos.splice(i, 1); renderPhotos(); paint(); });
         pic.appendChild(im); pic.appendChild(del);
         var rep = btn('btn-text ph-rep', 'החלפת התמונה'); rep.setAttribute('aria-label', 'החלפת תמונה ' + (i + 1) + ' בתמונה אחרת');
         rep.addEventListener('click', function () { stepPick = { replace: p.id, view: view }; $('file').click(); });
