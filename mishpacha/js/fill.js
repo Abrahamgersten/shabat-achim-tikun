@@ -34,8 +34,9 @@
   // השנייה מכל אחת), כדי ששבוע רציני לא יבוא אחרי שבוע רציני. לכל עלון נקודת התחלה משלו (seed), ובכל שבוע השאלה הבאה.
   function sharedList() {
     var out = [], max = 0, i;
-    C.qbank.forEach(function (g) { max = Math.max(max, g.qs.length); });
-    for (i = 0; i < max; i++) C.qbank.forEach(function (g) { if (g.qs[i] && out.indexOf(g.qs[i]) < 0) out.push(g.qs[i]); });
+    var B = C.qbank.filter(function (g) { return g.rotate !== false; });   // 29.12: השאלות להעצמה אישית רק בבחירה, לא בסבב
+    B.forEach(function (g) { max = Math.max(max, g.qs.length); });
+    for (i = 0; i < max; i++) B.forEach(function (g) { if (g.qs[i] && out.indexOf(g.qs[i]) < 0) out.push(g.qs[i]); });
     return out;
   }
   function sharedDefault(seed) {
@@ -57,6 +58,8 @@
       wrap.appendChild(el('p', 'qp-h', J.qPickLabel));
       var cats = el('div', 'qp-cats'); cats.setAttribute('role', 'group'); cats.setAttribute('aria-label', J.qPickLabel);
       C.qbank.forEach(function (g, gi) {
+        // 29.12: כותרת לקבוצת קטגוריות ("שאלות להעצמה אישית"), לפני הראשונה שבה
+        if (g.group && (gi === 0 || C.qbank[gi - 1].group !== g.group)) cats.appendChild(el('p', 'qp-group', g.group));
         var b = btn('qp-cat'); tint(b, g.id); b.setAttribute('aria-pressed', gi === open ? 'true' : 'false');
         b.appendChild(icon(g.icon, 'qp-cat-ic')); b.appendChild(el('span', 'qp-cat-name', g.name));
         b.addEventListener('click', function () { open = gi; draw(true); });

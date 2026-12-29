@@ -252,7 +252,9 @@
 .hs-row.is-off .hs-text, .hs-row.is-off .hs-thumbs, .hs-row.is-off .hs-label { opacity: .6; }
 
 /* בטלפון: "הקודמת" ו"הבאה" ממלאות את השורה, כך שהכפתור הראשי תמיד באותו מקום */
-@media (max-width: 699px) { .st-nav .btn { flex: 1 1 0; min-width: 0; } .st-nav .btn-primary { min-width: 0; } }
+/* 29.12, Avraham: the words of "לשנות או להוסיף משהו" ran past its frame. They go to two lines inside it (base.css),
+   and the two buttons of one row keep one height */
+@media (max-width: 699px) { .st-nav { align-items: stretch; } .st-nav .btn { flex: 1 1 0; min-width: 0; padding-inline: 14px; } .st-nav .btn-primary { min-width: 0; } }
 
 /* ============================================================
    20.12 ג: כפתור התמונה המזמין, עם הבזק של המצלמה, ושלב הסיום של השאלות
@@ -543,6 +545,7 @@
 .qp { display: grid; gap: 12px; text-align: start; }
 .qp-h { font-weight: 800; color: var(--heading); }
 .qp-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.qp-group { grid-column: 1 / -1; margin: 8px 0 0; font-weight: 800; color: var(--heading); }
 .qp-cat { font: inherit; cursor: pointer; display: flex; align-items: center; gap: 8px; text-align: start; min-height: 56px; padding: 8px 10px; border-radius: 14px;
   border: 2px solid transparent; background: var(--cbg); color: var(--c); font-weight: 800; line-height: 1.25; transition: transform 140ms var(--ease-out), box-shadow 140ms var(--ease-out); }
 .qp-cat-ic { width: 32px; height: 32px; flex: none; }

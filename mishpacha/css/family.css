@@ -7,6 +7,11 @@ body.has-nav { padding-bottom: 96px; }
 .fam-fields { max-width: 720px; }
 @media (min-width: 640px) { .fam-fields { grid-template-columns: 1fr 1fr; } }
 .step .section-title:focus { outline: none; }
+/* 29.12, Avraham: "יש כפתור שכתוב בו לשנות או להוסיף משהו שהמלל חורג מהמסגרת שלו". base.css keeps a button's words on
+   one line (nowrap). On a phone a button whose words do not fit its width goes to two balanced lines inside its frame. */
+@media (max-width: 699px) {
+  .btn { max-width: 100%; white-space: normal; text-wrap: balance; text-align: center; overflow-wrap: anywhere; }
+}
 
 /* פתיחה */
 .fam-hero-visual { height: 230px; }
