@@ -90,7 +90,7 @@ const D=[
 ];
 const KEYS=["jer", "jer2", "candles", "challah", "gold", "leaf", "marble", "teal", "wine", "black", "navy", "pom", "pomdark", "olive", "dusk", "peony", "bouquet", "rose", "laurel"];
 let loading=null;
-function load(k){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>{I[k]=i;res();};i.onerror=()=>rej(new Error('logo image '+k));i.src='assets/logo/'+k+'.webp';});}
+function load(k){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>{I[k]=i;res();};i.onerror=()=>rej(new Error('logo image '+k));i.src=(window.LOGO_BASE||'')+'assets/logo/'+k+'.webp';});}
 function ready(){
   if(!loading)loading=Promise.all(KEYS.map(load).concat(Object.values(F).map(f=>document.fonts.load(f[1]+' 60px "'+f[0]+'"','אבגדהוזחטיכלמנסעפצקרשת')))).catch(e=>{loading=null;throw e;});
   return loading;

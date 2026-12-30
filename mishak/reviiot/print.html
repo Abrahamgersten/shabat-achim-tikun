@@ -25,10 +25,11 @@
     const cards = [];
     O.sets.forEach((s, i) => { s.color = Q.colors[i % Q.colors.length]; [0, 1, 2, 3].forEach((k) => cards.push(C.card(s, k, i + 1))); });
     // fronts then backs, page by page, for double sided printing (every back is the same, so nothing is mirrored)
+    const bk = Object.assign({}, O.back || { title: O.family }, { tiles: C.tiles(O.sets) });
     for (let p = 0; p < cards.length; p += 9) {
       const front = C.el('div', 'sheet'), back = C.el('div', 'sheet');
       cards.slice(p, p + 9).forEach((c) => front.appendChild(c));
-      for (let k = 0; k < 9; k++) back.appendChild(C.back(O.back || { title: O.family }));
+      for (let k = 0; k < 9; k++) back.appendChild(C.back(bk));
       document.body.append(front, back);
     }
     const r = C.el('div', 'sheet rules'); r.style.display = 'block';

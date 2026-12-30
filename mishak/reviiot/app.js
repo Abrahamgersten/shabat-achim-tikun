@@ -5,7 +5,7 @@
   const uid = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const newPerson = () => ({ id: uid(), name: '', g: S && S.people.length ? S.people[S.people.length - 1].g : 0, picks: [], own: [] });
   let S = null;
-  S = Object.assign({ who: 'family', school: '', cls: '', people: [], topics: [], back: { title: '', color: G.colors[0].hex }, mix: 0, fam: '', email: '', phone: '', step: 0, started: false },
+  S = Object.assign({ who: 'family', school: '', cls: '', people: [], topics: [], back: { title: '', color: G.colors[0].hex, style: 'color', pick: -1 }, mix: 0, fam: '', email: '', phone: '', step: 0, started: false },
     (() => { try { return JSON.parse(localStorage.getItem(LS) || '{}'); } catch (e) { return {}; } })());
   const m = new URLSearchParams(location.search).get('m');
   if (m && Q.who[m]) S.who = m;
@@ -70,7 +70,8 @@
     return out.map((s, i) => Object.assign(s, { color: Q.colors[i % Q.colors.length] }));
   }
   const backTitle = () => S.back.title.trim() || (org() ? [S.school.trim(), S.cls.trim()].filter(Boolean).join(' ') : (S.fam.trim() ? 'משפחת ' + S.fam.trim().replace('משפחת', '').trim() : ''));
-  const backOpt = () => ({ color: S.back.color, title: backTitle(), logo: logoUrl });
+  const made = () => !!logoUrl && S.back.pick >= 0;
+  const backOpt = () => ({ color: S.back.color, title: backTitle(), logo: logoUrl, made: made(), style: S.back.style || 'color', tiles: C.tiles(sets()) });
 
   // ---------- step 1: the people ----------
   function photoCircle(p, i) {
@@ -235,7 +236,10 @@
   function renderBack() {
     $('backTitle').value = S.back.title; $('backTitle').placeholder = backTitle();
     $('titleHint').textContent = W().backHint;
-    $('logoLabel').textContent = logoUrl ? 'להחליף לוגו' : org() ? 'להעלות את הלוגו של בית הספר' : 'להעלות לוגו';
+    $('logoLabel').textContent = logoUrl && !made() ? 'להחליף את הלוגו שהעליתם' : org() ? 'להעלות את הלוגו של בית הספר' : 'להעלות לוגו משלכם';
+    // for a school the upload comes first
+    const row = document.querySelector('.logo-row'), grid = $('logoGrid');
+    if (org()) grid.before(row); else $('logoStatus').after(row);
     $('logoRemove').hidden = !logoUrl;
     const sw = $('swatches'); sw.innerHTML = '';
     G.colors.forEach((c) => {
@@ -243,23 +247,78 @@
       b.addEventListener('click', () => { S.back.color = c.hex; save(); renderBack(); });
       sw.appendChild(b);
     });
+    renderStyles();
+    drawBack();
+    renderLogos();
+  }
+  function drawBack() {
     const pv = $('backPreview'); pv.innerHTML = '';
     const s = sets()[0]; if (s) pv.appendChild(C.card(s, 0, 1));
     pv.appendChild(C.back(backOpt()));
   }
-  $('backTitle').addEventListener('input', () => { S.back.title = $('backTitle').value; save(); const pv = $('backPreview'); pv.lastChild.replaceWith(C.back(backOpt())); });
+  // the same back styles as the matching game (../js/config.js)
+  function renderStyles() {
+    const box = $('styles');
+    if (!box.children.length) {
+      const order = G.backGroups.map((g) => g.id);
+      let group = '';
+      G.backStyles.slice().sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group)).forEach((st) => {
+        if (st.group !== group) { group = st.group; box.appendChild(el('p', 'style-group', G.backGroups.find((g) => g.id === group).label)); }
+        const b = el('button', 'style-opt'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.st = st.id;
+        b.append(el('span', 'style-face'), el('span', '', st.label));
+        b.addEventListener('click', () => { S.back.style = st.id; save(); renderBack(); });
+        box.appendChild(b);
+      });
+    }
+    const t = C.tiles(sets());
+    box.querySelectorAll('.style-opt').forEach((b) => {
+      b.setAttribute('aria-checked', String(b.dataset.st === (S.back.style || 'color')));
+      b.firstChild.replaceChildren(C.back({ color: S.back.color, style: b.dataset.st, tiles: t }));
+    });
+  }
+  // the same logo makers as the family newsletter (../js/logo*.js), loaded on first use
+  window.LOGO_BASE = '../';
+  let logoTimer = 0, logoLib = null, logoRun = 0;
+  const addScript = (src) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
+  const loadLogos = () => logoLib || (logoLib = addScript('../js/logo_wow.js?v=1').then(() => addScript('../js/logo_photo.js?v=2')).then(() => addScript('../js/logo.js?v=1'))
+    .catch((e) => { logoLib = null; throw e; }));
+  function setLogo(blob) {
+    if (logoUrl) URL.revokeObjectURL(logoUrl);
+    logoBlob = blob; logoUrl = blob ? URL.createObjectURL(blob) : '';
+    tx('readwrite', (s) => (blob ? s.put(blob, 'logo') : s.delete('logo')));
+  }
+  const small = (cnv) => { const c = document.createElement('canvas'); c.width = c.height = 520; c.getContext('2d').drawImage(cnv, 0, 0, 520, 520); return c; };
+  const blobOf = (cnv) => new Promise((ok) => cnv.toBlob(ok, 'image/png'));
+  function renderLogos() {
+    const run = ++logoRun, grid = $('logoGrid');
+    if (!grid.children.length) $('logoStatus').textContent = 'מעצבים לכם לוגואים...';
+    loadLogos().then(() => window.FamilyLogo.gallery(window.FamilyLogo.words(backTitle() || G.logoWords).slice(0, 4))).then((items) => {
+      if (run !== logoRun) return;
+      $('logoStatus').textContent = '';
+      grid.innerHTML = '';
+      items.forEach((it, i) => {
+        const cnv = small(it.canvas), b = el('button', 'logo-opt'), im = el('img');
+        b.type = 'button'; b.setAttribute('aria-pressed', String(S.back.pick === i)); b.setAttribute('aria-label', 'לוגו: ' + it.name);
+        im.src = cnv.toDataURL('image/png'); im.alt = ''; b.appendChild(im);
+        const choose = () => blobOf(cnv).then((blob) => { S.back.pick = i; save(); setLogo(blob); });
+        b.addEventListener('click', () => choose().then(renderBack));
+        grid.appendChild(b);
+        // the words changed: the chosen logo is drawn again with the new ones
+        if (S.back.pick === i) choose().then(drawBack);
+      });
+    }).catch((e) => { console.error(e); if (run === logoRun) $('logoStatus').textContent = 'הלוגואים לא נטענו. בדקו את החיבור ונסו שוב.'; });
+  }
+  $('backTitle').addEventListener('input', () => { S.back.title = $('backTitle').value; save(); drawBack(); clearTimeout(logoTimer); logoTimer = setTimeout(renderLogos, 450); });
   $('logoInput').addEventListener('change', async (e) => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
     try {
       const bmp = await createImageBitmap(f), k = Math.min(1, 600 / Math.max(bmp.width, bmp.height));
       const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
       cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
-      logoBlob = await new Promise((ok) => cv.toBlob(ok, 'image/png'));
-      if (logoUrl) URL.revokeObjectURL(logoUrl); logoUrl = URL.createObjectURL(logoBlob);
-      tx('readwrite', (s) => s.put(logoBlob, 'logo')); renderBack();
+      S.back.pick = -1; save(); setLogo(await blobOf(cv)); renderBack();
     } catch (err) { alert('הלוגו לא נפתח. אפשר לנסות קובץ אחר.'); }
   });
-  $('logoRemove').addEventListener('click', () => { logoBlob = null; logoUrl = ''; tx('readwrite', (s) => s.delete('logo')); renderBack(); });
+  $('logoRemove').addEventListener('click', () => { S.back.pick = -1; save(); setLogo(null); renderBack(); });
 
   // ---------- step 4: preview and order ----------
   function renderDeck() {
@@ -301,7 +360,7 @@
       // the same order table as the matching game; data.game tells orders.py which print page to use
       const data = {
         game: 'quartets', v: 2, who: S.who, family: org() ? [S.school.trim(), S.cls.trim()].filter(Boolean).join(' ') : fam, contact: fam, school: S.school.trim(), cls: S.cls.trim(),
-        email, phone, price: null, pics: Array(31).fill(null), back: { title: backTitle(), color: S.back.color }, people: S.people.length,
+        email, phone, price: null, pics: Array(31).fill(null), back: { title: backTitle(), color: S.back.color, style: S.back.style || 'color', made: made() }, people: S.people.length,
         sets: sets().map((s) => ({ title: s.title, items: s.items.map((it) => ({ name: it.name, note: it.note || '', initial: it.initial || '', p: it.photo ? it.p : null, src: it.photo ? '' : it.src })) }))
       };
       const fd = new FormData(); fd.append('action', 'start'); fd.append('data', JSON.stringify(data));

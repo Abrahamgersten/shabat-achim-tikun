@@ -17,12 +17,41 @@ window.QCards = (function () {
     c.append(head, art, ul);
     return c;
   }
-  // back = { color, title, logo }
+  // a photo logo fills its whole square: it fills the circle. A drawn one is see-through at the corners
+  function fullBleed(img) {
+    try {
+      const c = document.createElement('canvas'); c.width = c.height = 20;
+      const x = c.getContext('2d'); x.drawImage(img, 0, 0, 20, 20);
+      return [[0, 0], [19, 0], [0, 19], [19, 19]].every(([a, b]) => x.getImageData(a, b, 1, 1).data[3] > 250);
+    } catch (e) { return false; }
+  }
+  // the pictures of the "your pictures" back: the photos first, then the deck's own pictures, 12 of them
+  function tiles(sets) {
+    const all = sets.flatMap((s) => s.items).filter((it) => it.src);
+    const list = [...new Set(all.filter((it) => it.photo).concat(all.filter((it) => !it.photo)).map((it) => it.src))];
+    return list.length ? Array.from({ length: 12 }, (_, i) => list[i % list.length]) : [];
+  }
+  // back = { color, title, logo, made, style, tiles }. The same back styles as the matching game (../backs/)
   function back(b) {
-    const n = el('div', 'qc qc-back'); n.style.setProperty('--c', (b && b.color) || '#1d3d75');
-    if (b && b.logo) { const im = el('img', 'qc-back-logo'); im.src = b.logo; im.alt = ''; n.appendChild(im); } else n.appendChild(el('b', '', 'רביעיות'));
-    if (b && b.title) n.appendChild(el('span', '', b.title));
+    b = b || {};
+    const n = el('div', 'qc qc-back'); n.style.setProperty('--c', b.color || '#1d3d75');
+    const pic = (src, cls) => { const i = el('img', cls); i.src = src; i.alt = ''; return i; };
+    if (b.style === 'mosaic' && b.tiles && b.tiles.length) {
+      n.classList.add('is-art');
+      const m = el('div', 'qc-back-mosaic'); b.tiles.forEach((t) => m.appendChild(pic(t, ''))); n.appendChild(m);
+    } else if (b.style && b.style !== 'color' && b.style !== 'mosaic' && /^[a-z]+$/.test(b.style)) {
+      n.classList.add('is-art'); n.appendChild(pic(`../backs/${b.style}.webp`, 'qc-back-art'));
+    }
+    const box = el('div', 'qc-back-inner' + (b.logo ? ' is-round' : ''));
+    if (b.logo) {
+      const im = pic(b.logo, 'qc-back-logo' + (b.made ? ' is-made' : ''));
+      if (b.made) im.addEventListener('load', () => { if (fullBleed(im)) box.classList.add('is-full'); });
+      box.appendChild(im);
+    } else box.appendChild(el('b', '', 'רביעיות'));
+    // a logo we made already carries the words
+    if (b.title && !(b.made && b.logo)) box.appendChild(el('span', '', b.title));
+    n.appendChild(box);
     return n;
   }
-  return { card, back, pic, el };
+  return { card, back, tiles, pic, el };
 })();

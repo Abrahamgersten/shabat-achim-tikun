@@ -97,3 +97,8 @@
   .q-person .q-g { margin-inline-start: 82px; }
   .q-person .q-x { margin-inline-start: auto; }
 }
+
+/* back styles: a small quartet card per style */
+.style-face { display: block; }
+.style-face .qc { --u: 1.6px; }
+@media (max-width: 720px) { .style-face .qc { --u: 1.3px; } }
