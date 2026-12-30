@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Bellefair&family=Bona+Nova:wght@700&family=David+Libre:wght@700&family=Gveret+Levin&family=Noto+Serif+Hebrew:wght@900&family=Fredoka:wght@700&family=Frank+Ruhl+Libre:wght@500;900&family=Heebo:wght@400;500;700;800&family=Karantina:wght@700&family=Playpen+Sans+Hebrew:wght@800&family=Rubik:wght@500;800&family=Rubik+Bubbles&family=Rubik+Wet+Paint&family=Secular+One&family=Suez+One&family=Varela+Round&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/cards.css?v=4">
-<link rel="stylesheet" href="css/game.css?v=8">
+<link rel="stylesheet" href="css/game.css?v=9">
 </head>
 <body>
 <a class="skip-link" href="#main">דלגו לתוכן הראשי</a>
@@ -35,6 +35,7 @@
         <h1 id="heroTitle"></h1>
         <p class="hero-sub" id="heroSub"></p>
         <button type="button" class="btn btn-cta" id="startBtn"></button>
+        <p><button type="button" class="link-btn" id="orgBtn">משחק לכיתה או לבית ספר</button></p>
       </div>
       <div class="hero-fan" id="heroFan" aria-hidden="true"></div>
     </div>
@@ -70,6 +71,15 @@
     <div class="wrap">
       <ol class="progress" id="progress"></ol>
 
+      <div class="who" id="who">
+        <div class="seg" role="group" aria-label="למי המשחק" id="whoSeg"></div>
+        <div class="who-fields" id="orgFields" hidden>
+          <label class="field"><span>שם בית הספר</span><input type="text" id="schoolName" maxlength="28" autocomplete="organization"></label>
+          <label class="field" id="clsField"><span>כיתה</span><input type="text" id="clsName" maxlength="14" placeholder="למשל: ב'1"></label>
+          <small class="err" id="schoolErr" hidden>חסר שם בית הספר.</small>
+        </div>
+      </div>
+
       <!-- 1. נושא -->
       <div class="step" data-step="theme">
         <h2>באיזה נושא יהיו התמונות?</h2>
@@ -79,8 +89,8 @@
 
       <!-- 2. תמונות שלכם -->
       <div class="step" data-step="photos" hidden>
-        <h2>תמונות של המשפחה</h2>
-        <p class="lead">לא חובה. כל תמונה שלכם נכנסת במקום תמונה מהנושא. אנחנו גוזרים את הרקע לבד, ואתם רואים את התוצאה לפני שממשיכים.</p>
+        <h2 id="photosH">תמונות של המשפחה</h2>
+        <p class="lead" id="photosLead">לא חובה. כל תמונה שלכם נכנסת במקום תמונה מהנושא. אנחנו גוזרים את הרקע לבד, ואתם רואים את התוצאה לפני שממשיכים.</p>
         <div class="tips" id="tips"></div>
         <div class="upload-row">
           <label class="btn btn-soft" for="photoInput">הוספת תמונות</label>
@@ -98,7 +108,7 @@
             <label class="field">
               <span>מה כתוב על הגב</span>
               <input type="text" id="backTitle" maxlength="28" autocomplete="off">
-              <small>למשל: משפחת כהן, או המשחק של בית לוי</small>
+              <small id="titleHint">למשל: משפחת כהן, או המשחק של בית לוי</small>
             </label>
             <div class="field">
               <span>לוגו (לא חובה)</span>
@@ -146,9 +156,9 @@
           <h3>הזמנת המשחק</h3>
           <div class="order-grid">
             <label class="field">
-              <span>שם המשפחה</span>
+              <span id="contactLabel">שם המשפחה</span>
               <input type="text" id="famName" required maxlength="40" autocomplete="family-name">
-              <small class="err" id="famErr" hidden>חסר שם משפחה.</small>
+              <small class="err" id="famErr" hidden>חסר שם.</small>
             </label>
             <label class="field">
               <span>מייל לקבלת הקובץ</span>
@@ -161,6 +171,8 @@
               <small class="err" id="phoneErr" hidden>חסר מספר טלפון.</small>
             </label>
           </div>
+          <label class="consent" id="consentRow" hidden><input type="checkbox" id="consent"> <span id="consentText"></span></label>
+          <small class="err" id="consentErr" hidden>צריך לסמן את האישור כדי להזמין עם תמונות.</small>
           <div class="order-foot">
             <p class="price-line"><b id="priceTag2"></b> <span id="payNote"></span></p>
             <button type="submit" class="btn btn-cta" id="orderBtn">להזמנת המשחק</button>
@@ -172,6 +184,7 @@
       <div class="step done" data-step="done" hidden>
         <h2>קיבלנו את ההזמנה</h2>
         <p class="lead" id="doneText"></p>
+        <button type="button" class="btn btn-soft" id="nextClass" hidden>להכין משחק לכיתה נוספת (התמונות של הכיתה הזו יוסרו מהמכשיר)</button>
       </div>
 
       <div class="nav" id="nav">
@@ -188,9 +201,9 @@
   </div>
 </footer>
 
-<script src="js/config.js?v=4"></script>
+<script src="js/config.js?v=5"></script>
 <script src="js/deck.js?v=4"></script>
 <script src="js/cutout.js?v=1"></script>
-<script src="js/app.js?v=9"></script>
+<script src="js/app.js?v=10"></script>
 </body>
 </html>

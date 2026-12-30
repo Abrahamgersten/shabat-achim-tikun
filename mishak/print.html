@@ -39,7 +39,7 @@
 </head>
 <body>
 <div id="pages"></div>
-<script src="js/config.js?v=4"></script>
+<script src="js/config.js?v=5"></script>
 <script src="js/deck.js?v=4"></script>
 <script>
 (function () {
@@ -90,7 +90,9 @@
     mirror(chunk.map(() => 1)).forEach((x) => place(g2, x ? D.back(backOpt) : null));
   }
 
-  // question + mission cards (15 + 15), and their backs
+  // question + mission cards (15 + 15), and their backs. A class deck with over 29 photos has no ?/! cards
+  const hasSym = O.pics.some((p) => p.kind === 'sym');
+  if (hasSym) {
   const qm = [];
   O.questions.forEach((t) => qm.push({ t, sym: 'themes/sym/q.webp' }));
   O.missions.forEach((t) => qm.push({ t, sym: 'themes/sym/x.webp' }));
@@ -115,19 +117,21 @@
     place(g4, el);
   });
 
+  }
+
   // how to play
   const pr = page();
   const r = document.createElement('div');
   r.className = 'rules';
   const h1 = document.createElement('h1'); h1.textContent = C.name; r.appendChild(h1);
   const who = document.createElement('p'); who.className = 'who'; who.textContent = 'המשחק של ' + (O.family || 'המשפחה שלנו'); r.appendChild(who);
-  C.rules.forEach((x) => {
+  C.rules.slice(0, hasSym ? 3 : 2).forEach((x) => {
     const h = document.createElement('h2'); h.textContent = x.h; r.appendChild(h);
     const p = document.createElement('p'); p.textContent = x.p; r.appendChild(p);
   });
   const note = document.createElement('div'); note.className = 'note';
   note.innerHTML = '<h2>איך מדפיסים</h2><ol></ol>';
-  C.print.forEach((t) => { const li = document.createElement('li'); li.textContent = t; note.querySelector('ol').appendChild(li); });
+  C.print.map((t) => (hasSym ? t : t.replace('1 עד 6', '1 עד 4'))).forEach((t) => { const li = document.createElement('li'); li.textContent = t; note.querySelector('ol').appendChild(li); });
   r.appendChild(note);
   pr.appendChild(r);
 

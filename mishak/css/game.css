@@ -298,3 +298,11 @@ h1, h2, h3 { color: var(--navy); line-height: 1.15; margin: 0; }
   .style-face .pg-card { --u: 1.9px; }
   .logo-grid { grid-template-columns: repeat(3, 1fr); }
 }
+
+/* class / school (30.12) */
+.who { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 0 0 20px; }
+.who[hidden], .who-fields[hidden], .consent[hidden] { display: none; }
+.who-fields { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.who-fields .err { flex-basis: 100%; text-align: center; }
+.consent { display: flex; align-items: flex-start; gap: 10px; margin: 12px 0; }
+.consent input { width: 22px; height: 22px; flex: none; }

@@ -13,7 +13,7 @@
   const S = Object.assign({
     step: 0, theme: '', backTitle: '', color: C.colors[0].id, logo: '', style: 'color', logoPick: -1, seed: Math.floor(Math.random() * 1e9),
     qSel: C.questions.slice(0, C.pick), mSel: C.missions.slice(0, C.pick), qOwn: [], mOwn: [],
-    famName: '', email: '', phone: '', started: false
+    famName: '', email: '', phone: '', started: false, who: 'family', school: '', cls: '', consent: false
   }, (() => { try { return JSON.parse(localStorage.getItem(LS) || '{}'); } catch (e) { return {}; } })());
   const save = () => { try { localStorage.setItem(LS, JSON.stringify(Object.assign({}, S, { photos: undefined }))); } catch (e) { /* full */ } };
   let photos = [];                       // { id, mode:'cut'|'circle', blobs:{cut,circle}, urls:{cut,circle}, loading }
@@ -36,19 +36,73 @@
     };
   })();
 
+  // ---------- family / class / school ----------
+  const org = () => S.who !== 'family';
+  const maxPics = () => (org() ? C.maxPhotosOrg : C.maxPhotos);
+  const orgName = () => [S.school.trim(), S.who === 'class' && S.cls.trim() ? 'כיתה ' + S.cls.trim().replace(/^כיתה\s+/, '') : ''].filter(Boolean).join(' · ');
+  const orgShort = () => (S.who === 'class' && S.cls.trim() ? 'כיתה ' + S.cls.trim().replace(/^כיתה\s+/, '') : S.school.trim());
+  const noSyms = () => photos.filter((p) => !p.loading).length > C.maxPhotos && org();
+  const qCats = () => (org() ? C.orgCats : C.questionCats);
+  const qBase = () => (org() ? C.orgQuestions : C.questions);
+  function applyWho() {
+    const W = C.who[S.who] || C.who.family;
+    $('whoSeg').querySelectorAll('button').forEach((b) => { const on = b.dataset.who === S.who; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
+    $('orgFields').hidden = !org();
+    $('clsField').hidden = S.who !== 'class';
+    $('schoolName').value = S.school; $('clsName').value = S.cls;
+    $('photosH').textContent = W.photosH; $('photosLead').textContent = W.photosLead;
+    $('titleHint').textContent = W.titleHint; $('contactLabel').textContent = W.contact;
+    $('priceTag2').textContent = org() ? '' : C.price + ' ₪';
+    $('payNote').textContent = org() ? C.orgPayNote : C.payNote;
+    $('consentRow').hidden = !org(); $('consentText').textContent = C.consent; $('consent').checked = S.consent;
+    // for a school the logo upload comes first
+    const row = document.querySelector('.logo-row'), grid = $('logoGrid');
+    if (org()) grid.parentNode.insertBefore(row, grid); else grid.parentNode.appendChild(row);
+  }
+  function setWho(w) {
+    if (w === S.who) return;
+    const was = org();
+    S.who = w;
+    if (was !== org()) S.qSel = qBase().slice(0, C.pick);
+    save(); applyWho();
+    if (stepIds[S.step] !== 'theme') show(S.step);
+  }
+  function initWho() {
+    Object.keys(C.who).forEach((k) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'seg-btn'; b.dataset.who = k; b.textContent = C.who[k].label;
+      b.addEventListener('click', () => setWho(k));
+      $('whoSeg').appendChild(b);
+    });
+    $('schoolName').addEventListener('input', (e) => { S.school = e.target.value; $('schoolErr').hidden = true; save(); });
+    $('clsName').addEventListener('input', (e) => { S.cls = e.target.value; save(); });
+    $('consent').addEventListener('change', (e) => { S.consent = e.target.checked; $('consentErr').hidden = true; save(); });
+    $('orgBtn').addEventListener('click', () => { if (!org()) setWho('class'); S.started = true; S.step = 0; save(); openBuilder(true); });
+    $('nextClass').addEventListener('click', () => {
+      photos.forEach((p) => db.del(p.id)); photos = [];
+      Object.assign(S, { cls: '', backTitle: '', consent: false, step: 0, who: 'class' });
+      $('backTitle').value = ''; $('sendMsg').textContent = ''; save(); applyWho(); show(0); window.scrollTo({ top: 0 });
+    });
+    const m = new URLSearchParams(location.search).get('m');
+    if (C.who[m]) setWho(m);
+    applyWho();
+  }
+
   // ---------- the 31 pictures of the deck ----------
   function pics() {
     const ready = photos.filter((p) => !p.loading);
     const out = [];
-    ready.slice(0, C.maxPhotos).forEach((p) => out.push({ src: p.urls[p.mode] || p.urls.circle, kind: 'photo', id: p.id }));
-    for (let n = 1; out.length < 29; n++) out.push({ src: themePic(S.theme || 'animals', n), kind: 'theme', n });
+    ready.slice(0, maxPics()).forEach((p) => out.push({ src: p.urls[p.mode] || p.urls.circle, kind: 'photo', id: p.id }));
+    let n = 1;
+    const fillTheme = (to) => { for (; out.length < to; n++) out.push({ src: themePic(S.theme || 'animals', n), kind: 'theme', n }); };
+    if (noSyms()) { fillTheme(31); return out; }
+    fillTheme(29);
     out.push({ src: 'themes/sym/q.webp', kind: 'sym', id: 'q' }, { src: 'themes/sym/x.webp', kind: 'sym', id: 'x' });
     return out;
   }
   const colorHex = () => (C.colors.find((c) => c.id === S.color) || C.colors[0]).hex;
   // a logo we made already carries the words, so the title is not written again under it
   const made = () => !!S.logo && S.logoPick >= 0;
-  const backTitle = () => (made() ? '' : S.backTitle.trim() || C.name);
+  const backTitle = () => (made() ? '' : S.backTitle.trim() || (org() && orgShort()) || C.name);
   const tiles = () => pics().slice(0, 12).map((p) => p.src);
   const backOpt = () => ({ color: colorHex(), logo: S.logo, made: made(), title: backTitle(), sub: '?', style: S.style, tiles: tiles() });
 
@@ -120,6 +174,7 @@
   }
   function show(i) {
     S.step = Math.max(0, Math.min(i, stepIds.length - 1)); save();
+    $('who').hidden = stepIds[S.step] !== 'theme';
     document.querySelectorAll('.step').forEach((el) => { el.hidden = el.dataset.step !== stepIds[S.step]; });
     progress();
     $('prevBtn').style.visibility = S.step === 0 ? 'hidden' : 'visible';
@@ -139,6 +194,7 @@
       $('photoCount').textContent = 'עוד רגע, התמונות עדיין נגזרות.';
       return;
     }
+    if (stepIds[S.step] === 'theme' && org() && !S.school.trim()) { $('schoolErr').hidden = false; $('schoolName').focus(); return; }
     show(S.step + 1); window.scrollTo({ top: 0 });
   });
 
@@ -174,9 +230,10 @@
     });
   }
   function countText() {
-    const n = photos.length, rest = 29 - Math.min(n, C.maxPhotos);
+    const n = photos.length, rest = (n > C.maxPhotos && org() ? 31 : 29) - Math.min(n, maxPics());
     const t = THEMES.find((x) => x.id === S.theme);
     $('photoCount').textContent = n ? `${n === 1 ? 'תמונה אחת שלכם' : n + ' תמונות שלכם'}, ועוד ${rest} מהנושא "${t ? t.title : ''}".` : 'עדיין לא הוספתם תמונות.';
+    if (noSyms()) $('photoCount').textContent += ' בחפיסה הזו אין סימן שאלה וסימן קריאה.';
   }
   function renderPhotos() {
     renderTips();
@@ -220,8 +277,8 @@
   $('photoInput').addEventListener('change', (e) => {
     const files = Array.from(e.target.files || []).filter((f) => /^image\//.test(f.type));
     e.target.value = '';
-    const room = C.maxPhotos - photos.length;
-    if (files.length > room) $('photoCount').textContent = `אפשר עד ${C.maxPhotos} תמונות. נכנסו ${Math.max(room, 0)} הראשונות.`;
+    const room = maxPics() - photos.length;
+    if (files.length > room) $('photoCount').textContent = `אפשר עד ${maxPics()} תמונות. נכנסו ${Math.max(room, 0)} הראשונות.`;
     files.slice(0, Math.max(room, 0)).forEach((f) => {
       const p = { id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), mode: 'cut', loading: true, at: Date.now(), urls: {}, blobs: {}, raw: URL.createObjectURL(f) };
       photos.push(p);
@@ -271,7 +328,7 @@
     }
     $('swatches').querySelectorAll('.swatch').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.c === S.color)));
     $('logoRemove').hidden = !S.logo;
-    $('logoLabel').textContent = S.logo && !made() ? 'להחליף את הלוגו שהעליתם' : 'להעלות לוגו משלכם';
+    $('logoLabel').textContent = S.logo && !made() ? 'להחליף את הלוגו שהעליתם' : org() ? 'להעלות את הלוגו של בית הספר' : 'להעלות לוגו משלכם';
     $('styles').querySelectorAll('.style-opt').forEach((b) => {
       b.setAttribute('aria-checked', String(b.dataset.st === S.style));
       const face = b.firstChild; face.innerHTML = '';
@@ -293,7 +350,7 @@
   function renderLogos() {
     const run = ++logoRun, grid = $('logoGrid');
     if (!grid.children.length) $('logoStatus').textContent = 'מעצבים לכם לוגואים...';
-    loadLogos().then(() => window.FamilyLogo.gallery(window.FamilyLogo.words(S.backTitle.trim() || C.logoWords).slice(0, 4))).then((items) => {
+    loadLogos().then(() => window.FamilyLogo.gallery(window.FamilyLogo.words(S.backTitle.trim() || (org() && orgShort()) || C.logoWords).slice(0, 4))).then((items) => {
       if (run !== logoRun) return;
       $('logoStatus').textContent = '';
       grid.innerHTML = '';
@@ -352,7 +409,7 @@
       tabs.appendChild(b);
     });
 
-    const cats = C[K.cats].slice();
+    const cats = (qmTab === 'q' ? qCats() : C[K.cats]).slice();
     if (S[K.own].length) cats.push({ id: 'own', name: K.mine, icon: 'memo', c: '#1f4d8c', bg: '#e4f4ff', items: S[K.own] });
     const open = Math.min(qmOpen[qmTab], cats.length - 1);
     const grid = el('div', 'qp-cats'); grid.setAttribute('role', 'group'); grid.setAttribute('aria-label', 'נושאים');
@@ -392,7 +449,7 @@
     add.addEventListener('submit', (e) => {
       e.preventDefault();
       const t = inp.value.trim().replace(/\s+/g, ' ');
-      if (!t || S[K.own].includes(t) || C[K.base].includes(t)) return;
+      if (!t || S[K.own].includes(t) || (qmTab === 'q' ? qBase() : C[K.base]).includes(t)) return;
       S[K.own] = [t].concat(S[K.own]);
       S[K.sel] = [t].concat(S[K.sel].slice(0, C.pick - 1));
       qmOpen[qmTab] = C[K.cats].length;
@@ -422,8 +479,9 @@
     const add = (el, i) => { el.style.setProperty('--i', i); box.appendChild(el); };
     if (view === 'front') deck.forEach((c, i) => add(D.front(c, P), i));
     if (view === 'back') { const o = backOpt(); deck.forEach((c, i) => add(D.back(o), i)); }
-    if (view === 'qm') {
-      fill(S.qSel, C.questions).map((t) => ['q', t]).concat(fill(S.mSel, C.missions).map((t) => ['x', t])).forEach(([k, t], i) => {
+    if (view === 'qm' && noSyms()) box.appendChild(el('p', 'lead', 'עם יותר מ-29 תמונות אין בחפיסה כרטיסי שאלה ומשימה.'));
+    if (view === 'qm' && !noSyms()) {
+      fill(S.qSel, qBase()).map((t) => ['q', t]).concat(fill(S.mSel, C.missions).map((t) => ['x', t])).forEach(([k, t], i) => {
         const el = document.createElement('div'); el.className = 'pg-qm';
         el.innerHTML = '<img alt=""><p></p>';
         el.querySelector('img').src = `themes/sym/${k}.webp`;
@@ -431,7 +489,7 @@
         add(el, i);
       });
     }
-    $('famName').value = S.famName || (S.backTitle.replace(/^משפחת\s+/, '') ? S.backTitle.replace(/^משפחת\s+/, '') : '');
+    $('famName').value = S.famName || (org() ? '' : S.backTitle.replace(/^משפחת\s+/, ''));
     $('email').value = S.email; $('phone').value = S.phone;
   }
   ['famName', 'email', 'phone'].forEach((id) => $(id).addEventListener('input', (e) => { S[id] = e.target.value; save(); }));
@@ -446,17 +504,19 @@
     if (!fam) return $('famName').focus();
     if (!EMAIL.test(email)) return $('email').focus();
     if (phone.length < 9) return $('phone').focus();
+    if (org() && !S.school.trim()) { show(0); $('schoolErr').hidden = false; $('schoolName').focus(); return; }
+    if (org() && photos.length && !S.consent) { $('consentErr').hidden = false; $('consent').focus(); return; }
     if (photos.some((p) => p.loading)) { msg('עוד רגע, התמונות עדיין נגזרות.', true); return; }
     const btn = $('orderBtn'); btn.disabled = true;
     try {
       const P = pics();
-      const own = photos.filter((p) => !p.loading).slice(0, C.maxPhotos);
+      const own = photos.filter((p) => !p.loading).slice(0, maxPics());
       const data = {
-        family: fam, email, phone, theme: S.theme, seed: S.seed,
+        family: org() ? orgName() : fam, who: S.who, contact: fam, school: S.school.trim(), cls: S.cls.trim(), consent: S.consent, email, phone, theme: S.theme, seed: S.seed,
         back: { color: colorHex(), title: backTitle(), style: S.style, made: made() },
-        questions: fill(S.qSel, C.questions), missions: fill(S.mSel, C.missions),
+        questions: noSyms() ? [] : fill(S.qSel, qBase()), missions: noSyms() ? [] : fill(S.mSel, C.missions),
         pics: P.map((p) => (p.kind === 'photo' ? { kind: 'photo', i: own.findIndex((x) => x.id === p.id) } : p.kind === 'theme' ? { kind: 'theme', theme: S.theme, n: p.n } : { kind: 'sym', id: p.id })),
-        price: C.price, ua: navigator.userAgent.slice(0, 160)
+        price: org() ? null : C.price, ua: navigator.userAgent.slice(0, 160)
       };
       msg('שולחים את ההזמנה...');
       const fd = new FormData(); fd.append('action', 'start'); fd.append('data', JSON.stringify(data));
@@ -472,7 +532,8 @@
       const fin = new FormData(); fin.append('action', 'finish'); fin.append('token', start.token);
       const done = await post(fin);
       S.lastOrder = done.no; save();
-      $('doneText').textContent = `מספר ההזמנה שלכם: ${done.no}. ${C.payNote}`;
+      $('doneText').textContent = `מספר ההזמנה שלכם: ${done.no}. ${org() ? C.orgPayNote : C.payNote}`;
+      $('nextClass').hidden = !org();
       document.querySelectorAll('.step').forEach((el) => { el.hidden = el.dataset.step !== 'done'; });
       $('nav').hidden = true;
       window.scrollTo({ top: 0 });
@@ -495,6 +556,7 @@
     db.all().then((list) => { photos = list.sort((a, b) => a.at - b.at).map((r) => withUrls({ id: r.id, mode: r.mode, at: r.at, blobs: { cut: r.cut, circle: r.circle } })); })
   ]).then(() => {
     intro();
+    initWho();
     if (S.started) $('startBtn').textContent = 'להמשיך מאיפה שעצרתם';
   });
 })();
