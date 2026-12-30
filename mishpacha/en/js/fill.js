@@ -885,8 +885,8 @@
         pic.appendChild(im); pic.appendChild(del);
         var rep = btn('btn-text ph-rep', 'Replace photo'); rep.setAttribute('aria-label', 'Replace photo ' + (i + 1) + ' with another one');
         rep.addEventListener('click', function () { stepPick = { replace: p.id, view: view }; $('file').click(); });
-        var cap = el('div', 'cap'), id = 'cap' + p.id, field = el('div', 'cap-field'), lab = el('label', '', 'Caption for photo '); lab.htmlFor = id; lab.appendChild(el('span', 'opt', '(optional)'));
-        var ta = el('textarea'); ta.id = id; ta.value = p.cap; ta.addEventListener('input', function () { p.cap = ta.value; });
+        var cap = el('div', 'cap'), id = 'cap' + p.id, field = el('div', 'cap-field'), lab = el('label', 'cap-lab', 'Caption for photo '); lab.htmlFor = id; lab.appendChild(el('span', 'opt', '(optional)'));
+        var ta = el('textarea'); ta.id = id; ta.value = p.cap; ta.placeholder = 'Who is in the photo? What is happening?'; ta.addEventListener('input', function () { p.cap = ta.value; });
         field.appendChild(lab); field.appendChild(ta);
         if (i > 0) {
           var rw = el('label', 'same'), cb = el('input'); cb.type = 'checkbox'; cb.checked = !!p.same;
@@ -1125,7 +1125,7 @@
           var ul = el('ul', 'jr-thumbs');
           photos.forEach(function (p, k) {
             var li = el('li', 'jr-thumb'), im = el('img'); im.src = p.url; im.alt = 'Photo ' + (k + 1) + ' you chose';
-            var id = 'jrcap' + p.id, lab = el('label', 'visually-hidden', J.phCap); lab.htmlFor = id;
+            var id = 'jrcap' + p.id, lab = el('label', 'cap-lab', 'Caption for photo '); lab.htmlFor = id; lab.appendChild(el('span', 'opt', '(optional)'));
             var cap = el('input'); cap.id = id; cap.type = 'text'; cap.maxLength = 90; cap.value = p.cap || ''; cap.placeholder = J.phCap;
             cap.addEventListener('input', function () { p.cap = cap.value; renderPhotos(); });
             var del = btn('btn-text', 'Remove'); del.setAttribute('aria-label', 'Remove photo ' + (k + 1));
