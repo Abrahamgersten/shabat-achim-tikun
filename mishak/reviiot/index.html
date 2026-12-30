@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>רביעיות משפחתי: משחק עם התמונות והמחמאות שלכם</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/game.css">
+<link rel="stylesheet" href="cards.css">
+<style>
+  main { padding-bottom: 130px; }
+  .q-hero { text-align: center; padding: 28px 0 8px; }
+  .q-hero h1 { font-size: clamp(2rem, 7vw, 3.2rem); }
+  .q-sec { margin-top: 30px; }
+  .q-member, .q-box { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 16px; margin-top: 14px; }
+  .q-member { border-top: 6px solid var(--c); }
+  .q-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .q-photo { width: 92px; height: 92px; border-radius: 50%; border: 3px dashed var(--c); display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700; font-size: .9rem; cursor: pointer; overflow: hidden; background: var(--sky-light); flex: none; }
+  .q-photo img { width: 100%; height: 100%; object-fit: contain; }
+  .q-photo:focus-within { outline: 3px solid var(--yellow); }
+  input[type=text], input[type=email], input[type=tel] { font: inherit; padding: 11px 12px; border: 1.5px solid var(--border); border-radius: 12px; min-width: 0; width: 100%; }
+  .q-name { flex: 1 1 180px; }
+  .q-g button, .q-chip { font: inherit; cursor: pointer; border: 1.5px solid var(--border); background: #fff; border-radius: 999px; padding: 8px 14px; min-height: 42px; color: var(--navy); }
+  .q-g button[aria-pressed=true], .q-chip[aria-pressed=true] { background: var(--c, #142c56); border-color: var(--c, #142c56); color: #fff; font-weight: 700; }
+  .q-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+  .q-count { margin: 12px 0 0; font-weight: 800; color: var(--navy); }
+  .q-add { display: flex; gap: 8px; margin-top: 10px; }
+  .q-topics { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .q-topics .q-chip img { width: 22px; height: 22px; vertical-align: middle; margin-inline-end: 4px; }
+  .q-deck { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
+  .q-deck .qc { zoom: .72; box-shadow: var(--shadow-sm); }
+  .q-form label { display: block; font-weight: 700; margin-top: 10px; }
+  .q-bar { position: fixed; inset-inline: 0; bottom: 0; background: #fff; border-top: 1px solid var(--border); box-shadow: 0 -8px 24px -14px rgba(20,44,86,.5); padding: 10px 0; z-index: 25; }
+  .q-bar .wrap { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+  .q-meter { display: flex; gap: 3px; margin-top: 4px; }
+  .q-meter i { width: 14px; height: 8px; border-radius: 4px; background: var(--border); }
+  .err { color: var(--danger); font-weight: 700; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="q-hero">
+    <h1>רביעיות משפחתי</h1>
+    <p>כל בן משפחה הוא רביעייה: התמונה שלו, וארבע מחמאות שבחרתם עליו.</p>
+    <div class="q-deck" id="sample"></div>
+  </header>
+
+  <section class="q-sec" aria-labelledby="h1m">
+    <h2 id="h1m">1. בני המשפחה</h2>
+    <div id="members"></div>
+    <p><button type="button" class="btn btn-primary" id="addMember">+ עוד בן משפחה</button></p>
+  </section>
+
+  <section class="q-sec" aria-labelledby="h2t">
+    <h2 id="h2t">2. משלימים לחפיסה מלאה</h2>
+    <p id="fillText" aria-live="polite"></p>
+    <div class="q-topics" id="topics"></div>
+  </section>
+
+  <section class="q-sec" aria-labelledby="h3d">
+    <h2 id="h3d">3. ככה זה נראה</h2>
+    <p><button type="button" class="btn btn-soft" id="showDeck">להציג את כל הקלפים</button></p>
+    <div class="q-deck" id="deck"></div>
+  </section>
+
+  <section class="q-sec q-box" aria-labelledby="h4o">
+    <h2 id="h4o">4. להזמין את הקובץ להדפסה</h2>
+    <p>קובץ להדפסה עצמית, עם הוראות משחק. נחזור אליכם בוואטסאפ עם המחיר, לפני כל תשלום.</p>
+    <form id="order" class="q-form" novalidate>
+      <label for="fam">שם המשפחה</label><input type="text" id="fam" maxlength="30" autocomplete="family-name">
+      <label for="email">מייל לקבלת הקובץ</label><input type="email" id="email" autocomplete="email">
+      <label for="phone">טלפון</label><input type="tel" id="phone" autocomplete="tel">
+      <p><button type="submit" class="btn btn-cta" id="send">להזמין את המשחק</button></p>
+      <p id="msg" role="status"></p>
+    </form>
+  </section>
+</main>
+
+<div class="q-bar"><div class="wrap">
+  <div><b id="barText"></b><div class="q-meter" id="meter" aria-hidden="true"></div></div>
+  <a class="btn btn-cta btn-sm" href="#h4o">להזמנה</a>
+</div></div>
+
+<script src="../js/config.js"></script>
+<script src="../js/cutout.js"></script>
+<script src="data.js"></script>
+<script src="cards.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

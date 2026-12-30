@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>רביעיות משפחתי - להדפסה</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="cards.css">
+<style>
+  @page { size: A4; margin: 0; }
+  body { margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sheet { width: 210mm; height: 296.5mm; display: grid; grid-template-columns: repeat(3, 63mm); grid-auto-rows: 88mm; justify-content: center; align-content: center; gap: 3mm; page-break-after: always; overflow: hidden; }
+  .rules { padding: 24mm; box-sizing: border-box; font: 14pt/1.8 'Heebo', Arial, sans-serif; color: #142c56; }
+</style>
+</head>
+<body>
+<script src="data.js"></script>
+<script src="cards.js"></script>
+<script>
+  // window.ORDER = { family, sets: [{family?, title, photo?, items:[{name, src?}]}] } (from orders.py); ?demo shows a sample
+  (async function () {
+    const Q = window.QD, C = window.QCards;
+    const O = window.ORDER || { family: 'משפחת דוגמה', sets: Q.topics.slice(0, 9).map((t) => ({ title: t.title, items: t.items.map(([name, th, n]) => ({ name, src: C.pic(th, n) })) })) };
+    const cards = [];
+    O.sets.forEach((s, i) => { s.color = Q.colors[i % Q.colors.length]; [0, 1, 2, 3].forEach((k) => cards.push(C.card(s, k, i + 1))); });
+    // fronts then backs, page by page, for double sided printing
+    for (let p = 0; p < cards.length; p += 9) {
+      const front = C.el('div', 'sheet'), back = C.el('div', 'sheet');
+      cards.slice(p, p + 9).forEach((c) => front.appendChild(c));
+      for (let k = 0; k < 9; k++) back.appendChild(C.back(O.family));
+      document.body.append(front, back);
+    }
+    const r = C.el('div', 'sheet rules'); r.style.display = 'block';
+    r.appendChild(C.el('h1', '', 'איך משחקים'));
+    const ol = C.el('ol'); Q.rules.forEach((t) => ol.appendChild(C.el('li', '', t))); r.appendChild(ol);
+    r.appendChild(C.el('p', '', 'הדפסה: על נייר עבה, דו צדדי, בגודל מקורי (100%). גוזרים לאורך המסגרות.'));
+    document.body.appendChild(r);
+    await Promise.all(Array.from(document.images).map((i) => (i.complete ? null : new Promise((ok) => { i.onload = i.onerror = ok; }))));
+    await document.fonts.ready;
+    window.PRINT_BROKEN = Array.from(document.images).filter((i) => !i.naturalWidth).length;
+    window.PRINT_READY = true;
+  })();
+</script>
+</body>
+</html>
