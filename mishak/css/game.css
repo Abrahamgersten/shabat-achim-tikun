@@ -154,6 +154,7 @@ h1, h2, h3 { color: var(--navy); line-height: 1.15; margin: 0; }
 .photo { display: grid; gap: 8px; padding: 10px; border-radius: var(--radius-sm); background: var(--surface); border: 1.5px solid var(--border); }
 .photo-view { aspect-ratio: 1; border-radius: 10px; background: repeating-conic-gradient(#eef2f6 0 25%, #fff 0 50%) 0 0 / 16px 16px; display: grid; place-items: center; overflow: hidden; }
 .photo-view img { width: 88%; height: 88%; object-fit: contain; }
+.photo-view.loading img { opacity: 0.4; filter: saturate(0.4); }
 .photo-view.loading { background: linear-gradient(100deg, #eef3f8 30%, #f8fbfe 50%, #eef3f8 70%) 0 0 / 300% 100%; animation: shimmer 1.3s linear infinite; }
 @keyframes shimmer { to { background-position: -150% 0; } }
 @media (prefers-reduced-motion: reduce) { .photo-view.loading { animation: none; } }
@@ -161,7 +162,8 @@ h1, h2, h3 { color: var(--navy); line-height: 1.15; margin: 0; }
 .photo-modes button { font: 600 0.85rem var(--font); padding: 7px 4px; min-height: 44px; border-radius: 999px; border: 1.5px solid var(--border); background: #fff; color: var(--ink-soft); cursor: pointer; }
 .photo-modes button[aria-pressed="true"] { border-color: var(--navy); color: var(--navy); background: var(--sky-light); }
 .photo-modes button[disabled] { opacity: 0.45; cursor: not-allowed; }
-.photo-foot { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: var(--ink-soft); }
+.photo-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; font-size: 0.85rem; color: var(--ink-soft); }
+.photo-status:not(:empty) { flex-basis: 100%; line-height: 1.45; margin-top: 6px; }
 .photo-foot .link-btn { font-size: 0.85rem; padding: 2px; }
 
 /* back */

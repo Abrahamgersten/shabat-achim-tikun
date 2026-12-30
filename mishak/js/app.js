@@ -180,7 +180,9 @@
     photos.forEach((p) => {
       const li = document.createElement('li'); li.className = 'photo';
       const v = document.createElement('div'); v.className = 'photo-view' + (p.loading ? ' loading' : '');
-      if (!p.loading) { const im = document.createElement('img'); im.src = p.urls[p.mode]; im.alt = 'התמונה כפי שתופיע בקלף'; v.appendChild(im); }
+      const im = document.createElement('img');
+      im.src = p.loading ? p.raw : p.urls[p.mode]; im.alt = p.loading ? '' : 'התמונה כפי שתופיע בקלף';
+      if (im.src) v.appendChild(im);
       li.appendChild(v);
       if (!p.loading) {
         const modes = document.createElement('div'); modes.className = 'photo-modes';
@@ -194,7 +196,11 @@
         li.appendChild(modes);
       }
       const foot = document.createElement('div'); foot.className = 'photo-foot';
-      const st = document.createElement('span'); st.textContent = p.loading ? 'גוזרים את הרקע...' : (p.urls.cut ? '' : 'נשאר בעיגול');
+      // the first photo also waits for the cutout model to download (about half a minute on a phone line)
+      const now = photos.find((x) => x.loading), firstEver = !photos.some((x) => !x.loading);
+      const st = document.createElement('span'); st.className = 'photo-status';
+      st.textContent = !p.loading ? (p.urls.cut ? '' : 'נשאר בעיגול')
+        : p !== now ? 'מחכה בתור.' : firstEver ? 'גוזרים את הרקע. בפעם הראשונה עד חצי דקה.' : 'גוזרים את הרקע.';
       const del = document.createElement('button'); del.type = 'button'; del.className = 'link-btn'; del.textContent = 'הסרה';
       del.addEventListener('click', () => { photos = photos.filter((x) => x !== p); db.del(p.id); renderPhotos(); });
       foot.append(st, del); li.appendChild(foot);
@@ -205,16 +211,20 @@
   const rec = (p) => ({ id: p.id, mode: p.mode, cut: p.blobs.cut, circle: p.blobs.circle, at: p.at });
   const withUrls = (p) => { p.urls = { circle: URL.createObjectURL(p.blobs.circle), cut: p.blobs.cut ? URL.createObjectURL(p.blobs.cut) : '' }; return p; };
   let queue = Promise.resolve();
+  // the cutout model starts downloading while the family is still picking photos in the file dialog
+  document.querySelector('label[for="photoInput"]').addEventListener('click', () => window.PairsCutout.load().catch(() => {}));
   $('photoInput').addEventListener('change', (e) => {
     const files = Array.from(e.target.files || []).filter((f) => /^image\//.test(f.type));
     e.target.value = '';
     const room = C.maxPhotos - photos.length;
     if (files.length > room) $('photoCount').textContent = `אפשר עד ${C.maxPhotos} תמונות. נכנסו ${Math.max(room, 0)} הראשונות.`;
     files.slice(0, Math.max(room, 0)).forEach((f) => {
-      const p = { id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), mode: 'cut', loading: true, at: Date.now(), urls: {}, blobs: {} };
+      const p = { id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), mode: 'cut', loading: true, at: Date.now(), urls: {}, blobs: {}, raw: URL.createObjectURL(f) };
       photos.push(p);
       queue = queue.then(() => window.PairsCutout.make(f)).then((r) => {
         p.blobs = { circle: r.circle, cut: r.cut }; p.mode = r.cut ? 'cut' : 'circle'; p.loading = false;
+        URL.revokeObjectURL(p.raw); p.raw = '';
+        if (!photos.includes(p)) return;      // removed while it was being cut
         withUrls(p); db.put(rec(p));
       }).catch(() => { photos = photos.filter((x) => x !== p); $('photoCount').textContent = 'תמונה אחת לא נפתחה. אפשר לנסות אחרת.'; })
         .then(() => { if (stepIds[S.step] === 'photos') renderPhotos(); });
