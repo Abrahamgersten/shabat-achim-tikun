@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<base href="../">
+<title>משחק הזיכרון - קובץ להדפסה</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/cards.css?v=4">
+<link rel="stylesheet" href="zikaron/mem.css?v=1">
+<style>
+  /* The PDF the family prints (the computer opens this page with window.ORDER and prints it: Tools/pairs_game/orders.py).
+     Pages 1-4: cards and their backs, 5-6: question and mission cards and their backs, 7: how to play.
+     Back pages are mirrored, so a double-sided print (flip on the long edge) puts each back behind its front. */
+  @page { size: A4; margin: 0; }
+  html, body { margin: 0; padding: 0; background: #e9eef3; }
+  body { font-family: 'Heebo', Arial, sans-serif; color: #1c2b3a; }
+  .page {
+    width: 210mm; height: 297mm; background: #fff; position: relative; overflow: hidden;
+    display: grid; place-content: center; break-after: page; margin: 0 auto 6mm;
+  }
+  @media print { html, body { background: #fff; } .page { margin: 0; } }
+  .grid { display: grid; direction: ltr; gap: 4mm; }
+  .grid > * { direction: rtl; }
+  .grid.cards { grid-template-columns: repeat(4, 44.5mm); grid-auto-rows: 66.25mm; }
+  .grid.qm { grid-template-columns: repeat(4, 44.5mm); grid-auto-rows: 32mm; row-gap: 3mm; }
+  .slot { width: 44.5mm; }
+  .rules { width: 170mm; direction: rtl; }
+  .rules h1 { font-size: 11mm; margin: 0 0 2mm; color: #142c56; font-weight: 800; }
+  .rules .who { font-size: 5mm; margin: 0 0 8mm; color: #435365; font-weight: 600; }
+  .rules h2 { font-size: 6mm; margin: 7mm 0 1.5mm; color: #142c56; font-weight: 800; }
+  .rules p, .rules li { font-size: 4.3mm; line-height: 1.55; margin: 0; }
+  .rules ol { margin: 0; padding-inline-start: 6mm; }
+  .rules .note { margin-top: 10mm; padding: 4mm 5mm; border-radius: 4mm; background: #f1f6fb; }
+  .rules .note h2 { margin-top: 0; }
+  .demo-bar { position: fixed; inset: auto 0 0 0; padding: 8px; text-align: center; background: #142c56; color: #fff; font: 600 14px Heebo, sans-serif; }
+  @media print { .demo-bar { display: none; } }
+</style>
+</head>
+<body>
+<div id="pages"></div>
+<script src="js/config.js?v=5"></script>
+<script src="zikaron/config.js?v=1"></script>
+<script src="js/deck.js?v=4"></script>
+<script src="zikaron/faces.js?v=1"></script>
+<script>
+(function () {
+  'use strict';
+  const C = window.GAME_CONFIG, D = window.PairsDeck, M = window.MemoryCards, O = window.ORDER;
+  if (!O) { document.body.textContent = 'אין הזמנה'; return; }
+  const pages = document.getElementById('pages');
+  const page = () => { const p = document.createElement('section'); p.className = 'page'; pages.appendChild(p); return p; };
+  const grid = () => { const g = document.createElement('div'); g.className = 'grid cards'; page().appendChild(g); return g; };
+  const place = (g, el) => { const s = document.createElement('div'); s.className = 'slot'; if (el) s.appendChild(el); g.appendChild(s); };
+  const deck = M.build(O.pics, O.questions, O.missions, O.seed);
+  window.DECK_CHECK = deck.length === O.pics.length * 2 + O.questions.length + O.missions.length ? '' : 'card count';
+  const back = { color: O.back.color, logo: O.back.logo, title: O.back.title, sub: '?', made: O.back.made, style: O.back.style, tiles: O.pics.slice(0, 12).map((p) => p.src) };
+  for (let at = 0; at < deck.length; at += 16) {
+    const chunk = deck.slice(at, at + 16), g1 = grid();
+    chunk.forEach((c) => place(g1, M.face(c)));
+    const g2 = grid();   // mirrored: the card in column c sits behind column 3-c
+    for (let row = 0; row < Math.ceil(chunk.length / 4); row++)
+      for (let col = 3; col >= 0; col--) place(g2, row * 4 + col < chunk.length ? D.back(back) : null);
+  }
+  const r = document.createElement('div'); r.className = 'rules';
+  const add = (tag, cls, text, to) => { const n = document.createElement(tag); if (cls) n.className = cls; n.textContent = text; (to || r).appendChild(n); return n; };
+  add('h1', '', C.name); add('p', 'who', 'המשחק של ' + (O.family || 'המשפחה שלנו'));
+  C.rules.forEach((x) => { add('h2', '', x.h); add('p', '', x.p); });
+  const note = add('div', 'note', ''); add('h2', '', 'איך מדפיסים', note);
+  const ol = add('ol', '', '', note); C.print.forEach((t) => add('li', '', t, ol));
+  page().appendChild(r);
+  const imgs = Array.from(document.images);
+  Promise.all(imgs.map((im) => (im.complete ? Promise.resolve() : new Promise((ok) => { im.onload = im.onerror = ok; }))))
+    .then(() => document.fonts.ready)
+    .then(() => { window.PRINT_BROKEN = imgs.filter((im) => !im.naturalWidth).map((im) => im.src); window.PRINT_READY = true; });
+})();
+</script>
+</body>
+</html>
