@@ -651,3 +651,9 @@
 a.has-video[aria-disabled="true"] { opacity: .85; cursor: progress; }
 .iv-video-dl { display: inline-flex; align-items: center; min-height: 44px; font-size: .92rem; }
 .iv-video-status:empty { display: none; }
+
+/* 30.12: אברהם - שדה התיאור לתמונה חייב להיראות בבירור */
+.cap-lab { display: block; font-weight: 800; font-size: 1rem; color: var(--navy); }
+.cap-lab .opt { font-weight: 600; }
+.home-photo textarea, .jr-thumb input { border: 2px solid var(--navy-2); background: #f3f9ff; }
+.home-photo textarea::placeholder, .jr-thumb input::placeholder { color: #4d627a; opacity: 1; }

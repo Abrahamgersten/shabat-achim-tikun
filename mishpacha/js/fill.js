@@ -884,13 +884,13 @@
         pic.appendChild(im); pic.appendChild(del);
         var rep = btn('btn-text ph-rep', 'החלפת התמונה'); rep.setAttribute('aria-label', 'החלפת תמונה ' + (i + 1) + ' בתמונה אחרת');
         rep.addEventListener('click', function () { stepPick = { replace: p.id, view: view }; $('file').click(); });
-        var cap = el('div', 'cap'), id = 'cap' + p.id, field = el('div', 'cap-field'), lab = el('label', '', 'כותרת לתמונה '); lab.htmlFor = id; lab.appendChild(el('span', 'opt', '(לא חובה)'));
-        var ta = el('textarea'); ta.id = id; ta.value = p.cap; ta.addEventListener('input', function () { p.cap = ta.value; });
+        var cap = el('div', 'cap'), id = 'cap' + p.id, field = el('div', 'cap-field'), lab = el('label', 'cap-lab', 'תיאור לתמונה '); lab.htmlFor = id; lab.appendChild(el('span', 'opt', '(אופציונלי)'));
+        var ta = el('textarea'); ta.id = id; ta.value = p.cap; ta.placeholder = 'מי בתמונה? מה קורה בה?'; ta.addEventListener('input', function () { p.cap = ta.value; });
         field.appendChild(lab); field.appendChild(ta);
         if (i > 0) {
           var rw = el('label', 'same'), cb = el('input'); cb.type = 'checkbox'; cb.checked = !!p.same;
           cb.addEventListener('change', function () { p.same = cb.checked; field.hidden = p.same; });
-          rw.appendChild(cb); rw.appendChild(el('span', '', 'אותה כותרת כמו התמונה שלפניה'));
+          rw.appendChild(cb); rw.appendChild(el('span', '', 'אותו תיאור כמו לתמונה שלפניה'));
           cap.appendChild(rw); field.hidden = !!p.same;
         }
         cap.appendChild(field); cap.appendChild(rep); li.appendChild(pic); li.appendChild(cap); ul.appendChild(li);
@@ -1124,7 +1124,7 @@
           var ul = el('ul', 'jr-thumbs');
           photos.forEach(function (p, k) {
             var li = el('li', 'jr-thumb'), im = el('img'); im.src = p.url; im.alt = 'תמונה ' + (k + 1) + ' שבחרתם';
-            var id = 'jrcap' + p.id, lab = el('label', 'visually-hidden', J.phCap); lab.htmlFor = id;
+            var id = 'jrcap' + p.id, lab = el('label', 'cap-lab', 'תיאור לתמונה '); lab.htmlFor = id; lab.appendChild(el('span', 'opt', '(אופציונלי)'));
             var cap = el('input'); cap.id = id; cap.type = 'text'; cap.maxLength = 90; cap.value = p.cap || ''; cap.placeholder = J.phCap;
             cap.addEventListener('input', function () { p.cap = cap.value; renderPhotos(); });
             var del = btn('btn-text', 'הסרה'); del.setAttribute('aria-label', 'הסרת תמונה ' + (k + 1));
