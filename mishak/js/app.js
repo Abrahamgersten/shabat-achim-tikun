@@ -326,48 +326,83 @@
   });
   $('logoRemove').addEventListener('click', () => { S.logo = ''; S.logoPick = -1; save(); renderBack(); });
 
-  // 4. questions and missions
-  function renderQM() {
-    qmCol($('qCol'), 'q', 'שאלות', 'themes/sym/q.webp', C.questions, 'qSel', 'qOwn');
-    qmCol($('mCol'), 'm', 'משימות', 'themes/sym/x.webp', C.missions, 'mSel', 'mOwn');
-  }
-  function qmCol(box, k, title, icon, base, selKey, ownKey) {
-    box.innerHTML = '';
-    const head = document.createElement('div'); head.className = 'qm-head';
-    const im = document.createElement('img'); im.src = icon; im.alt = '';
-    const h = document.createElement('h3'); h.textContent = title;
-    const cnt = document.createElement('span'); cnt.className = 'qm-count'; cnt.textContent = `נבחרו ${S[selKey].length} מתוך ${C.pick}`;
-    head.append(im, h, cnt);
-    const ul = document.createElement('ul'); ul.className = 'qm-list';
-    const full = document.createElement('p'); full.className = 'qm-full'; full.setAttribute('aria-live', 'polite');
-    S[ownKey].concat(base).forEach((t) => {
-      const li = document.createElement('li'); li.className = 'qm-item' + (S[ownKey].includes(t) ? ' own' : '');
-      const lab = document.createElement('label');
-      const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = S[selKey].includes(t);
-      cb.addEventListener('change', () => {
-        if (cb.checked && S[selKey].length >= C.pick) { cb.checked = false; full.textContent = `כבר בחרתם ${C.pick}. הורידו אחת כדי להוסיף אחרת.`; return; }
-        S[selKey] = cb.checked ? S[selKey].concat(t) : S[selKey].filter((x) => x !== t);
-        full.textContent = ''; cnt.textContent = `נבחרו ${S[selKey].length} מתוך ${C.pick}`; save();
-      });
-      const sp = document.createElement('span'); sp.textContent = t;
-      lab.append(cb, sp); li.appendChild(lab); ul.appendChild(li);
+  // 4. questions and missions: the same picker as the family newsletter (coloured topics, every text is a button)
+  const QM = {
+    q: { tab: 'שאלות', icon: 'themes/sym/q.webp', cats: 'questionCats', base: 'questions', sel: 'qSel', own: 'qOwn', ph: 'שאלה משלכם', add: 'להוסיף שאלה משלכם', mine: 'השאלות שלכם' },
+    m: { tab: 'משימות', icon: 'themes/sym/x.webp', cats: 'missionCats', base: 'missions', sel: 'mSel', own: 'mOwn', ph: 'משימה משלכם', add: 'להוסיף משימה משלכם', mine: 'המשימות שלכם' }
+  };
+  let qmTab = 'q', qmNote = '';
+  const qmOpen = { q: 0, m: 0 };
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+  const tint = (n, g) => { n.style.setProperty('--c', g.c); n.style.setProperty('--cbg', g.bg); return n; };
+  const icon = (src, cls) => { const i = el('img', cls); i.src = src; i.alt = ''; return i; };
+  function renderQM(focus) {
+    const box = $('qm'); box.innerHTML = '';
+    const K = QM[qmTab], sel = S[K.sel];
+    const again = (f, note) => { qmNote = note || ''; renderQM(f); };
+
+    const tabs = el('div', 'qm-tabs'); tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'שאלות או משימות');
+    Object.keys(QM).forEach((k) => {
+      const t = QM[k], b = el('button', 'qm-tab'); b.type = 'button'; b.dataset.f = 'tab-' + k;
+      b.setAttribute('aria-pressed', String(k === qmTab));
+      const txt = el('span', 'qm-tab-t');
+      txt.append(el('b', '', t.tab), el('small', '', `נבחרו ${S[t.sel].length} מתוך ${C.pick}`));
+      b.append(icon(t.icon), txt);
+      b.addEventListener('click', () => { qmTab = k; again(b.dataset.f); });
+      tabs.appendChild(b);
     });
-    const add = document.createElement('form'); add.className = 'qm-add';
-    const inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 90;
-    inp.placeholder = k === 'q' ? 'שאלה משלכם' : 'משימה משלכם';
-    inp.setAttribute('aria-label', k === 'q' ? 'להוסיף שאלה משלכם' : 'להוסיף משימה משלכם');
-    const btn = document.createElement('button'); btn.type = 'submit'; btn.className = 'btn btn-soft btn-sm'; btn.textContent = 'הוספה';
+
+    const cats = C[K.cats].slice();
+    if (S[K.own].length) cats.push({ id: 'own', name: K.mine, icon: 'memo', c: '#1f4d8c', bg: '#e4f4ff', items: S[K.own] });
+    const open = Math.min(qmOpen[qmTab], cats.length - 1);
+    const grid = el('div', 'qp-cats'); grid.setAttribute('role', 'group'); grid.setAttribute('aria-label', 'נושאים');
+    cats.forEach((g, i) => {
+      const b = tint(el('button', 'qp-cat'), g); b.type = 'button'; b.dataset.f = 'cat-' + i;
+      b.setAttribute('aria-pressed', String(i === open));
+      const n = g.items.filter((t) => sel.includes(t)).length;
+      b.append(icon(`assets/fun/${g.icon}.webp`, 'qp-cat-ic'), el('span', 'qp-cat-name', g.name));
+      if (n) { const c = el('span', 'qp-cat-n', String(n)); c.title = `נבחרו ${n}`; b.appendChild(c); }
+      b.addEventListener('click', () => { qmOpen[qmTab] = i; again(b.dataset.f); });
+      grid.appendChild(b);
+    });
+
+    const g = cats[open], list = tint(el('div', 'qp-list'), g);
+    list.appendChild(el('p', 'qp-list-h', g.name));
+    const ul = el('ul', 'qp-qs');
+    g.items.forEach((t, i) => {
+      const li = el('li'), b = el('button', 'qp-q'); b.type = 'button'; b.dataset.f = 'q-' + i;
+      const on = sel.includes(t);
+      b.setAttribute('aria-pressed', String(on));
+      const tick = el('span', 'qp-tick'); tick.setAttribute('aria-hidden', 'true');
+      b.append(tick, el('span', 'qp-q-t', t));
+      b.addEventListener('click', () => {
+        if (!on && sel.length >= C.pick) return again(b.dataset.f, `כבר בחרתם ${C.pick}. הורידו אחת כדי להוסיף אחרת.`);
+        S[K.sel] = on ? sel.filter((x) => x !== t) : sel.concat(t);
+        save(); again(b.dataset.f);
+      });
+      li.appendChild(b); ul.appendChild(li);
+    });
+    list.appendChild(ul);
+
+    const full = el('p', 'qm-full', qmNote); full.setAttribute('role', 'alert');
+    const add = el('form', 'qm-add');
+    const inp = el('input'); inp.type = 'text'; inp.maxLength = 90; inp.placeholder = K.ph; inp.setAttribute('aria-label', K.add);
+    const btn = el('button', 'btn btn-soft btn-sm', 'הוספה'); btn.type = 'submit';
     add.append(inp, btn);
     add.addEventListener('submit', (e) => {
       e.preventDefault();
       const t = inp.value.trim().replace(/\s+/g, ' ');
-      if (!t || S[ownKey].includes(t) || base.includes(t)) return;
-      S[ownKey] = [t].concat(S[ownKey]);
-      if (S[selKey].length >= C.pick) S[selKey] = S[selKey].slice(0, C.pick - 1);
-      S[selKey] = [t].concat(S[selKey]);
-      save(); qmCol(box, k, title, icon, base, selKey, ownKey);
+      if (!t || S[K.own].includes(t) || C[K.base].includes(t)) return;
+      S[K.own] = [t].concat(S[K.own]);
+      S[K.sel] = [t].concat(S[K.sel].slice(0, C.pick - 1));
+      qmOpen[qmTab] = C[K.cats].length;
+      save(); again('q-0');
     });
-    box.append(head, ul, full, add);
+    const clear = el('button', 'link-btn', 'לבטל את הבחירה ולבחור מחדש'); clear.type = 'button'; clear.hidden = !sel.length;
+    clear.addEventListener('click', () => { S[K.sel] = []; save(); again('tab-' + qmTab); });
+
+    box.append(tabs, grid, full, list, add, clear);
+    if (focus) { const f = box.querySelector(`[data-f="${focus}"]`); if (f) f.focus({ preventScroll: true }); }
   }
   // what goes into the file: the family's choice, filled up to 15 from our list (in its order)
   const fill = (sel, base) => sel.concat(base.filter((t) => !sel.includes(t))).slice(0, C.pick);
