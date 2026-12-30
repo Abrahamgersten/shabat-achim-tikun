@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="he" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>מה משותף? משחק קלפים משפחתי - שבת אחים</title>
+<meta name="description" content="משחק קלפים אישי למשפחה: בוחרים נושא, מוסיפים תמונות שלכם, ומקבלים קובץ להדפסה בבית.">
+<meta name="theme-color" content="#142c56">
+<meta name="robots" content="noindex">
+<link rel="icon" href="https://abrahamgersten.github.io/shabat-achim-sections/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/cards.css?v=2">
+<link rel="stylesheet" href="css/game.css?v=3">
+</head>
+<body>
+<a class="skip-link" href="#main">דלגו לתוכן הראשי</a>
+
+<header class="site-header">
+  <div class="wrap header-row">
+    <a href="./" class="brand">
+      <img src="assets/mark.webp" alt="" width="40" height="40">
+      <span class="brand-name">משחק הזוגות</span>
+    </a>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- פתיחה -->
+  <section class="hero" id="intro">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <h1 id="heroTitle"></h1>
+        <p class="hero-sub" id="heroSub"></p>
+        <button type="button" class="btn btn-cta" id="startBtn"></button>
+      </div>
+      <div class="hero-fan" id="heroFan" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="demo" id="demo" aria-labelledby="demoTitle">
+    <div class="wrap demo-grid">
+      <div class="demo-copy">
+        <h2 id="demoTitle"></h2>
+        <p id="demoAsk"></p>
+        <p class="demo-msg" id="demoMsg" role="status" aria-live="polite"></p>
+      </div>
+      <div class="demo-cards" id="demoCards"></div>
+    </div>
+  </section>
+
+  <section class="what">
+    <div class="wrap what-grid">
+      <h2>מה מקבלים בקובץ</h2>
+      <ul class="what-list">
+        <li><b>31</b><span>קלפים עם התמונות שבחרתם</span></li>
+        <li><b>15</b><span>כרטיסי שאלה שמעוררים שיחה</span></li>
+        <li><b>15</b><span>כרטיסי משימה, כולן מתאימות לשבת</span></li>
+        <li><b>1</b><span>דף הוראות עם שני משחקים</span></li>
+      </ul>
+      <p class="what-price"><b id="priceTag"></b> לקובץ להדפסה בבית</p>
+      <button type="button" class="btn btn-cta" id="startBtn2"></button>
+    </div>
+  </section>
+
+  <!-- הבנייה -->
+  <section class="builder" id="builder" hidden>
+    <div class="wrap">
+      <ol class="progress" id="progress"></ol>
+
+      <!-- 1. נושא -->
+      <div class="step" data-step="theme">
+        <h2>באיזה נושא יהיו התמונות?</h2>
+        <p class="lead">בכל נושא 29 תמונות, ועוד סימן שאלה וסימן קריאה. בשלב הבא אפשר להחליף תמונות בתמונות שלכם.</p>
+        <div class="themes" id="themes" role="radiogroup" aria-label="נושא התמונות"></div>
+      </div>
+
+      <!-- 2. תמונות שלכם -->
+      <div class="step" data-step="photos" hidden>
+        <h2>תמונות של המשפחה</h2>
+        <p class="lead">לא חובה. כל תמונה שלכם נכנסת במקום תמונה מהנושא. אנחנו גוזרים את הרקע לבד, ואתם רואים את התוצאה לפני שממשיכים.</p>
+        <div class="tips" id="tips"></div>
+        <div class="upload-row">
+          <label class="btn btn-soft" for="photoInput">הוספת תמונות</label>
+          <input type="file" id="photoInput" accept="image/*" multiple class="visually-hidden">
+          <p class="count" id="photoCount" aria-live="polite"></p>
+        </div>
+        <ul class="photos" id="photos"></ul>
+      </div>
+
+      <!-- 3. גב הקלפים -->
+      <div class="step" data-step="back" hidden>
+        <h2>איך ייראה גב הקלפים?</h2>
+        <div class="back-grid">
+          <div class="back-form">
+            <label class="field">
+              <span>מה כתוב על הגב</span>
+              <input type="text" id="backTitle" maxlength="28" autocomplete="off">
+              <small>למשל: משפחת כהן, או המשחק של בית לוי</small>
+            </label>
+            <div class="field">
+              <span>לוגו (לא חובה)</span>
+              <div class="logo-row">
+                <label class="btn btn-soft btn-sm" for="logoInput" id="logoLabel">העלאת לוגו</label>
+                <input type="file" id="logoInput" accept="image/*" class="visually-hidden">
+                <button type="button" class="link-btn" id="logoRemove" hidden>הסרת הלוגו</button>
+              </div>
+            </div>
+            <fieldset class="field">
+              <legend>צבע</legend>
+              <div class="swatches" id="swatches"></div>
+            </fieldset>
+          </div>
+          <div class="back-preview" id="backPreview" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <!-- 4. שאלות ומשימות -->
+      <div class="step" data-step="cards" hidden>
+        <h2>שאלות ומשימות</h2>
+        <p class="lead">כששני קלפים נפגשים בסימן שאלה, מושכים כרטיס שאלה. בסימן קריאה, כרטיס משימה. בחרו עד 15 מכל סוג. מה שלא תבחרו, נשלים מהרשימה שלנו.</p>
+        <div class="qm-grid">
+          <div class="qm-col" id="qCol"></div>
+          <div class="qm-col" id="mCol"></div>
+        </div>
+      </div>
+
+      <!-- 5. תצוגה והזמנה -->
+      <div class="step" data-step="preview" hidden>
+        <h2>החפיסה שלכם</h2>
+        <p class="lead">כך ייראו כל 31 הקלפים. כל שני קלפים חולקים תמונה אחת בדיוק.</p>
+        <div class="deck-tools">
+          <div class="seg" role="group" aria-label="מה להראות">
+            <button type="button" class="seg-btn is-on" data-view="front" aria-pressed="true">הקלפים</button>
+            <button type="button" class="seg-btn" data-view="back" aria-pressed="false">הגב</button>
+            <button type="button" class="seg-btn" data-view="qm" aria-pressed="false">שאלות ומשימות</button>
+          </div>
+          <button type="button" class="link-btn" id="reshuffle">לערבב מחדש</button>
+        </div>
+        <div class="deck" id="deck"></div>
+
+        <form class="order" id="orderForm" novalidate>
+          <h3>הזמנת המשחק</h3>
+          <div class="order-grid">
+            <label class="field">
+              <span>שם המשפחה</span>
+              <input type="text" id="famName" required maxlength="40" autocomplete="family-name">
+              <small class="err" id="famErr" hidden>חסר שם משפחה.</small>
+            </label>
+            <label class="field">
+              <span>מייל לקבלת הקובץ</span>
+              <input type="email" id="email" required maxlength="80" autocomplete="email" dir="ltr">
+              <small class="err" id="emailErr" hidden>המייל לא נראה תקין.</small>
+            </label>
+            <label class="field">
+              <span>טלפון לתשלום (וואטסאפ)</span>
+              <input type="tel" id="phone" required maxlength="20" autocomplete="tel" dir="ltr">
+              <small class="err" id="phoneErr" hidden>חסר מספר טלפון.</small>
+            </label>
+          </div>
+          <div class="order-foot">
+            <p class="price-line"><b id="priceTag2"></b> <span id="payNote"></span></p>
+            <button type="submit" class="btn btn-cta" id="orderBtn">להזמנת המשחק</button>
+          </div>
+          <p class="send-msg" id="sendMsg" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <div class="step done" data-step="done" hidden>
+        <h2>קיבלנו את ההזמנה</h2>
+        <p class="lead" id="doneText"></p>
+      </div>
+
+      <div class="nav" id="nav">
+        <button type="button" class="btn btn-ghost" id="prevBtn">חזרה</button>
+        <button type="button" class="btn btn-primary" id="nextBtn">המשך</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>משחק הזוגות של שבת אחים. התמונות בנושאים: Microsoft Fluent Emoji (רישיון MIT).</p>
+  </div>
+</footer>
+
+<script src="js/config.js?v=1"></script>
+<script src="js/deck.js?v=2"></script>
+<script src="js/cutout.js?v=1"></script>
+<script src="js/app.js?v=3"></script>
+</body>
+</html>
