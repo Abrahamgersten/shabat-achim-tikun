@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Our family page - The Family Newsletter</title>
+<meta name="theme-color" content="#142c56">
+<meta name="robots" content="noindex">
+<link rel="icon" href="https://abrahamgersten.github.io/shabat-achim-sections/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="https://abrahamgersten.github.io/shabat-achim-sections/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Bellefair&family=Bona+Nova:wght@700&family=David+Libre:wght@700&family=Gveret+Levin&family=Noto+Serif+Hebrew:wght@900&family=Fredoka:wght@700&family=Frank+Ruhl+Libre:wght@500;900&family=Heebo:wght@400;500;700;800&family=Karantina:wght@700&family=Playpen+Sans+Hebrew:wght@800&family=Rubik:wght@500;800&family=Rubik+Bubbles&family=Rubik+Wet+Paint&family=Secular+One&family=Suez+One&family=Varela+Round&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/base.css?v=34">
+<link rel="stylesheet" href="../css/family.css?v=67">
+<link rel="stylesheet" href="../css/wow.css?v=50">
+<link rel="stylesheet" href="../css/fill.css?v=67">
+<link rel="stylesheet" href="../css/fun.css?v=49">
+<link rel="stylesheet" href="css/en.css?v=8589076">
+</head>
+<body class="fam">
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header class="site-header">
+  <div class="wrap header-row">
+    <a href="./" class="brand">
+      <img src="../assets/img/logo.webp" alt="Shabbat Achim" width="104" height="58">
+      <span class="brand-name">The Family Newsletter</span>
+    </a>
+    <!-- צלילים וגלגל שיניים (20.12): בכל מסך, רק למשפחה (בית במשפחה המורחבת לא רואה אותם) -->
+    <div class="hd-tools" id="hdTools" hidden>
+      <button class="hd-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="Celebration sounds">
+        <img id="soundIc" src="../assets/fun/speaker.webp" alt="" width="26" height="26">
+      </button>
+      <div class="gear">
+        <button class="hd-btn" id="gearBtn" type="button" aria-expanded="false" aria-controls="gearMenu" aria-label="Newsletter settings">
+          <img src="../assets/fun/gear.webp" alt="" width="26" height="26">
+        </button>
+        <nav class="gear-menu" id="gearMenu" aria-label="Newsletter settings" hidden>
+          <ul>
+            <li><a href="#"><img src="../assets/fun/house-with-garden.webp" alt="" width="28" height="28">Newsletter home</a></li>
+            <li><a href="#design"><img src="../assets/fun/framed-picture.webp" alt="" width="28" height="28">Design, dedication and greeting</a></li>
+            <li><a href="#sections"><img src="../assets/fun/books.webp" alt="" width="28" height="28">Choose sections</a></li>
+            <li><a href="#table"><img src="../assets/fun/red-question-mark.webp" alt="" width="28" height="28">A question for the Shabbat table</a></li>
+            <li data-iv><a href="#interview"><img src="../assets/fun/microphone.webp" alt="" width="28" height="28">Family interview</a></li>
+            <li data-ext hidden><a href="#houses"><img src="../assets/fun/houses.webp" alt="" width="28" height="28">Manage the families</a></li>
+            <li><a href="#change"><img src="../assets/fun/memo.webp" alt="" width="28" height="28">Change something in the newsletter</a></li>
+            <li><a href="#archive"><img src="../assets/fun/newspaper.webp" alt="" width="28" height="28">Past issues</a></li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+
+    <div class="home-card" id="loading" role="status"><p>Loading your family page...</p></div>
+
+    <div class="home-card" id="missing" hidden>
+      <h2>We couldn't find your family page</h2>
+      <p>To get in, open the private link you got at the end of signing up. If you haven't signed up yet, you can design your family newsletter now.</p>
+      <div class="home-actions"><a class="btn btn-primary" href="./">Design your family newsletter</a></div>
+    </div>
+
+    <div id="app" hidden>
+
+      <!-- בית העלון (20.12): שם העלון, הפרשה, ברכה, וכפתור אחד גדול -->
+      <section class="view" id="vHome" aria-labelledby="homeTitle">
+        <div class="hm-hero">
+          <div class="hm-top">
+            <img id="famLogo" alt="" hidden>
+            <div class="hm-id">
+              <p class="hm-leaflet" id="hmLeaflet"></p>
+              <p class="hm-par" id="hmPar"></p>
+            </div>
+          </div>
+          <h1 class="hm-title" id="homeTitle" tabindex="-1"></h1>
+          <p class="hm-lead" id="hmLead" hidden></p>
+          <a class="btn btn-primary btn-lg hm-cta" id="goMake" href="#make"></a>
+          <p class="hm-state" id="hmState"></p>
+          <!-- ריאיון למילוי עצמי (אברהם 23.12 בלילה): מחכים לתשובות, או שהן כבר הגיעו. home.js ivCard -->
+          <p class="hm-iv" id="hmIv" role="status" hidden><img src="../assets/fun/microphone.webp" alt="" width="36" height="36"><span id="hmIvText"></span> <a class="btn btn-outline btn-sm" href="#interview" id="hmIvGo"></a></p>
+          <!-- אירוע משפחתי של השבוע (25.12): בר מצווה, חתונה, לידה... הנוסחים ב-qbank.js (ui.ev), המסך ב-fill.js (eventStep) -->
+          <p class="hm-iv hm-ev" id="hmEvent" hidden><img src="../assets/fun/party-popper.webp" alt="" width="36" height="36"><span id="hmEventText"></span> <a class="btn btn-outline btn-sm" href="#event" id="hmEventGo"></a></p>
+          <a class="btn btn-outline hm-latest" id="hmLatest" target="_blank" rel="noopener" hidden></a>
+          <img class="hm-art" src="../assets/fun/newspaper.webp" alt="" width="192" height="192">
+        </div>
+        <!-- תזכורת למשפחות, משפחה אחרי משפחה (אברהם 27.12). נבנה ב-home.js (houses: drawRemind), הנוסחים ב-config.js
+             (ui.inv.rm*, remindText) -->
+        <section class="home-card rm-card" id="hmRemind" aria-labelledby="rmTitle" data-ext hidden></section>
+        <!-- עלון משותף: הזמנת המשפחות. 27.12 (אברהם: "להפוך את הסדר למעלה שיהיה את האפשרות שלי לבוא לשבוע הזה ומתחת
+             לזה שיהיה את האפשרות לצרף או להזין את המשפחות"): מתחת לכפתור של השבוע ולתזכורות, ולא לפניהם.
+             הנוסחים ב-config.js (ui.inv), הקוד ב-home.js (houses) -->
+        <section class="home-card inv-card" id="hmInvite" aria-labelledby="invTitle" data-ext hidden>
+          <div class="inv-head">
+            <img src="../assets/fun/houses.webp" alt="" width="72" height="72">
+            <div>
+              <h2 id="invTitle"></h2>
+              <p class="inv-lead" id="invLead"></p>
+            </div>
+          </div>
+          <ol class="inv-steps" id="invSteps"></ol>
+          <div class="inv-field">
+            <label for="invName" id="invLabel"></label>
+            <div class="invite-row">
+              <input id="invName" type="text" maxlength="40" autocomplete="off" aria-describedby="invErr">
+              <button class="btn btn-primary" type="button" id="invAdd"></button>
+            </div>
+            <p class="field-error" id="invErr" hidden></p>
+          </div>
+          <p class="inv-status" id="invStatus" role="status" aria-live="polite"></p>
+          <details class="inv-more" id="invMore" hidden>
+            <summary id="invMoreSum"></summary>
+            <ul class="invite-list" id="invList"></ul>
+          </details>
+          <p class="inv-foot"><span id="invWarn"></span> <a class="btn-text" href="#houses" id="invManage"></a></p>
+        </section>
+        <!-- השאלה המשותפת של השבוע בעלון משותף (אברהם 23.12). המארגנים בוחרים אותה כאן; משפחה מוזמנת רואה אותה ועונה אם בא לה.
+             הנוסחים ב-config.js (ui.shared), הקוד ב-home.js (sharedCard, sharedHouse) -->
+        <section class="home-card sq-card" id="hmShared" aria-labelledby="sqTitle" hidden>
+          <div class="sq-head">
+            <img src="../assets/fun/red-question-mark.webp" alt="" width="56" height="56">
+            <div>
+              <h2 id="sqTitle"></h2>
+              <p class="sq-q" id="sqNow"></p>
+            </div>
+          </div>
+          <p class="sq-lead" id="sqLead"></p>
+          <p class="st-optional" id="sqFree"></p>
+          <div class="sq-org" id="sqOrg" hidden>
+            <p class="fam-help" id="sqAuto" hidden></p>
+            <div class="field">
+              <label for="sqSel" id="sqSelLabel"></label>
+              <select id="sqSel" aria-describedby="sqStatus"></select>
+            </div>
+            <div class="field" id="sqOwnBox" hidden>
+              <label for="sqOwn" id="sqOwnLabel"></label>
+              <textarea id="sqOwn" rows="2" maxlength="200" aria-describedby="sqOwnHelp sqErr"></textarea>
+              <p class="fam-help" id="sqOwnHelp"></p>
+              <div class="home-actions"><button class="btn btn-primary" type="button" id="sqSave"></button></div>
+            </div>
+            <p class="field-error" id="sqErr" role="alert" hidden></p>
+            <p class="inv-status" id="sqStatus" role="status" aria-live="polite"></p>
+          </div>
+          <div class="home-actions" id="sqHouse" hidden><a class="btn btn-navy" href="#shared" id="sqGo"></a></div>
+        </section>
+        <ul class="hm-tiles" id="hmTiles">
+          <li><a class="hm-tile" href="#archive"><img src="../assets/fun/newspaper.webp" alt="" width="56" height="56"><span class="hm-tile-t"><span class="hm-tile-name">Past issues</span><span class="hm-tile-text" id="tArchive"></span></span></a></li>
+          <li data-ext hidden><a class="hm-tile" href="#houses"><img src="../assets/fun/houses.webp" alt="" width="56" height="56"><span class="hm-tile-t"><span class="hm-tile-name">Manage the families</span><span class="hm-tile-text" id="tHouses"></span></span></a></li>
+          <li><a class="hm-tile" href="#change"><img src="../assets/fun/memo.webp" alt="" width="56" height="56"><span class="hm-tile-t"><span class="hm-tile-name">Change something in the newsletter</span><span class="hm-tile-text">Write it in your own words, and we'll fix it</span></span></a></li>
+          <li><a class="hm-tile" href="#settings"><img src="../assets/fun/gear.webp" alt="" width="56" height="56"><span class="hm-tile-t"><span class="hm-tile-name">Newsletter settings</span><span class="hm-tile-text">Newsletter and photo design, sections, a question for the Shabbat table, and sounds</span></span></a></li>
+        </ul>
+        <!-- משפחה מוזמנת יכולה להשאיר מייל כבר כאן, גם בלי לשלוח תכנים (אברהם 23.12: "וזה לא חובה") -->
+        <section class="home-card house-mail hm-mail" id="hmMail" aria-labelledby="hmMailTitle" hidden>
+          <h2 id="hmMailTitle"></h2>
+          <div class="field">
+            <label for="hmEmail">Email address <span class="opt">(optional)</span></label>
+            <input id="hmEmail" type="email" autocomplete="email" dir="ltr" aria-describedby="hmEmailHelp hmEmailErr">
+            <p class="fam-help" id="hmEmailHelp"></p>
+            <p class="field-error" id="hmEmailErr" hidden></p>
+          </div>
+          <label class="fam-check" for="hmConsent"><input id="hmConsent" type="checkbox" aria-describedby="hmConsentErr"> <span><span id="hmConsentText"></span></span></label>
+          <p class="field-error" id="hmConsentErr" hidden></p>
+          <div class="home-actions"><button class="btn btn-navy" type="button" id="hmMailSave"></button></div>
+          <p class="inv-status" id="hmMailStatus" role="status" aria-live="polite"></p>
+        </section>
+        <!-- רעיון קטן להורים, אחר בכל שבוע (21.12, חוות הדעת של GPT); הרעיונות ב-config.js: PARENT_IDEAS -->
+        <div class="hm-idea" id="hmIdea" hidden>
+          <img src="../assets/fun/light-bulb.webp" alt="" width="40" height="40">
+          <p><strong>An idea for this Shabbat:</strong> <span id="hmIdeaText"></span></p>
+        </div>
+        <p class="hm-secret" id="hmSecret" hidden>🔒 The link to your family page is like a password: whoever has it can get in here. Keep it to yourselves, and don't pass it on.</p>
+      </section>
+
+      <!-- התכנים של השבוע: בחירה, שאלות, סיכום ושליחה (js/fill.js, 20.12) -->
+      <section class="home-card view" id="p-content" aria-labelledby="cTitle" hidden>
+        <div class="vw-back"><a class="btn-text" href="#">Back to the newsletter home</a></div>
+        <h2 class="visually-hidden" id="cTitle" tabindex="-1">Your content for this week's newsletter</h2>
+        <div class="home-sent" id="cSent" role="status" hidden></div>
+        <div class="home-sent" id="cDraft" role="status" hidden>We saved what you started filling in, and it hasn't been sent yet. The draft is saved only on this device: it won't show up on another device. <button type="button" class="btn-text" id="cDraftDrop">Delete the draft</button></div>
+
+        <div class="cw" id="cWork">
+          <div class="cw-main">
+            <div class="cw-flow" id="fJourney" hidden></div>
+            <div class="cw-flow" id="fChoose" hidden></div>
+            <div class="cw-flow" id="cHub" hidden></div>
+            <div class="cw-flow" id="fGuided" hidden></div>
+            <div class="cw-flow" id="fWeekly" hidden></div>
+            <div class="cw-flow" id="fInterview" hidden></div>
+            <div class="cw-flow" id="fFree" hidden>
+              <div class="st-top"><button type="button" class="btn-text" id="freeBack">Back</button></div>
+              <h3 class="st-q">Free writing and photos</h3>
+              <div class="fields" style="margin-top:10px">
+                <div class="field">
+                  <label for="cText">The text you'd like in the newsletter</label>
+                  <textarea id="cText" rows="6" placeholder="Write here, freely. We'll arrange it nicely in the newsletter."></textarea>
+                </div>
+              </div>
+              <details class="fam-ideas" style="margin-top:14px">
+                <summary class="fs-h" style="cursor:pointer;margin-top:12px">Need an idea? Here are some things families send</summary>
+                <ul class="fam-ideas-list" id="ideasList"></ul>
+              </details>
+              <div class="home-drop">
+                <strong id="photoLimit"></strong>
+                <button type="button" class="ph-invite" id="pick"><img class="ph-invite-ic" src="../assets/fun/camera-with-flash.webp" alt="" width="96" height="96"><span class="ph-invite-t"><span class="ph-invite-name">Add photos from your gallery</span><span class="ph-invite-text">You can choose several photos at once</span></span><span class="ph-invite-flash" aria-hidden="true"></span></button>
+              </div>
+              <p class="fam-help" id="groupHelp" hidden>Several photos from the same event can share one caption: write it on the first photo, and on the ones after it tick "Same caption as the photo before it".</p>
+              <ul class="home-photos" id="photos"></ul>
+              <div class="fields" style="margin-top:14px">
+                <div class="field">
+                  <label for="cNotes">Notes for us <span class="opt">(optional)</span></label>
+                  <textarea id="cNotes" rows="2"></textarea>
+                </div>
+              </div>
+              <div class="st-nav"><button type="button" class="btn btn-primary" id="freeDone">Done</button></div>
+            </div>
+            <input type="file" id="file" accept="image/*" multiple hidden>
+          </div>
+          <aside class="cw-sheet" aria-label="This is how your section will look in the newsletter">
+            <p class="cw-sheet-h">This is how it will go into the newsletter</p>
+            <div class="cw-paper" id="sheet" aria-live="off"></div>
+            <p class="fam-help cw-meta" id="sheetMeta"></p>
+          </aside>
+        </div>
+        <p class="fam-help cw-where" id="contentWhere"></p>
+        <div class="house-mail" id="hMail" hidden>
+          <p class="house-mail-h" id="hMailTitle"></p>
+          <div class="field">
+            <label for="hEmail">Email address <span class="opt">(optional)</span></label>
+            <input id="hEmail" type="email" autocomplete="email" dir="ltr" aria-describedby="hEmailHelp hEmailErr">
+            <p class="fam-help" id="hEmailHelp"></p>
+            <p class="field-error" id="hEmailErr" hidden></p>
+          </div>
+          <label class="fam-check" for="hConsent"><input id="hConsent" type="checkbox" aria-describedby="hConsentErr"> <span><span id="hConsentText"></span></span></label>
+          <p class="field-error" id="hConsentErr" hidden></p>
+        </div>
+        <p class="form-error" id="cErr" role="alert" hidden></p>
+        <div class="home-ok" id="cOk" role="status" hidden></div>
+        <div class="cw-sendbar" id="cSendBar" hidden><button class="btn btn-primary btn-lg" type="button" id="cSend">Send to the newsletter</button></div>
+      </section>
+
+      <!-- הבתים במשפחה המורחבת: קישור לכל בית, ומה נכנס לעלון של השבוע -->
+      <section class="home-card view" id="p-houses" aria-labelledby="hTitle" hidden>
+        <div class="vw-back"><a class="btn-text" href="#">Back to the newsletter home</a></div>
+        <h2 tabindex="-1" id="hTitle">The families writing in the newsletter</h2>
+        <p class="fam-help">Each household in the family has its own link. Send them the link, and from there they answer two short questions and add a photo. Here you can see what each household sent this week, and choose what goes into the newsletter.</p>
+        <!-- ההדרכה למי שמזמין (אברהם 21.12), אותו נוסח כמו בסוף ההרשמה: C.inviteHow -->
+        <details class="invite-how invite-how-box" id="hHow">
+          <summary>How it works, and which link to send</summary>
+          <ol class="who-steps" id="hHowList"></ol>
+          <p class="invite-warn" id="hWarn"></p>
+        </details>
+        <ul class="hs-list" id="houses"></ul>
+        <p id="housesEmpty" class="fam-help" style="margin-top:12px" hidden>You haven't added any households yet. Write the name of the first household below, for example "Grandpa and Grandma" or "the Cohen family from Haifa".</p>
+        <div class="fields hs-add">
+          <div class="field">
+            <label for="houseName">Household name</label>
+            <input id="houseName" type="text" maxlength="40" aria-describedby="houseErr">
+            <p class="field-error" id="houseErr" hidden></p>
+          </div>
+        </div>
+        <div class="home-actions"><button type="button" class="btn btn-primary" id="houseAdd">Add the household and get a link</button></div>
+        <p class="fam-help" id="housesStatus" role="status" aria-live="polite"></p>
+      </section>
+
+      <!-- החלפת מדורים -->
+      <section class="home-card view" id="p-sections" aria-labelledby="sTitle" hidden>
+        <div class="vw-back"><a class="btn-text" href="#">Back to the newsletter home</a></div>
+        <h2 tabindex="-1" id="sTitle">Your newsletter's sections</h2>
+        <p class="fam-help">Here are the sections you chose. You can remove a section and choose another one instead (up to four sections), and then save. We'll make your newsletter again with the sections you chose.</p>
+        <div id="sectionsRoot" style="margin-top:16px"></div>
+        <p class="form-error" id="sErr" role="alert" hidden></p>
+        <div class="home-ok" id="sOk" role="status" hidden></div>
+        <div class="home-actions"><button class="btn btn-primary btn-lg" type="button" id="sSend">Save the sections we chose</button></div>
+      </section>
+
+      <!-- שינוי העיצוב -->
+      <section class="home-card view" id="p-design" aria-labelledby="desTitle" hidden>
+        <div class="vw-back"><a class="btn-text" href="#">Back to the newsletter home</a></div>
+        <h2 tabindex="-1" id="desTitle">Want to change the newsletter's design?</h2>
+        <p class="fam-help">Here is your newsletter's design. You can choose a different design, background, photo style, newsletter name style, logo and cut-out card, and at the bottom of the page also change the subtitle, the greeting and the dedication. After you save, we'll make your newsletter again.</p>
+
+        <h3 class="home-sub">The newsletter design</h3>
+        <div class="opt-grid opt-grid-2" id="dDesignGrid" role="radiogroup" aria-label="Choose a design"></div>
+
+        <div id="dBgBox">
+          <h3 class="home-sub">Background color</h3>
+          <div class="opt-grid opt-grid-3" id="dBgGrid" role="radiogroup" aria-label="Choose a background"></div>
+        </div>
+        <p class="fam-help" id="dBgFixed" hidden>This design has a fixed background, so there is no background to choose.</p>
+
+        <h3 class="home-sub">Photo style</h3>
+        <div class="opt-grid opt-grid-2" id="dPhotoGrid" role="radiogroup" aria-label="Choose a photo style"></div>
+
+        <div id="dTitleBox">
+          <h3 class="home-sub">Newsletter name style</h3>
+          <p class="fam-help">This is how the newsletter name will look at the top of the first page.</p>
+          <div class="opt-grid opt-grid-3" id="dTitleGrid" role="radiogroup" aria-label="Choose a style for the newsletter name"></div>
+          <p class="fam-help" id="dTitleStatus" role="status" aria-live="polite"></p>
+          <div class="home-actions"><button type="button" class="btn btn-outline" id="dTitleMore">Show us more titles</button></div>
+        </div>
+        <p class="fam-help" id="dTitlePlain" hidden>In the Scroll design the newsletter name is written on the scroll itself, so there is no name style to choose.</p>
+
+        <h3 class="home-sub">Your logo</h3>
+        <p class="fam-help">You can choose a new logo here, or upload one of your own. If you don't choose a new logo, your logo stays as it is.</p>
+        <div class="fields" style="margin:12px 0 16px">
+          <div class="field">
+            <label for="dLogoText">The words that will appear in the logo</label>
+            <input id="dLogoText" type="text" aria-describedby="dLogoTextErr">
+            <p class="field-error" id="dLogoTextErr" hidden></p>
+          </div>
+        </div>
+        <div class="logo-tabs" id="dLogoTabs" role="group" aria-label="Logo series"></div>
+        <div class="opt-grid opt-grid-3 logo-grid" id="dLogoGrid" role="radiogroup" aria-label="Choose a new logo"></div>
+        <p class="fam-help" id="dLogoStatus" role="status" aria-live="polite"></p>
+        <div class="home-actions" id="dLogoKeepBox" hidden><button type="button" class="btn btn-outline" id="dLogoKeep">Keep the logo we have now</button></div>
+        <div class="logo-actions">
+          <div class="logo-action" id="dLogoMoreBox" hidden>
+            <h3>None of them is right for you?</h3>
+            <p>With one tap you'll get three more logos, in a different style and different colors. You can tap as many times as you like.</p>
+            <button type="button" class="btn btn-outline" id="dLogoMore">Show us more logos</button>
+          </div>
+          <div class="logo-action">
+            <h3>Have a logo of your own?</h3>
+            <p>You can upload it, and it will be the one in the newsletter. A PNG file with a transparent background works best.</p>
+            <label class="btn btn-outline" for="dLogoFile">Upload your own logo</label>
+            <input class="visually-hidden" id="dLogoFile" type="file" accept="image/png,image/jpeg,image/webp">
+            <p class="field-error" id="dLogoFileErr" hidden></p>
+          </div>
+        </div>
+
+        <h3 class="home-sub">The cut-out card in the newsletter</h3>
+        <p class="fam-help">Every newsletter has a small cut-out card that invites the kids to do something together on Shabbat. Here you choose what it will say, or skip it.</p>
+        <div class="plan-grid" id="dCtaGrid" role="radiogroup" aria-label="Choose the cut-out card"></div>
+
+        <!-- 21.12 (חוות הדעת של GPT): כותרת משנה, פנייה והקדשה עברו מההרשמה לכאן -->
+        <h3 class="home-sub">Subtitle, greeting and dedication</h3>
+        <p class="fam-help">You can leave it as it is. What you change here will go into the next newsletter.</p>
+        <div class="fields fam-fields">
+          <div class="field field-wide">
+            <label for="dSub">Subtitle <span class="opt">(optional)</span></label>
+            <input id="dSub" type="text" maxlength="60" aria-describedby="dSubHelp">
+            <p class="fam-help" id="dSubHelp">A small line that appears under the newsletter name.</p>
+          </div>
+          <div class="field">
+            <label for="dSal">The greeting at the start of the Dvar Torah</label>
+            <input id="dSal" type="text" maxlength="30" list="dSalList" aria-describedby="dSalHelp">
+            <datalist id="dSalList"><option value="Dear family"><option value="Dear children"><option value="Our dear loved ones"><option value="Dear neighbors and friends"></datalist>
+            <p class="fam-help" id="dSalHelp">You can choose from the list or write your own.</p>
+          </div>
+          <div class="field field-wide">
+            <label for="dDed">Dedication <span class="opt">(optional)</span></label>
+            <input id="dDed" type="text" maxlength="80" aria-describedby="dDedHelp">
+            <p class="fam-help" id="dDedHelp">For example: "L'ilui nishmat..." or "In honor of...". It will appear in a small box in the newsletter.</p>
+          </div>
+        </div>
+
+        <p class="form-error" id="dErr" role="alert" hidden></p>
+        <div class="home-ok" id="dOk" role="status" hidden></div>
+        <div class="home-actions"><button class="btn btn-primary btn-lg" type="button" id="dSend">Save the changes</button></div>
+      </section>
+
+      <!-- הגיליונות הקודמים -->
+      <section class="home-card view" id="p-archive" aria-labelledby="aTitle" hidden>
+        <div class="vw-back"><a class="btn-text" href="#">Back to the newsletter home</a></div>
+        <h2 tabindex="-1" id="aTitle">Your past issues</h2>
+        <p class="fam-help">Every newsletter we made for you is saved here. You can open it, print it again or save it to your device.</p>
+        <p id="archiveEmpty" style="margin-top:12px" hidden>Your first newsletter is still being made. As soon as it's ready, it will show up here.</p>
+        <ul class="home-archive" id="archive"></ul>
+      </section>
+
+      <!-- בקשת שינוי במילים שלהם (אברהם 22.12): בינה מלאכותית מתקנת, והעלון המתוקן מחכה לאישור של אברהם -->
+      <section class="home-card view" id="p-change" aria-labelledby="chTitle" hidden>
+        <div class="vw-back"><a class="btn-text" href="#">Back to the newsletter home</a></div>
+        <h2 tabindex="-1" id="chTitle">Want to change something in the newsletter?</h2>
+        <p class="fam-help">Write in your own words what to change in this week's newsletter: a word in the text, a photo caption, a photo to take out, the newsletter name, a different section or a different design. We'll fix it, check that everything is right, and email you the corrected newsletter.</p>
+        <div class="field" style="margin-top:16px">
+          <label for="chText">What should we change in the newsletter?</label>
+          <textarea id="chText" rows="6" maxlength="1500" aria-describedby="chHelp chErr" placeholder="For example: in the caption of the second photo, write &quot;Grandma Rachel&quot; instead of &quot;Grandma Rivka&quot;."></textarea>
+          <p class="fam-help" id="chHelp">You can ask for several things in the same message. Whatever we can't change on our own, we'll check personally and get back to you.</p>
+        </div>
+        <p class="form-error" id="chErr" role="alert" hidden></p>
+        <div class="home-ok" id="chOk" role="status" hidden></div>
+        <div class="st-nav"><button type="button" class="btn btn-primary" id="chSend">Send the request</button></div>
+      </section>
+
+      <!-- ההגדרות: אותו תפריט כמו גלגל השיניים, במסך מלא -->
+      <section class="home-card view" id="vSettings" aria-labelledby="setTitle" hidden>
+        <div class="vw-back"><a class="btn-text" href="#">Back to the newsletter home</a></div>
+        <h2 tabindex="-1" id="setTitle">Newsletter settings</h2>
+        <ul class="set-list">
+          <li><a class="hm-tile" href="#design"><img src="../assets/fun/framed-picture.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">Design, dedication and greeting</span><span class="hm-tile-text">Design, background, photo style, newsletter name, logo, cut-out card, subtitle, greeting and dedication</span></span></a></li>
+          <li><a class="hm-tile" href="#sections"><img src="../assets/fun/books.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">Choose sections</span><span class="hm-tile-text">Which sections will be in your newsletter</span></span></a></li>
+          <li><a class="hm-tile" href="#table"><img src="../assets/fun/red-question-mark.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">A question for the Shabbat table</span><span class="hm-tile-text">This week's question, or one of your own</span></span></a></li>
+          <li data-iv><a class="hm-tile" href="#interview"><img src="../assets/fun/microphone.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">Family interview</span><span class="hm-tile-text">Grandpa Tells, Nice to Meet You, Truth or Tale</span></span></a></li>
+          <li data-iv><a class="hm-tile" href="#ivprint"><img src="../assets/fun/printer.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">Printable interview sheets</span><span class="hm-tile-text">Interview with paper and pen, then type it in</span></span></a></li>
+          <li data-ext hidden><a class="hm-tile" href="#houses"><img src="../assets/fun/houses.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">Manage the families</span><span class="hm-tile-text">A link for each household, and what goes into the newsletter</span></span></a></li>
+          <li><a class="hm-tile" href="#change"><img src="../assets/fun/memo.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">Change something in the newsletter</span><span class="hm-tile-text">Write in your own words what to change, and we'll fix it</span></span></a></li>
+          <li><a class="hm-tile" href="#archive"><img src="../assets/fun/newspaper.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">Past issues</span><span class="hm-tile-text">All the newsletters you've received</span></span></a></li>
+          <li><button class="hm-tile set-sound" type="button" id="soundRow" aria-pressed="true"><img id="soundRowIc" src="../assets/fun/speaker.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">Celebration sounds</span><span class="hm-tile-text" id="soundRowText">On: a short round of applause when you finish</span></span></button></li>
+        </ul>
+      </section>
+
+      <!-- דפי ריאיון להדפסה (אברהם 27.12: "שבהגדרות יהיה אופציה להדפסה של הראיונות") -->
+      <section class="home-card view" id="vIvPrint" aria-labelledby="ivpTitle" hidden>
+        <div class="vw-back"><a class="btn-text" href="#settings">Back to settings</a></div>
+        <h2 tabindex="-1" id="ivpTitle">Printable interview sheets</h2>
+        <p class="fam-help">Prefer to interview with paper and pen? Choose an interview and print the sheet. After the interview, go to "Family interview" and type in the answers.</p>
+        <ul class="ivp-list" id="ivpList"></ul>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer" style="margin-top:40px">
+  <div class="wrap footer-row"><p>Shabbat Achim - The Family Newsletter</p></div>
+</footer>
+
+<!-- דף הריאיון להדפסה: מתמלא רק כשלוחצים "הדפסת דף הריאיון" -->
+<div id="printSheet" class="print-sheet"></div>
+
+<script src="../js/config.js?v=65"></script>
+<script>window.FAMILY.parashotHe = Object.assign({}, window.FAMILY.parashot);</script>
+<script src="js/config.en.js?v=8589076"></script>
+<script src="js/invite-video.js?v=64"></script>
+<script src="../js/qbank.js?v=67"></script>
+<script src="js/qbank.en.js?v=8589076"></script>
+<script src="js/paths.en.js?v=8589076"></script>
+<script src="js/data.js?v=32"></script>
+<script src="js/placement.js?v=32"></script>
+<script src="js/sections.js?v=54"></script>
+<script src="js/logo_wow.js?v=32"></script>
+<script src="js/logo_photo.js?v=50"></script>
+<script src="js/logo.js?v=50"></script>
+<script src="js/title.js?v=52"></script>
+<script src="js/fun.js?v=59"></script>
+<script src="js/fill.js?v=67"></script>
+<script src="js/home.js?v=64"></script>
+</body>
+</html>

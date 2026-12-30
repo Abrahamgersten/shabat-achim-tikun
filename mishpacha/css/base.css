@@ -322,7 +322,7 @@ body.has-selbar { padding-bottom: 88px; }
 .form-intro { color: var(--ink-soft); }
 .fields { display: grid; gap: 14px; }
 @media (min-width: 640px) { .fields { grid-template-columns: 1fr 1fr; gap: 16px 18px; } .field-wide { grid-column: 1 / -1; } }
-.field { display: grid; gap: 6px; }
+.field { display: grid; gap: 6px; align-content: start; }   /* 30.12: a field next to a taller one keeps its height */
 .field label { font-weight: 700; color: var(--ink); }
 .req { color: var(--danger); }
 .opt { color: var(--ink-soft); font-weight: 400; font-size: .9rem; }

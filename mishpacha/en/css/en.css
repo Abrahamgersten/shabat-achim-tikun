@@ -1,0 +1,25 @@
+/* The English site (site/en/): the few spots in the shared CSS that are physical (left/right) or set to rtl.
+   Everything else in ../css/ uses logical properties and turns around by itself with dir="ltr". */
+
+/* the layout sketch: page 1 first, text left to right */
+.sk-pages { direction: ltr; }
+.sk-decor, .sk-cut, .sk-zone { direction: ltr; }
+
+/* the arrow of a dropdown sits at the end of the field */
+.field select { background-position: right 14px center; }
+
+/* the next card comes in from the end side */
+@keyframes st-in-next { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+
+/* the shine on the photo button runs with the reading direction */
+.ph-invite-flash { background: radial-gradient(circle at 40px 30%, rgba(255, 255, 255, 1) 0 5%, rgba(255, 255, 255, .6) 11%, rgba(255, 255, 255, 0) 30%); }
+@keyframes ph-sweep { 0% { opacity: 1; transform: translateX(-110%); } 100% { opacity: 1; transform: translateX(300%); } }
+
+/* the settings menu opens from its own corner */
+.gear-menu { transform-origin: top right; }
+
+/* the highlight under a word is drawn from where the word starts */
+.mark::after { transform-origin: left center; }
+
+/* the line under the preview starts with a lowercase word when it has no text ("no text, room for 9 photos") */
+#sheetMeta::first-letter { text-transform: uppercase; }

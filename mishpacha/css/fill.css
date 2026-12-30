@@ -252,7 +252,7 @@
 .hs-row.is-off .hs-text, .hs-row.is-off .hs-thumbs, .hs-row.is-off .hs-label { opacity: .6; }
 
 /* בטלפון: "הקודמת" ו"הבאה" ממלאות את השורה, כך שהכפתור הראשי תמיד באותו מקום */
-/* 29.12, Avraham: the words of "לשנות או להוסיף משהו" ran past its frame. They go to two lines inside it (base.css),
+/* 29.12, Avraham: the words of "לשנות או להוסיף משהו" ran past its frame. They go to two lines inside it (family.css),
    and the two buttons of one row keep one height */
 @media (max-width: 699px) { .st-nav { align-items: stretch; } .st-nav .btn { flex: 1 1 0; min-width: 0; padding-inline: 14px; } .st-nav .btn-primary { min-width: 0; } }
 

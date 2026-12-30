@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Unsubscribe from the mailing list - The Family Newsletter</title>
+<link rel="stylesheet" href="../css/base.css?v=34">
+<link rel="stylesheet" href="../css/family.css?v=29">
+<link rel="stylesheet" href="css/en.css?v=8589076">
+</head>
+<body>
+<main class="section"><div class="wrap">
+  <h1 class="section-title">Unsubscribe from the mailing list</h1>
+  <p class="section-lede" id="msg" role="status">Tap the button so we won't email you any more offers. Your newsletter and your family page stay the same.</p>
+  <button class="btn btn-primary" id="go" type="button">Remove me from the mailing list</button>
+</div></main>
+<script src="../js/config.js?v=65"></script>
+<script>window.FAMILY.parashotHe = Object.assign({}, window.FAMILY.parashot);</script>
+<script src="js/config.en.js?v=8589076"></script>
+<script src="js/paths.en.js?v=8589076"></script>
+<script>
+(function () {
+  var t = new URLSearchParams(location.search).get('f') || '', b = document.getElementById('go'), m = document.getElementById('msg');
+  if (!t) { m.textContent = 'This link isn\'t complete. You can reply to the email you got with the word "remove", and we\'ll remove you by hand.'; b.hidden = true; return; }
+  b.addEventListener('click', function () {
+    b.disabled = true;
+    var fd = new FormData(); fd.append('action', 'unsub'); fd.append('token', t);
+    fetch(window.FAMILY.ENDPOINT, { method: 'POST', body: fd }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.ok) throw 0;
+      m.textContent = 'We removed you from the mailing list. We won\'t email you any more offers.'; b.hidden = true;
+    }).catch(function () { b.disabled = false; m.textContent = 'Removing didn\'t work right now. Please try again in a moment, or reply to the email with the word "remove".'; });
+  });
+})();
+</script>
+</body>
+</html>

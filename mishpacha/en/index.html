@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Our Family Newsletter - Shabbat Achim</title>
+<meta name="description" content="Design a personal Shabbat newsletter for your family: choose a design, a logo and sections, and if you like, add your own photos and stories.">
+<meta name="theme-color" content="#142c56">
+<meta name="robots" content="noindex">
+<link rel="icon" href="https://abrahamgersten.github.io/shabat-achim-sections/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="https://abrahamgersten.github.io/shabat-achim-sections/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Bellefair&family=Bona+Nova:wght@700&family=David+Libre:wght@700&family=Gveret+Levin&family=Noto+Serif+Hebrew:wght@900&family=Fredoka:wght@700&family=Frank+Ruhl+Libre:wght@500;900&family=Heebo:wght@400;500;700;800&family=Karantina:wght@700&family=Playpen+Sans+Hebrew:wght@800&family=Rubik:wght@500;800&family=Rubik+Bubbles&family=Rubik+Wet+Paint&family=Secular+One&family=Suez+One&family=Varela+Round&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/base.css?v=34">
+<link rel="stylesheet" href="../css/family.css?v=67">
+<link rel="stylesheet" href="../css/wow.css?v=50">
+<link rel="stylesheet" href="../css/fill.css?v=67">
+<link rel="stylesheet" href="css/en.css?v=8589076">
+</head>
+<body class="fam">
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header class="site-header">
+  <div class="wrap header-row">
+    <a href="./" class="brand">
+      <img src="../assets/img/logo.webp" alt="Shabbat Achim" width="104" height="58">
+      <span class="brand-name">The Family Newsletter</span>
+    </a>
+    <a class="btn btn-outline btn-sm" id="homeLink" href="home.html" hidden>To our family page</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- פתיחה (16.12: "שולחן השבת" - css/wow.css, js/intro.js; הנוסחים שמשתנים ב-config.js: intro) -->
+  <section class="step" data-step="intro">
+
+    <div class="tbl-hero">
+      <div class="wrap wrap-wide tbl-hero-grid">
+        <div class="tbl-copy">
+          <h1 class="tbl-h1"><span class="kin"><span>A personal Shabbat newsletter,</span></span> <span class="kin kin-2"><span>just for <em class="mark">your family</em></span></span></h1>
+          <p class="tbl-sub">Choose a design, a logo and sections your kids love. Every week a new newsletter will be waiting for your Shabbat table, and if you like, with your family's photos and moments too.</p>
+          <p class="tbl-shared">You can also make a shared newsletter: for the whole extended family, your neighbors or your friends. Each household writes something small, and on Shabbat everyone reads one newsletter.</p>
+          <button class="btn btn-primary btn-lg tbl-cta" type="button" data-next data-cta="hero">Let's design our newsletter</button>
+        </div>
+        <div class="tbl-sheets" aria-hidden="true">
+          <img class="sheet sheet-3" src="assets/designs/g3-p1.webp?v=6" alt="" width="1287" height="910">
+          <img class="sheet sheet-2" src="assets/designs/g1-p1.webp?v=6" alt="" width="1287" height="910">
+          <img class="sheet sheet-1" src="assets/designs/g4-p1.webp?v=1" alt="" width="1287" height="910" fetchpriority="high">
+          <span class="tbl-glow"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- מה העלון נותן למשפחה (21.12, חוות הדעת של GPT: "הערך האמיתי... בלי להפוך את האתר לשיווקי או רועש") -->
+    <div class="wrap value3">
+      <h2 class="intro-h" data-rise>Not just another parsha sheet. Your family's own newsletter</h2>
+      <ul class="value3-list">
+        <li data-rise><img src="../assets/fun/house-with-garden.webp" alt="" width="44" height="44" loading="lazy"><div><h3>Something new to look forward to every Shabbat</h3><p>The kids know a new newsletter is waiting for them on Shabbat, with the family name, your logo and the sections they picked.</p></div></li>
+        <li data-rise><img src="../assets/fun/candle.webp" alt="" width="44" height="44" loading="lazy"><div><h3>A good conversation around the table</h3><p>A Dvar Torah, a story, riddles and discussion questions: quality content that gets parents and kids talking at the Shabbat meal.</p></div></li>
+        <li data-rise><img src="../assets/fun/camera-with-flash.webp" alt="" width="44" height="44" loading="lazy"><div><h3>Your week, inside the newsletter</h3><p>If you like, we'll add photos and moments from your week too. All your newsletters are saved on your family page, and over the year they become the story of your Shabbatot.</p></div></li>
+      </ul>
+    </div>
+
+    <!-- השם שלכם בראש העלון: מצויר באותו מחולל של שלב הכותרת (title.js) -->
+    <div class="wrap try" id="try">
+      <h2 class="intro-h" data-rise>Type your family name, and see it at the top of the newsletter</h2>
+      <div class="try-row" data-rise>
+        <label class="try-label" for="tryName">Your family name</label>
+        <input id="tryName" type="text" autocomplete="family-name" maxlength="18" inputmode="text">
+      </div>
+      <div class="try-strip" id="tryStrip" aria-live="polite" data-rise>
+        <p class="try-empty" id="tryEmpty">Your newsletter name will appear here, in three sample styles.</p>
+      </div>
+      <button class="btn btn-outline try-go" type="button" id="tryGo" hidden>Keep designing with this name</button>
+    </div>
+
+    <!-- ארבעת העיצובים: התמונות והשמות מ-config.js (designs) -->
+    <div class="designs-band">
+      <div class="wrap wrap-wide">
+        <div class="whole" id="whole">
+          <h2 class="intro-h" data-rise>This is what a whole newsletter looks like</h2>
+          <p class="intro-p" data-rise>Two pages, ready to print at home. Tap a page to see it full size.</p>
+          <div class="whole-pages" id="wholePages" data-rise></div>
+        </div>
+        <h2 class="intro-h" data-rise>Four designs, and you choose yours</h2>
+        <p class="intro-p" data-rise>These are sample newsletters we made, with content and photos like the ones families send. Later you'll choose one of them, and you can enlarge every sample.</p>
+        <ul class="sheet-rail" id="designRail" tabindex="0" aria-label="Samples of the four designs"></ul>
+        <p class="mid-cta" data-rise><button class="btn btn-primary btn-lg" type="button" data-next data-cta="designs">Let's design our newsletter</button></p>
+      </div>
+    </div>
+
+    <div class="wrap how3">
+      <h2 class="intro-h" data-rise>How does it work?</h2>
+      <ol class="how3-list">
+        <li data-rise><span class="how3-n" aria-hidden="true">1</span><div><h3>Design the newsletter</h3><p>Choose a name, a logo, a design and sections. It takes a few minutes.</p></div></li>
+        <li data-rise><span class="how3-n" aria-hidden="true">2</span><div><h3>If you like, send something of your own</h3><p>Photos and a few words about what happened at your house this week. It's optional: even without it you'll get a full newsletter from our sections.</p></div></li>
+        <li data-rise><span class="how3-n" aria-hidden="true">3</span><div><h3>Get a newsletter before Shabbat</h3><p>The newsletter arrives ready to print, and a digital copy is saved for you on your family page.</p></div></li>
+      </ol>
+    </div>
+
+    <!-- המדורים: שורה נעה של דוגמאות אמיתיות (data.js); הרשימה ב-config.js: intro.gallery. אברהם 16.12: במקום רשימת השמות -->
+    <div class="inside-band">
+      <div class="wrap inside">
+        <h2 class="intro-h" data-rise>What's inside the newsletter?</h2>
+        <p class="intro-p" data-rise>Sections we write every week. You choose up to <span id="maxSections">4</span> sections your kids love, and they're new every week.</p>
+      </div>
+      <div class="gal" id="gal" data-rise><ul class="gal-track" id="galTrack"></ul></div>
+      <button class="btn-text gal-pause" type="button" id="galPause" aria-pressed="false">Pause the sample animation</button>
+      <div class="wrap inside">
+        <div class="inside-solo">
+          <div class="note note-yours" data-rise>
+            <h3>And what happened at your house</h3>
+            <p>If you like, we'll put photos and stories from your week into the newsletter too. A few ideas:</p>
+            <ul class="note-list" id="ideaList"></ul>
+          </div>
+        </div>
+        <p class="mid-cta" data-rise><button class="btn btn-primary btn-lg" type="button" data-next data-cta="gallery">Let's design our newsletter</button></p>
+      </div>
+    </div>
+
+    <div class="wrap plans-intro">
+      <h2 class="intro-h" data-rise>The plans</h2>
+      <p class="intro-p" id="plansNote" data-rise hidden></p>
+      <ul class="price-list" id="priceList"></ul>
+      <p class="mid-cta" data-rise><button class="btn btn-primary btn-lg" type="button" data-next data-cta="plans">Let's design our newsletter</button></p>
+    </div>
+
+    <div class="wrap faq" id="faqWrap" hidden>
+      <h2 class="intro-h" data-rise>Questions people ask us</h2>
+      <div class="faq-list" id="faqList"></div>
+      <p class="mid-cta" data-rise><button class="btn btn-primary btn-lg" type="button" data-next data-cta="faq">Let's design our newsletter</button></p>
+    </div>
+
+    <div class="closing">
+      <div class="wrap closing-in" data-rise>
+        <h2 class="intro-h">Your family's newsletter is waiting for you to design it</h2>
+        <button class="btn btn-primary btn-lg" type="button" data-next data-cta="closing">Let's design our newsletter</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- פס התקדמות -->
+  <div class="wrap fam-progress" id="progress" hidden>
+    <p class="fam-progress-text" id="progressText" aria-live="polite"></p>
+    <div class="fam-progress-bar" aria-hidden="true"><i id="progressBar"></i></div>
+  </div>
+
+  <!-- 1. פרטים -->
+  <!-- למי העלון: שלב בפני עצמו (אברהם 20.12) -->
+  <section class="step section" data-step="who" hidden>
+    <div class="wrap">
+      <h2 class="section-title" tabindex="-1">Who is the newsletter for?</h2>
+      <p class="section-lede">It can be a newsletter just for your household, or one newsletter that several families write together. Choose what suits you.</p>
+      <div class="who-grid" id="trackGrid" role="radiogroup" aria-label="Who it's for"></div>
+      <div class="who-shared" id="whoShared" hidden>
+        <fieldset class="fam-track">
+          <legend class="fs-h">Who will write in the newsletter with you?</legend>
+          <div class="opt-grid opt-grid-2" id="groupGrid" role="radiogroup" aria-label="Who will write in the newsletter with you"></div>
+        </fieldset>
+        <div class="who-how">
+          <h3 class="fs-h" id="howTitle"></h3>
+          <ol class="who-steps" id="howList"></ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="step section" data-step="details" hidden>
+    <div class="wrap">
+      <h2 class="section-title" tabindex="-1">Nice to meet you! Who are you?</h2>
+      <p class="section-lede">A few basic details, so we know what to call the newsletter and where to send it. You can add a dedication, a subtitle and a special greeting later, on your family page.</p>
+      <div class="fields fam-fields">
+        <div class="field">
+          <label for="first">Your first name <span class="req" aria-hidden="true">*</span></label>
+          <input id="first" type="text" autocomplete="given-name" required aria-describedby="first_err">
+          <p class="field-error" id="first_err" hidden>Please write your first name.</p>
+        </div>
+        <div class="field">
+          <label for="last">Family name <span class="req" aria-hidden="true">*</span></label>
+          <input id="last" type="text" autocomplete="family-name" required aria-describedby="last_err">
+          <p class="field-error" id="last_err" hidden>Please write the family name.</p>
+        </div>
+        <div class="field">
+          <label for="phone">Phone number <span class="req" aria-hidden="true">*</span></label>
+          <input id="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" required aria-describedby="phone_err">
+          <p class="field-error" id="phone_err" hidden>Please write a full phone number, for example (718) 555-0123 or 050-123-4567.</p>
+        </div>
+        <div class="field">
+          <label for="email">Email address <span class="req" aria-hidden="true">*</span></label>
+          <input id="email" type="email" autocomplete="email" dir="ltr" required aria-describedby="email_hint email_err">
+          <p class="fam-help" id="email_hint">We'll send the newsletter to this email every week, along with your private link for adding your own content.</p>
+          <p class="field-error" id="email_err" hidden>Please write a full email address, for example name@gmail.com.</p>
+        </div>
+        <div class="field field-wide">
+          <label class="fam-check" for="marketing"><input id="marketing" type="checkbox" aria-describedby="marketing_err"> <span><span id="marketingText"></span> <span class="req" id="marketingReq" aria-hidden="true" hidden>*</span></span></label>
+          <p class="field-error" id="marketing_err" hidden>To continue, please agree to get emails from us. You can remove your address any time, with one click.</p>
+        </div>
+        <div class="field field-wide">
+          <label for="title">Newsletter name <span class="req" aria-hidden="true">*</span></label>
+          <input id="title" type="text" required aria-describedby="title_hint title_err">
+          <p class="fam-help" id="title_hint">This is the big name at the top of the newsletter. We suggested a name, and you can change it.</p>
+          <p class="field-error" id="title_err" hidden>Please write a name for the newsletter.</p>
+        </div>
+        <!-- 21.12 (חוות הדעת של GPT): כותרת משנה, פנייה והקדשה עברו לאזור האישי (גלגל השיניים). השדות נשארים מוסתרים,
+             כי האשף ממלא בהם את ברירות המחדל -->
+        <div class="field field-wide" hidden>
+          <label for="subtitle">Subtitle <span class="opt">(optional)</span></label>
+          <input id="subtitle" type="text" aria-describedby="subtitle_hint">
+          <p class="fam-help" id="subtitle_hint">A small line that appears under the newsletter name.</p>
+        </div>
+        <div class="field field-wide" id="zmanimField" hidden>
+          <fieldset class="fam-track fam-zmanim">
+            <legend class="fs-h">Shabbat times in the newsletter</legend>
+            <p class="fam-help">Do the families who write in the newsletter live in the same city? That tells us which Shabbat times to put in the newsletter.</p>
+            <div class="opt-grid" id="zmanimGrid" role="radiogroup" aria-label="Shabbat times in the newsletter"></div>
+          </fieldset>
+        </div>
+        <div class="field field-wide" id="citiesField" hidden>
+          <fieldset class="fam-track">
+            <legend class="fs-h">Which cities do the families live in? <span class="req" aria-hidden="true">*</span></legend>
+            <p class="fam-help">Choose up to four cities. If a city isn't on the list, you can type it in and add it.</p>
+            <div class="st-starters" id="citiesChips"></div>
+            <div class="invite-row">
+              <input id="cityAddName" type="text" placeholder="Another city" aria-label="Another city">
+              <button class="btn btn-outline" type="button" id="cityAdd">Add the city</button>
+            </div>
+            <p class="field-error" id="cities_err" hidden>Please choose at least two cities, and up to four.</p>
+          </fieldset>
+        </div>
+        <div class="field" id="cityField">
+          <label for="city" id="cityLabel">Your city (for the Shabbat times in the newsletter) <span class="req" aria-hidden="true">*</span></label>
+          <select id="city" required aria-describedby="city_err">
+            <option value="">Choose a city...</option>
+            <option value="Jerusalem">Jerusalem</option>
+            <option value="Beit Shemesh">Beit Shemesh</option>
+            <option value="Ra&#39;anana">Ra'anana</option>
+            <option value="Modi&#39;in">Modi'in</option>
+            <option value="Efrat">Efrat</option>
+            <option value="Tel Aviv">Tel Aviv</option>
+            <option value="Netanya">Netanya</option>
+            <option value="Haifa">Haifa</option>
+            <option value="Bnei Brak">Bnei Brak</option>
+            <option value="Brooklyn">Brooklyn</option>
+            <option value="Lakewood">Lakewood</option>
+            <option value="Monsey">Monsey</option>
+            <option value="Teaneck">Teaneck</option>
+            <option value="Five Towns">Five Towns</option>
+            <option value="Passaic">Passaic</option>
+            <option value="Baltimore">Baltimore</option>
+            <option value="Chicago">Chicago</option>
+            <option value="Cleveland">Cleveland</option>
+            <option value="Detroit">Detroit</option>
+            <option value="Los Angeles">Los Angeles</option>
+            <option value="Miami">Miami</option>
+            <option value="Toronto">Toronto</option>
+            <option value="Montreal">Montreal</option>
+            <option value="London">London</option>
+            <option value="Manchester">Manchester</option>
+            <option value="Gateshead">Gateshead</option>
+            <option value="Johannesburg">Johannesburg</option>
+            <option value="Melbourne">Melbourne</option>
+            <option value="Sydney">Sydney</option>
+            <option value="__other__">Other (type it in)</option>
+          </select>
+          <input id="cityCustom" type="text" placeholder="City name" aria-label="City name" style="margin-top:.5rem" hidden>
+          <p class="field-error" id="city_err" hidden>Please choose your city.</p>
+        </div>
+        <div class="field" hidden>
+          <label for="salutation">Greeting at the start of the Dvar Torah</label>
+          <select id="salutation">
+            <option value="Dear family">Dear family</option>
+            <option value="Dear neighbors and friends">Dear neighbors and friends</option>
+            <option value="Dear children">Dear children</option>
+            <option value="Our dear loved ones">Our dear loved ones</option>
+            <option value="__custom__">Write your own</option>
+          </select>
+          <input id="salutationCustom" type="text" placeholder="Your greeting" aria-label="Personal greeting" style="margin-top:.5rem" hidden>
+        </div>
+        <div class="field field-wide" hidden>
+          <label for="dedication">Dedication <span class="opt">(optional)</span></label>
+          <input id="dedication" type="text" aria-describedby="dedication_hint">
+          <p class="fam-help" id="dedication_hint">For example: "L'ilui nishmat..." or "In honor of...". It will appear in a small box in the newsletter.</p>
+        </div>
+        <div class="field field-wide">
+          <label for="logoText">The words that will appear in your logo <span class="req" aria-hidden="true">*</span></label>
+          <input id="logoText" type="text" required aria-describedby="logo_hint logo_err">
+          <p class="fam-help" id="logo_hint">You can write up to four words. In the next step we'll make you lots of logos from them to choose from, and you can also upload a logo of your own.</p>
+          <p class="field-error" id="logo_err" hidden></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. לוגו -->
+  <section class="step section" data-step="logo" hidden>
+    <div class="wrap">
+      <h2 class="section-title" tabindex="-1">We designed logos for you. Which one is most you?</h2>
+      <p class="section-lede">The logo you choose will appear in your newsletter. It has a transparent background, so it fits any design. Want different words in the logo? Go back one step and change them.</p>
+      <div class="logo-tabs" id="logoTabs" role="group" aria-label="Logo series"></div>
+      <div class="opt-grid opt-grid-3 logo-grid" id="logoGrid" role="radiogroup" aria-label="Choose a logo"></div>
+      <p class="form-error" data-err hidden>Please choose a logo, or upload one of your own.</p>
+      <p class="fam-help" id="logoStatus" role="status" aria-live="polite"></p>
+      <div class="logo-actions">
+        <div class="logo-action" id="logoMoreBox" hidden>
+          <h3>None of them is right for you?</h3>
+          <p>With one tap you'll get three more logos, in a different style and different colors. You can tap as many times as you like.</p>
+          <button type="button" class="btn btn-outline" id="logoMore">Show us more logos</button>
+        </div>
+        <div class="logo-action">
+          <h3>Already have a logo of your own?</h3>
+          <p>You can upload it, and it will be the one in the newsletter. A PNG file with a transparent background works best.</p>
+          <label class="btn btn-outline" for="logoFile">Upload your own logo</label>
+          <input class="visually-hidden" id="logoFile" type="file" accept="image/png,image/jpeg,image/webp">
+          <p class="field-error" id="logoFileErr" hidden></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. עיצוב -->
+  <section class="step section" data-step="design" hidden>
+    <div class="wrap wrap-wide">
+      <h2 class="section-title" tabindex="-1">Which design would you like for your newsletter?</h2>
+      <p class="section-lede">We have four designs. Tap a picture to see it full size, and choose the design you like best.</p>
+      <div class="opt-grid opt-grid-2" id="designGrid" role="radiogroup" aria-label="Choose a design"></div>
+      <p class="form-error" data-err hidden>Please choose one of the designs.</p>
+    </div>
+  </section>
+
+  <!-- 4. רקע (רק בשלושת העיצובים שאפשר לבחור להם רקע) -->
+  <section class="step section" data-step="bg" hidden>
+    <div class="wrap">
+      <h2 class="section-title" tabindex="-1">Which background would you like for the newsletter?</h2>
+      <p class="section-lede">In the design you chose, you can pick the background color. Here are our six backgrounds.</p>
+      <div class="opt-grid opt-grid-3" id="bgGrid" role="radiogroup" aria-label="Choose a background"></div>
+      <p class="form-error" data-err hidden>Please choose one of the backgrounds.</p>
+    </div>
+  </section>
+
+  <!-- 4ב. עיצוב התמונות (אברהם 25.12) -->
+  <section class="step section" data-step="pstyle" hidden>
+    <div class="wrap wrap-wide">
+      <h2 class="section-title" tabindex="-1">How would you like your photos to look in the newsletter?</h2>
+      <p class="section-lede">This is how we'll style the photos you send. You can change it later, on your family page.</p>
+      <div class="opt-grid opt-grid-2" id="photoStyleGrid" role="radiogroup" aria-label="Choose a photo style"></div>
+      <p class="form-error" data-err hidden>Please choose a photo style.</p>
+    </div>
+  </section>
+
+  <!-- 2ב. עיצוב הכותרת -->
+  <section class="step section" data-step="title" hidden>
+    <div class="wrap">
+      <h2 class="section-title" tabindex="-1">We designed your newsletter name three ways. Which one do you choose?</h2>
+      <p class="section-lede">This is how the newsletter name will look at the top of the first page. In the newsletter itself it will be as big as the space allows, and a long name will be written on two lines. Want a different name? Go back to the details step and change it.</p>
+      <div class="opt-grid opt-grid-3" id="titleGrid" role="radiogroup" aria-label="Choose a title style"></div>
+      <p class="form-error" data-err hidden>Please choose a style for the newsletter title.</p>
+      <p class="fam-help" id="titleStatus" role="status" aria-live="polite"></p>
+      <div class="logo-actions">
+        <div class="logo-action">
+          <h3>None of them is right for you?</h3>
+          <p>With one tap you'll get three more titles, in a different style and different colors. You can tap as many times as you like.</p>
+          <button type="button" class="btn btn-outline" id="titleMore">Show us more titles</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. מדורים -->
+  <section class="step section" data-step="sections" hidden>
+    <div class="wrap wrap-wide">
+      <h2 class="section-title" tabindex="-1">Choose the newsletter's sections</h2>
+      <p class="section-lede">These are the sections we write and update every week. Choose up to four sections your family will love. Tap a picture to enlarge the sample. It's not final: you can always swap sections later, on your family page.</p>
+      <div id="sectionsRoot"></div>
+      <div class="fam-ideas">
+        <h3 class="fs-h">Want to add something of your own? It's optional</h3>
+        <p class="fs-hint">The newsletter is full even if you send nothing: the sections you chose come from us every week. If you like, you can send us your own photos and text, and we'll put them into the newsletter. Here are a few ideas:</p>
+        <ul class="fam-ideas-list" id="ideasList"></ul>
+      </div>
+      <p class="form-error" data-err hidden>Please choose at least one section for the newsletter. You can choose up to four.</p>
+    </div>
+  </section>
+
+  <!-- 6. מסלול -->
+  <section class="step section" data-step="plan" hidden>
+    <div class="wrap">
+      <h2 class="section-title" tabindex="-1">Which plan suits you?</h2>
+      <p class="section-lede">You can start with one newsletter to try it, or get a new newsletter every week.</p>
+      <div class="plan-grid" id="planGrid" role="radiogroup" aria-label="Choose a plan"></div>
+      <p class="form-error" data-err hidden>Please choose one of the plans.</p>
+    </div>
+  </section>
+
+  <section class="step section" data-step="cta" hidden>
+    <div class="wrap">
+      <h2 class="section-title" tabindex="-1">How will the newsletter get the family doing something together?</h2>
+      <p class="section-lede">Every newsletter has a small cut-out card that invites the kids to do something together on Shabbat. Choose what it will say, or skip it.</p>
+      <div class="plan-grid" id="ctaGrid" role="radiogroup" aria-label="Choose the call to action"></div>
+      <p class="form-error" data-err hidden>Please choose one of the options.</p>
+    </div>
+  </section>
+
+  <!-- 7. סיכום ושליחה -->
+  <section class="step section" data-step="summary" hidden>
+    <div class="wrap">
+      <h2 class="section-title" tabindex="-1">One moment before you send: this is the newsletter you designed</h2>
+      <p class="section-lede">Go over the details. If something isn't right, you can go back and change it.</p>
+      <dl class="fam-summary" id="summary"></dl>
+      <div class="field fam-note">
+        <label for="note" id="noteLabel">Want to tell us something about the newsletter? <span class="opt">(optional)</span></label>
+        <textarea id="note" rows="3" aria-describedby="noteHelp"></textarea>
+        <p class="fam-help" id="noteHelp"></p>
+      </div>
+      <div class="fam-pay" id="payNote"></div>
+      <p class="form-error" id="sendErr" role="alert" hidden></p>
+    </div>
+  </section>
+
+  <!-- סיום -->
+  <section class="step section" data-step="done" hidden>
+    <div class="wrap">
+      <div class="send-success fam-done">
+        <p class="success-title" id="doneTitle" tabindex="-1">You've finished filling in the newsletter details!</p>
+        <!-- מתי ואיפה מקבלים את העלון, ושתמיד אפשר לחזור ולתקן (אברהם 21.12) -->
+        <div class="done-when">
+          <p id="doneText"></p>
+          <p id="doneWeekly" hidden></p>
+          <p id="doneEdit"></p>
+        </div>
+        <!-- עלון משותף: קודם מזמינים את המשפחות, ורק אחר כך שואלים על החלק שלכם (אברהם 20.12) -->
+        <div class="done-invite" id="doneInvite" hidden>
+          <h3 id="inviteDoneTitle">Now invite the families</h3>
+          <p id="inviteDoneLead">Every family you'd like to write in the newsletter needs its own link. We wrote a WhatsApp message for you that explains everything to them.</p>
+          <div class="field">
+            <label for="inviteName">Who are you inviting?</label>
+            <div class="invite-row">
+              <input id="inviteName" type="text" maxlength="40" aria-describedby="inviteErr">
+              <button class="btn btn-navy" type="button" id="inviteAdd">Make a link</button>
+            </div>
+            <p class="field-error" id="inviteErr" hidden></p>
+          </div>
+          <ul class="invite-list" id="inviteList"></ul>
+          <p class="fam-help" id="inviteStatus" role="status" aria-live="polite"></p>
+          <div class="invite-how">
+            <p class="invite-how-title" id="inviteHowTitle"></p>
+            <ol class="who-steps" id="inviteHowList"></ol>
+            <p class="invite-warn" id="inviteWarn"></p>
+          </div>
+          <div class="done-ask-btns">
+            <button class="btn btn-primary" type="button" id="inviteDone" hidden>We're done inviting</button>
+            <button class="btn btn-text" type="button" id="inviteLater">We'll invite the families later</button>
+          </div>
+          <p class="fam-help">You can add families later too, on your family page, under "Manage the families".</p>
+        </div>
+        <div class="success-link">
+          <p><strong>Save the link to your family page.</strong> With it you can send us photos and content whenever you like, swap sections, edit the newsletter and find all the newsletters you've received.</p>
+          <p class="link-secret">🔒 This link is like a password: whoever has it can get into your family page. Keep it to yourselves and don't pass it on.</p>
+          <div class="link-row">
+            <input id="personalLink" type="text" readonly dir="ltr" aria-label="The link to your family page">
+            <button class="btn btn-navy" type="button" id="copyLink">Copy the link</button>
+            <a class="btn btn-outline" id="waLink" target="_blank" rel="noopener">Send the link to myself on WhatsApp</a>
+          </div>
+        </div>
+        <div class="done-ask" id="doneAsk">
+          <h3 id="askHead">Want to add something of your own to the newsletter? It's optional</h3>
+          <p id="askText">Your newsletter comes out full even without it, with the sections you chose. If you like, you can send us photos and a few words about what happened at your house this week right now, and they'll go into your first newsletter. It takes a minute or two.</p>
+          <div class="done-ask-btns">
+            <a class="btn btn-primary btn-lg" id="contentNow">Yes, let's add our own content now</a>
+            <button class="btn btn-outline" type="button" id="contentLater">No need, the newsletter is fine as it is</button>
+          </div>
+          <p class="fam-help" id="contentLaterNote" tabindex="-1" hidden>Great. We'll make your newsletter with the sections you chose. If you ever want to add something of your own, you can do it on your family page.</p>
+        </div>
+        <a class="btn btn-outline" id="goHome">Go to our family page</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="fam-nav" id="nav" hidden>
+  <div class="wrap fam-nav-row">
+    <button class="btn btn-outline" type="button" id="back">Back</button>
+    <button class="btn btn-primary btn-lg" type="button" id="next">Continue</button>
+  </div>
+</div>
+
+<dialog class="ask-dialog" id="askDlg" aria-labelledby="askDoneTitle">
+  <div class="ask-done">
+    <h2 id="askDoneTitle">You've finished filling in the newsletter details!</h2>
+    <p id="askDoneText"></p>
+    <p id="askDoneEdit"></p>
+  </div>
+  <h3 id="askTitle">Would you like your own photos and stories in the newsletter too?</h3>
+  <p>That's what makes it your family's newsletter. You can send just photos, just a few words, or both, and it takes a minute or two. Whatever you don't get to now, you can add later.</p>
+  <p class="fam-help">It's optional: even without it, your newsletter comes out full, with the sections you chose.</p>
+  <div class="done-ask-btns">
+    <a class="btn btn-primary btn-lg" id="askNow">Yes, we'll send photos and a few words now</a>
+    <button class="btn btn-outline" type="button" id="askLater">Not now, the newsletter is fine as it is</button>
+  </div>
+</dialog>
+
+<dialog class="lightbox" id="lightbox" aria-labelledby="lbTitle">
+  <div class="lb-inner">
+    <div class="lb-head">
+      <p class="lb-title" id="lbTitle"></p>
+      <button class="lb-close" type="button" id="lbClose" aria-label="Close">×</button>
+    </div>
+    <div class="lb-stage fam-lb-stage" id="lbStage"></div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="../js/config.js?v=65"></script>
+<script>window.FAMILY.parashotHe = Object.assign({}, window.FAMILY.parashot);</script>
+<script src="js/config.en.js?v=8589076"></script>
+<script src="js/paths.en.js?v=8589076"></script>
+<script src="js/invite-video.js?v=64"></script>
+<script src="js/data.js?v=32"></script>
+<script src="js/placement.js?v=32"></script>
+<script src="js/sections.js?v=54"></script>
+<script src="js/logo_wow.js?v=32"></script>
+<script src="js/logo_photo.js?v=50"></script>
+<script src="js/logo.js?v=50"></script>
+<script src="js/title.js?v=52"></script>
+<script src="js/wizard.js?v=64"></script>
+<script src="js/intro.js?v=64"></script>
+</body>
+</html>
