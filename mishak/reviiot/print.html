@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
-<title>רביעיות משפחתי - להדפסה</title>
+<title>רביעיות - להדפסה</title>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="cards.css">
 <style>
@@ -20,14 +20,15 @@
   // window.ORDER = { family, sets: [{family?, title, photo?, items:[{name, src?}]}] } (from orders.py); ?demo shows a sample
   (async function () {
     const Q = window.QD, C = window.QCards;
-    const O = window.ORDER || { family: 'משפחת דוגמה', sets: Q.topics.slice(0, 9).map((t) => ({ title: t.title, items: t.items.map(([name, th, n]) => ({ name, src: C.pic(th, n) })) })) };
+    // window.ORDER = { family, back: {color, title, logo}, sets: [{title, items: [4 x {name, src, photo, note, initial}]}] } (from orders.py)
+    const O = window.ORDER || { family: 'משפחת דוגמה', back: { title: 'משפחת דוגמה' }, sets: Q.topics.slice(0, 9).map((t) => ({ title: t.title, items: t.items.map(([name, th, n]) => ({ name, src: C.pic(th, n) })) })) };
     const cards = [];
     O.sets.forEach((s, i) => { s.color = Q.colors[i % Q.colors.length]; [0, 1, 2, 3].forEach((k) => cards.push(C.card(s, k, i + 1))); });
-    // fronts then backs, page by page, for double sided printing
+    // fronts then backs, page by page, for double sided printing (every back is the same, so nothing is mirrored)
     for (let p = 0; p < cards.length; p += 9) {
       const front = C.el('div', 'sheet'), back = C.el('div', 'sheet');
       cards.slice(p, p + 9).forEach((c) => front.appendChild(c));
-      for (let k = 0; k < 9; k++) back.appendChild(C.back(O.family));
+      for (let k = 0; k < 9; k++) back.appendChild(C.back(O.back || { title: O.family }));
       document.body.append(front, back);
     }
     const r = C.el('div', 'sheet rules'); r.style.display = 'block';
