@@ -140,6 +140,15 @@
     return el;
   }
 
+  // a photo logo fills its whole square: it fills the circle. A drawn one is see-through at the corners
+  function fullBleed(img) {
+    try {
+      const c = document.createElement('canvas'); c.width = c.height = 20;
+      const x = c.getContext('2d'); x.drawImage(img, 0, 0, 20, 20);
+      return [[0, 0], [19, 0], [0, 19], [19, 19]].every(([a, b]) => x.getImageData(a, b, 1, 1).data[3] > 250);
+    } catch (e) { return false; }
+  }
+
   function back(opt) {
     const el = document.createElement('div');
     el.className = 'pg-card pg-back';
@@ -157,9 +166,13 @@
     }
     const box = document.createElement('div');
     box.className = 'pg-back-inner';
+    // Avraham 30.12: the logo's place is round (on a picture back the plate is round also without a logo)
     if (opt.logo) {
+      box.classList.add('is-round');
       const img = document.createElement('img');
-      img.src = opt.logo; img.alt = ''; img.className = 'pg-back-logo' + (opt.made ? ' is-made' : '');
+      img.alt = ''; img.className = 'pg-back-logo' + (opt.made ? ' is-made' : '');
+      img.addEventListener('load', () => { if (opt.made && fullBleed(img)) box.classList.add('is-full'); });
+      img.src = opt.logo;
       box.appendChild(img);
     }
     if (opt.title) {

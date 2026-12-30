@@ -251,7 +251,15 @@
         S.backTitle = e.target.value; save(); drawBack();
         clearTimeout(logoTimer); logoTimer = setTimeout(renderLogos, 450);
       });
-      C.backStyles.forEach((st) => {
+      let group = '';
+      const order = C.backGroups.map((g) => g.id);
+      C.backStyles.slice().sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group)).forEach((st) => {
+        if (st.group !== group) {
+          group = st.group;
+          const head = document.createElement('p'); head.className = 'style-group';
+          head.textContent = C.backGroups.find((g) => g.id === group).label;
+          $('styles').appendChild(head);
+        }
         const b = document.createElement('button'); b.type = 'button'; b.className = 'style-opt';
         b.setAttribute('role', 'radio'); b.dataset.st = st.id;
         const face = document.createElement('span'); face.className = 'style-face';

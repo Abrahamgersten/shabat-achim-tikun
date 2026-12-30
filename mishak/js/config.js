@@ -31,17 +31,31 @@ window.GAME_CONFIG = {
   ],
 
   logoWords: 'המשחק שלנו',     // the words in the logos until the family types their own
+  backGroups: [                        // הסדר כאן הוא הסדר בדף
+    { id: 'plain', label: 'חלק' },
+    { id: 'kids', label: 'לילדים' },
+    { id: 'art', label: 'ציורים ותמונות' }
+  ],
   backStyles: [
-    { id: 'color', label: 'צבע חלק' },
-    { id: 'mosaic', label: 'התמונות שלכם' },
-    { id: 'birds', label: 'ציפורים ותותים' },
-    { id: 'sunflowers', label: 'חמניות' },
-    { id: 'honeysuckle', label: 'פריחה אדומה' },
-    { id: 'pomegranate', label: 'רקמת רימונים' },
-    { id: 'tiles', label: 'אריחי קרמיקה' },
-    { id: 'space', label: 'ערפילית בחלל' },
-    { id: 'sun', label: 'קרני שמש' },
-    { id: 'confetti', label: 'קונפטי' }
+    { id: 'color', group: 'plain', label: 'צבע חלק' },
+    { id: 'balloons', group: 'kids', label: 'בלונים' },
+    { id: 'rainbow', group: 'kids', label: 'קשת ופרחים' },
+    { id: 'jungle', group: 'kids', label: 'חיות חמודות' },
+    { id: 'sea', group: 'kids', label: 'מתחת לים' },
+    { id: 'rockets', group: 'kids', label: 'חלל וחלליות' },
+    { id: 'cars', group: 'kids', label: 'כביש ומכוניות' },
+    { id: 'candy', group: 'kids', label: 'ממתקים' },
+    { id: 'toys', group: 'kids', label: 'צעצועים' },
+    { id: 'crayons', group: 'kids', label: 'ציורי צבעים' },
+    { id: 'mosaic', group: 'art', label: 'התמונות שלכם' },
+    { id: 'birds', group: 'art', label: 'ציפורים ותותים' },
+    { id: 'sunflowers', group: 'art', label: 'חמניות' },
+    { id: 'honeysuckle', group: 'art', label: 'פריחה אדומה' },
+    { id: 'pomegranate', group: 'art', label: 'רקמת רימונים' },
+    { id: 'tiles', group: 'art', label: 'אריחי קרמיקה' },
+    { id: 'space', group: 'art', label: 'ערפילית בחלל' },
+    { id: 'sun', group: 'art', label: 'קרני שמש' },
+    { id: 'confetti', group: 'art', label: 'קונפטי' }
   ],
   colors: [                            // צבעי גב הקלפים
     { id: 'navy', hex: '#1d3d75', label: 'כחול כהה' },

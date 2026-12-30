@@ -278,6 +278,7 @@ h1, h2, h3 { color: var(--navy); line-height: 1.15; margin: 0; }
 .style-opt { display: grid; justify-items: center; gap: 8px; padding: 10px 4px; background: none; border: 2px solid transparent; border-radius: 18px; font: 700 0.95rem var(--font); color: var(--navy); cursor: pointer; }
 .style-opt[aria-checked="true"] { border-color: var(--navy); background: #fff; }
 .style-face .pg-card { --u: 2.3px; display: grid; }
+.style-group { grid-column: 1 / -1; margin: 10px 0 0; font: 800 1.1rem var(--font); color: var(--navy); }
 @media (max-width: 640px) {
   .styles { grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .style-face .pg-card { --u: 1.9px; }
