@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/cards.css?v=2">
+<link rel="stylesheet" href="css/cards.css?v=3">
 <style>
   /* The PDF the family prints (the computer opens this page with window.ORDER and prints it: Tools/pairs_game/orders.py).
      Pages 1-4: cards and their backs, 5-6: question and mission cards and their backs, 7: how to play.
@@ -39,8 +39,8 @@
 </head>
 <body>
 <div id="pages"></div>
-<script src="js/config.js?v=1"></script>
-<script src="js/deck.js?v=2"></script>
+<script src="js/config.js?v=2"></script>
+<script src="js/deck.js?v=3"></script>
 <script>
 (function () {
   'use strict';
@@ -52,7 +52,7 @@
     window.ORDER = {
       pics: Array.from({ length: 29 }, (_, i) => ({ src: `themes/${t}/${String(i + 1).padStart(2, '0')}.webp`, kind: 'theme' }))
         .concat([{ src: 'themes/sym/q.webp', kind: 'sym' }, { src: 'themes/sym/x.webp', kind: 'sym' }]),
-      seed: 7, back: { color: '#1d3d75', title: 'משפחת לוי', logo: '' },
+      seed: 7, back: { color: '#1d3d75', title: 'משפחת לוי', logo: '', style: params.get('style') || 'color' },
       questions: C.questions.slice(0, C.pick), missions: C.missions.slice(0, C.pick), family: 'משפחת לוי'
     };
     const bar = document.createElement('div');
@@ -80,7 +80,8 @@
   };
   const place = (g, el) => { const s = document.createElement('div'); s.className = 'slot'; if (el) s.appendChild(el); g.appendChild(s); };
 
-  const backOpt = { color: O.back.color, logo: O.back.logo, title: O.back.title, sub: '?' };
+  const backOpt = { color: O.back.color, logo: O.back.logo, title: O.back.title, sub: '?', made: O.back.made, style: O.back.style,
+    tiles: O.pics.slice(0, 12).map((p) => p.src) };
   for (let start = 0; start < deck.length; start += 16) {
     const chunk = deck.slice(start, start + 16);
     const g1 = grid(page(), 'cards');

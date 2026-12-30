@@ -144,11 +144,22 @@
     const el = document.createElement('div');
     el.className = 'pg-card pg-back';
     el.style.setProperty('--back', opt.color);
+    // a picture back (site/backs/) or a mosaic of the deck's own pictures, with the logo on a cream plate
+    const art = (src, cls) => { const i = document.createElement('img'); i.src = src; i.alt = ''; i.className = cls; return i; };
+    if (opt.style === 'mosaic' && opt.tiles) {
+      el.classList.add('is-art');
+      const m = document.createElement('div'); m.className = 'pg-back-mosaic';
+      opt.tiles.slice(0, 12).forEach((t) => m.appendChild(art(t, '')));
+      el.appendChild(m);
+    } else if (opt.style && opt.style !== 'color' && /^[a-z]+$/.test(opt.style)) {
+      el.classList.add('is-art');
+      el.appendChild(art(`backs/${opt.style}.webp`, 'pg-back-art'));
+    }
     const box = document.createElement('div');
     box.className = 'pg-back-inner';
     if (opt.logo) {
       const img = document.createElement('img');
-      img.src = opt.logo; img.alt = ''; img.className = 'pg-back-logo';
+      img.src = opt.logo; img.alt = ''; img.className = 'pg-back-logo' + (opt.made ? ' is-made' : '');
       box.appendChild(img);
     }
     if (opt.title) {
@@ -163,7 +174,7 @@
       s.textContent = opt.sub;
       box.appendChild(s);
     }
-    el.appendChild(box);
+    if (box.children.length) el.appendChild(box);
     return el;
   }
 

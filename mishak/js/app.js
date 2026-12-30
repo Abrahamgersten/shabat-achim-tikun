@@ -11,7 +11,7 @@
 
   // ---------- state (small things in localStorage, photos in IndexedDB) ----------
   const S = Object.assign({
-    step: 0, theme: '', backTitle: '', color: C.colors[0].id, logo: '', seed: Math.floor(Math.random() * 1e9),
+    step: 0, theme: '', backTitle: '', color: C.colors[0].id, logo: '', style: 'color', logoPick: -1, seed: Math.floor(Math.random() * 1e9),
     qSel: C.questions.slice(0, C.pick), mSel: C.missions.slice(0, C.pick), qOwn: [], mOwn: [],
     famName: '', email: '', phone: '', started: false
   }, (() => { try { return JSON.parse(localStorage.getItem(LS) || '{}'); } catch (e) { return {}; } })());
@@ -46,7 +46,11 @@
     return out;
   }
   const colorHex = () => (C.colors.find((c) => c.id === S.color) || C.colors[0]).hex;
-  const backOpt = () => ({ color: colorHex(), logo: S.logo, title: S.backTitle.trim() || C.name, sub: '?' });
+  // a logo we made already carries the words, so the title is not written again under it
+  const made = () => !!S.logo && S.logoPick >= 0;
+  const backTitle = () => (made() ? '' : S.backTitle.trim() || C.name);
+  const tiles = () => pics().slice(0, 12).map((p) => p.src);
+  const backOpt = () => ({ color: colorHex(), logo: S.logo, made: made(), title: backTitle(), sub: '?', style: S.style, tiles: tiles() });
 
   // ---------- opening: the fan of cards and the "what is common" demo ----------
   function intro() {
@@ -243,12 +247,58 @@
       });
       $('swatches').setAttribute('role', 'radiogroup');
       $('backTitle').value = S.backTitle;
-      $('backTitle').addEventListener('input', (e) => { S.backTitle = e.target.value; save(); drawBack(); });
+      $('backTitle').addEventListener('input', (e) => {
+        S.backTitle = e.target.value; save(); drawBack();
+        clearTimeout(logoTimer); logoTimer = setTimeout(renderLogos, 450);
+      });
+      C.backStyles.forEach((st) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'style-opt';
+        b.setAttribute('role', 'radio'); b.dataset.st = st.id;
+        const face = document.createElement('span'); face.className = 'style-face';
+        const name = document.createElement('span'); name.textContent = st.label;
+        b.append(face, name);
+        b.addEventListener('click', () => { S.style = st.id; save(); renderBack(); });
+        $('styles').appendChild(b);
+      });
     }
     $('swatches').querySelectorAll('.swatch').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.c === S.color)));
     $('logoRemove').hidden = !S.logo;
-    $('logoLabel').textContent = S.logo ? 'החלפת הלוגו' : 'העלאת לוגו';
+    $('logoLabel').textContent = S.logo && !made() ? 'להחליף את הלוגו שהעליתם' : 'להעלות לוגו משלכם';
+    $('styles').querySelectorAll('.style-opt').forEach((b) => {
+      b.setAttribute('aria-checked', String(b.dataset.st === S.style));
+      const face = b.firstChild; face.innerHTML = '';
+      face.appendChild(D.back({ color: colorHex(), style: b.dataset.st, tiles: tiles() }));
+    });
     drawBack();
+    renderLogos();
+  }
+  // the same logo makers as the family newsletter (copied by Tools/pairs_game/backs_make.py), loaded on first use
+  let logoTimer = 0, logoLib = null, logoRun = 0;
+  const addScript = (src) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
+  const loadLogos = () => logoLib || (logoLib = addScript('js/logo_wow.js?v=1').then(() => addScript('js/logo_photo.js?v=1')).then(() => addScript('js/logo.js?v=1'))
+    .catch((e) => { logoLib = null; throw e; }));
+  function small(cnv) {
+    const c = document.createElement('canvas'); c.width = c.height = 520;
+    c.getContext('2d').drawImage(cnv, 0, 0, 520, 520);
+    return c.toDataURL('image/png');
+  }
+  function renderLogos() {
+    const run = ++logoRun, grid = $('logoGrid');
+    if (!grid.children.length) $('logoStatus').textContent = 'מעצבים לכם לוגואים...';
+    loadLogos().then(() => window.FamilyLogo.gallery(window.FamilyLogo.words(S.backTitle.trim() || C.logoWords).slice(0, 4))).then((items) => {
+      if (run !== logoRun) return;
+      $('logoStatus').textContent = '';
+      grid.innerHTML = '';
+      items.forEach((it, i) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'logo-opt';
+        b.setAttribute('aria-pressed', String(S.logoPick === i)); b.setAttribute('aria-label', 'לוגו: ' + it.name);
+        const im = document.createElement('img'); im.src = small(it.canvas); im.alt = '';
+        b.appendChild(im);
+        b.addEventListener('click', () => { S.logoPick = i; S.logo = im.src; save(); renderBack(); });
+        grid.appendChild(b);
+        if (S.logoPick === i && S.logo !== im.src) { S.logo = im.src; save(); drawBack(); }
+      });
+    }).catch((e) => { console.error(e); if (run === logoRun) $('logoStatus').textContent = 'הלוגואים לא נטענו. בדקו את החיבור ונסו שוב.'; });
   }
   function drawBack() {
     const box = $('backPreview'); box.innerHTML = '';
@@ -264,9 +314,9 @@
     const k = Math.min(1, 600 / Math.max(bmp.width, bmp.height));
     const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
     c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-    S.logo = c.toDataURL('image/png'); save(); renderBack();
+    S.logo = c.toDataURL('image/png'); S.logoPick = -1; save(); renderBack();
   });
-  $('logoRemove').addEventListener('click', () => { S.logo = ''; save(); renderBack(); });
+  $('logoRemove').addEventListener('click', () => { S.logo = ''; S.logoPick = -1; save(); renderBack(); });
 
   // 4. questions and missions
   function renderQM() {
@@ -328,7 +378,7 @@
     const deck = D.build(S.seed, (s) => P[s].kind === 'photo');
     const add = (el, i) => { el.style.setProperty('--i', i); box.appendChild(el); };
     if (view === 'front') deck.forEach((c, i) => add(D.front(c, P), i));
-    if (view === 'back') deck.forEach((c, i) => add(D.back(backOpt()), i));
+    if (view === 'back') { const o = backOpt(); deck.forEach((c, i) => add(D.back(o), i)); }
     if (view === 'qm') {
       fill(S.qSel, C.questions).map((t) => ['q', t]).concat(fill(S.mSel, C.missions).map((t) => ['x', t])).forEach(([k, t], i) => {
         const el = document.createElement('div'); el.className = 'pg-qm';
@@ -360,7 +410,7 @@
       const own = photos.filter((p) => !p.loading).slice(0, C.maxPhotos);
       const data = {
         family: fam, email, phone, theme: S.theme, seed: S.seed,
-        back: { color: colorHex(), title: S.backTitle.trim() || C.name },
+        back: { color: colorHex(), title: backTitle(), style: S.style, made: made() },
         questions: fill(S.qSel, C.questions), missions: fill(S.mSel, C.missions),
         pics: P.map((p) => (p.kind === 'photo' ? { kind: 'photo', i: own.findIndex((x) => x.id === p.id) } : p.kind === 'theme' ? { kind: 'theme', theme: S.theme, n: p.n } : { kind: 'sym', id: p.id })),
         price: C.price, ua: navigator.userAgent.slice(0, 160)

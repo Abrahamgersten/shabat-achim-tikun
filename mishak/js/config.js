@@ -30,6 +30,19 @@ window.GAME_CONFIG = {
     { id: 'preview', label: 'תצוגה והזמנה' }
   ],
 
+  logoWords: 'המשחק שלנו',     // the words in the logos until the family types their own
+  backStyles: [
+    { id: 'color', label: 'צבע חלק' },
+    { id: 'mosaic', label: 'התמונות שלכם' },
+    { id: 'birds', label: 'ציפורים ותותים' },
+    { id: 'sunflowers', label: 'חמניות' },
+    { id: 'honeysuckle', label: 'פריחה אדומה' },
+    { id: 'pomegranate', label: 'רקמת רימונים' },
+    { id: 'tiles', label: 'אריחי קרמיקה' },
+    { id: 'space', label: 'ערפילית בחלל' },
+    { id: 'sun', label: 'קרני שמש' },
+    { id: 'confetti', label: 'קונפטי' }
+  ],
   colors: [                            // צבעי גב הקלפים
     { id: 'navy', hex: '#1d3d75', label: 'כחול כהה' },
     { id: 'sky', hex: '#2f8fd8', label: 'תכלת' },
