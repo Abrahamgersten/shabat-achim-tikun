@@ -42,6 +42,14 @@ h3{margin:0 0 8px;font-size:20px}
 textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;min-height:90px;background:var(--card);resize:vertical}
 .line{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
 .line select{border:1px solid var(--line);background:var(--card)}
+.pair{display:flex;gap:4px;align-items:center}
+.pair a{color:var(--soft);font-size:15px;padding:8px 4px}
+.q{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:10px;border:0}
+.q legend{float:right;width:100%;font-weight:700;margin-bottom:6px;padding:0}
+.opts{display:flex;flex-wrap:wrap;gap:6px;clear:both}
+.opts label{border:1px solid var(--line);border-radius:20px;padding:7px 12px;cursor:pointer;display:flex;gap:6px;align-items:center}
+.opts label:has(:checked){background:#dceafc;border-color:#174d94}
+.q input[type=text]{width:100%;margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
 .run{background:var(--card);border-radius:12px;padding:10px 14px;margin-top:8px}
 pre{white-space:pre-wrap;font:15px/1.5 "Segoe UI",Arial,sans-serif;max-height:260px;overflow:auto;margin:8px 0 0}
 #msg{position:fixed;bottom:14px;inset-inline:14px;margin:auto;max-width:520px;background:var(--ink);color:#fff;border-radius:12px;padding:10px 16px;display:none}
@@ -127,6 +135,25 @@ function adder(id,label){
   const add=async()=>{if(!inp.value.trim())return;const v=inp.value;drafts["add"+id]="";inp.blur();await change(id,"add",v)};
   inp.onkeydown=e=>e.key==="Enter"&&add();
   return $("div",{className:"line"},inp,$("button",{textContent:"הוספה",onclick:add}))}
+function share(n){
+  const x=S.extras?.[n.id];if(!x)return[];
+  const wa=(key,text)=>$("button",{textContent:text,onclick:async e=>{const b=e.target;b.disabled=true;
+    try{await change(n.id,"wa",key);say("נשלח לקבוצה \"רוני\" בוואטסאפ")}finally{b.disabled=false}}});
+  return[$("section",{},$("h3",{textContent:"שליחה לוואטסאפ שלי"}),
+    $("div",{className:"line"},...x.videos.map((v,i)=>wa("videos:"+i,"🎬 "+v.label))),
+    !x.videos.length&&$("small",{textContent:"אין עדיין סרטון לפרויקט הזה."}),
+    $("div",{className:"line"},...x.links.map((l,i)=>$("span",{className:"pair"},wa("links:"+i,"🔗 "+l.label),
+      $("a",{href:l.url,target:"_blank",rel:"noopener",textContent:"פתיחה",ariaLabel:"לפתוח את "+l.label})))))]}
+function questions(n){
+  const x=S.extras?.[n.id];if(!x)return[];
+  return[$("section",{},$("h3",{textContent:"איך מקדמים את זה?"}),...x.questions.map(({q,options})=>{
+    const a=n.strategy?.[q]||{picks:[],text:""};
+    const boxes=[...new Set([...options,...a.picks])].map(o=>$("input",{type:"checkbox",value:o,checked:a.picks.includes(o)}));
+    const own=$("input",{type:"text",value:a.text,placeholder:"תשובה משלי",ariaLabel:"תשובה משלי: "+q});
+    const save=async()=>{await api("/api/change",{id:n.id,action:"answer",value:{q,picks:boxes.filter(b=>b.checked).map(b=>b.value),text:own.value}});say("נשמר")};
+    own.onchange=save;boxes.forEach(b=>b.onchange=save);
+    return $("fieldset",{className:"q"},$("legend",{textContent:q}),
+      $("div",{className:"opts"},...boxes.map(b=>$("label",{},b,b.value))),own)}))]}
 function panel(trail){
   const n=trail.at(-1),notes=$("textarea",{value:n.notes||"",ariaLabel:"ההערות שלי",placeholder:"הערות ותכנונים שלי. נשמר לבד."});
   notes.onchange=async()=>{await api("/api/change",{id:n.id,action:"notes",value:notes.value});say("ההערה נשמרה")};
@@ -167,7 +194,8 @@ function render(){
     $("div",{className:"bar"},$("i",{style:`width:${s.pct}%`})),
     $("div",{className:"sum"},$("b",{textContent:s.pct+"% הושלם"}),s.chips),
     nested?$("div",{className:"grid"},...kids.map((k,i,l)=>tile(k,i,l,color))):$("div",{},...kids.map(row)),
-    adder(n.id,trail.length===1?"תת פרויקט חדש":"משימה חדשה"),...panel(trail))}
+    adder(n.id,trail.length===1?"תת פרויקט חדש":"משימה חדשה"),...questions(n),...panel(trail));
+  app.querySelector(".sum").after(...share(n))}
 addEventListener("hashchange",()=>{at=location.hash.slice(1);S&&render()});
 localStorage.getItem(STORE)?start():login();
 </script>
