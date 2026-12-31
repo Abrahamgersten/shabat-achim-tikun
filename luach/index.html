@@ -172,7 +172,7 @@ function register(code){
     history.replaceState(null,"",location.pathname+location.search);
     if(j.token){sessionStorage.removeItem(STORE);localStorage.setItem(STORE,j.token);start();say("הטלפון נרשם")}
     else login("הקישור הזה כבר נוצל או שפג תוקפו")};
-  document.getElementById("app").replaceChildren($("h1",{textContent:"לוח הפרויקטים"}),
+  document.getElementById("app").replaceChildren($("header",{className:"page-head"},emo("🚀"),$("h1",{textContent:"לוח הפרויקטים"})),
     $("p",{textContent:"רישום הטלפון שלך. מכאן והלאה הוא ייכנס בלי סיסמה."}),
     $("p",{textContent:"לחצו רק כשהדף פתוח בדפדפן הרגיל של הטלפון."}),
     $("button",{className:"primary",textContent:"לרשום את הטלפון הזה",onclick:go}))}
@@ -182,7 +182,7 @@ function login(note){
   const enter=async()=>{const j=await rpc("login",{p_pass:inp.value});
     if(j.token){sessionStorage.setItem(STORE,j.token);start()}else say(j.error==="locked"?"יותר מדי ניסיונות. נסו בעוד שעה":"הסיסמה לא נכונה")};
   inp.onkeydown=e=>e.key==="Enter"&&enter();
-  document.getElementById("app").replaceChildren($("h1",{textContent:"לוח הפרויקטים"}),$("p",{textContent:note||"הקלידו את הסיסמה"}),
+  document.getElementById("app").replaceChildren($("header",{className:"page-head"},emo("🚀"),$("h1",{textContent:"לוח הפרויקטים"})),$("p",{textContent:note||"הקלידו את הסיסמה"}),
     $("div",{className:"line"},inp,$("button",{className:"primary",textContent:"כניסה",onclick:enter})))}
 async function get(){
   const j=await rpc("get",{p_token:tok()});
