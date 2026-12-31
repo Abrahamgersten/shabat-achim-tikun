@@ -534,6 +534,7 @@
       S.lastOrder = done.no; save();
       $('doneText').textContent = `מספר ההזמנה שלכם: ${done.no}. ${org() ? C.orgPayNote : C.payNote}`;
       $('nextClass').hidden = !org();
+      onlineLink(done.code);
       document.querySelectorAll('.step').forEach((el) => { el.hidden = el.dataset.step !== 'done'; });
       $('nav').hidden = true;
       window.scrollTo({ top: 0 });
@@ -542,6 +543,15 @@
       console.error(err);
     } finally { btn.disabled = false; }
   });
+  // the online game of their own cards, ready the moment the order is in (1.1.2027)
+  function onlineLink(c) {
+    $('onlineBox').hidden = !c;
+    if (!c) return;
+    const url = new URL('../m/?' + c, location.href.split('?')[0]).toString();
+    $('playNow').href = url;
+    $('playSend').href = 'https://wa.me/?text=' + encodeURIComponent('בואו נשחק "מה משותף?" ' + url);
+    $('playCopy').onclick = () => navigator.clipboard.writeText(url).then(() => { $('playCopy').textContent = 'הועתק'; });
+  }
   const msg = (t, bad) => { $('sendMsg').textContent = t; $('sendMsg').className = 'send-msg' + (bad ? ' no' : ''); };
   async function post(fd) {
     const r = await fetch(C.endpoint, { method: 'POST', body: fd });

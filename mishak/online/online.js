@@ -10,16 +10,25 @@
   const ROUNDS = 15, BEAT = 600, QUIET = 6000, GIVE_UP = 20000;
   const app = document.getElementById('app'), over = document.getElementById('over');
   const q = new URLSearchParams(location.search);
-  const room = (q.get('r') || Math.random().toString(36).slice(2, 7)).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8);
-  const isHost = !q.get('r') || sessionStorage.getItem('pg-host') === q.get('r');
-  const me = sessionStorage.getItem('pg-id') || Math.random().toString(36).slice(2, 10);
-  sessionStorage.setItem('pg-id', me);
+  // a family's own game: the short code of their order (m/?1a2b3c4d), or an older long ?d= link
+  const code = (location.search.match(/^\?([0-9a-f]{8})(&|$)/) || [])[1] || '';
+  const hash = (t) => { let h = 5381; for (const c of t) h = (h * 33 ^ c.charCodeAt(0)) >>> 0; return h.toString(36); };
+  // everyone who opens the same family link lands in the same room; a theme game gets a room written into its address
+  let room = (q.get('r') || (code ? 'g' + code : q.get('d') ? 'd' + hash(q.get('d').split('?')[0]) : '')).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12);
+  if (!room) {
+    room = Math.random().toString(36).slice(2, 7);
+    const u = new URL(location.href); u.searchParams.set('r', room); history.replaceState(null, '', u.toString());
+  }
+  const me = localStorage.getItem('pg-id') || Math.random().toString(36).slice(2, 10);
+  localStorage.setItem('pg-id', me);
   let name = localStorage.getItem('pg-name') || '';
-  let deckData = null, deck = null, chan = null, live = false;
+  let deckData = null, deck = null, chan = null, sb = null, live = false, heardAt = 0, deadSince = Date.now(), beatAt = 0;
   let G = null;                       // the game as the host tells it
-  const P = {};                       // host: what every player last reported
+  let P = {};                         // host: what every player last reported
   const mine = { round: 0, ready: 0, t0: 0, tap: null, lock: 0, next: 0 };
   let drawn = '', counting = 0;
+  // nobody "created" the room: whoever is in it holds it, and it passes on if that phone goes quiet
+  const isHost = () => !!G && G.host === me;
 
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const btn = (text, cls, fn) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = fn; return b; };
@@ -48,10 +57,16 @@
 
   // ---- the deck: a family's own (?d= the file their order made) or a theme (?t=animals) ----
   async function loadDeck() {
-    if (q.get('d')) {
-      const r = await fetch(q.get('d'));
-      if (!r.ok) throw new Error('deck');
-      deckData = await r.json();
+    const get = async (url, opt) => {
+      const stop = new AbortController(), t = setTimeout(() => stop.abort(), 20000);
+      try { const r = await fetch(url, Object.assign({ signal: stop.signal }, opt)); if (!r.ok) throw new Error('deck'); return await r.json(); }
+      finally { clearTimeout(t); }
+    };
+    if (code) {
+      const fd = new FormData(); fd.append('action', 'deck'); fd.append('code', code);
+      deckData = await get(C.endpoint, { method: 'POST', body: fd });
+    } else if (q.get('d')) {
+      deckData = await get(q.get('d'));
     } else {
       const t = /^[a-z]+$/.test(q.get('t') || '') ? q.get('t') : 'animals';
       deckData = {
@@ -69,37 +84,71 @@
 
   // ---- network ----
   function connect() {
-    const sb = window.supabase.createClient(URL_, KEY);
-    chan = sb.channel('pairs:' + room, { config: { broadcast: { self: false } } });
-    chan.on('broadcast', { event: 'me' }, ({ payload }) => { if (isHost) heard(payload); });
-    chan.on('broadcast', { event: 'game' }, ({ payload }) => { if (!isHost) { G = payload; G.at = Date.now(); apply(); } });
-    chan.subscribe((s) => { live = s === 'SUBSCRIBED'; if (live) beat(); draw(); });
+    sb = window.supabase.createClient(URL_, KEY);
+    joinChannel();
     setInterval(beat, BEAT);
+    // a phone that went to WhatsApp and came back: listen again before deciding anything
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) return;
+      heardAt = Date.now();
+      if (!live) joinChannel();
+    });
   }
+  function joinChannel() {
+    if (chan) sb.removeChannel(chan);
+    live = false; deadSince = Date.now();
+    const c = chan = sb.channel('pairs:' + room, { config: { broadcast: { self: false } } });
+    c.on('broadcast', { event: 'me' }, ({ payload }) => { if (c === chan && isHost()) heard(payload); });
+    c.on('broadcast', { event: 'game' }, ({ payload }) => {
+      // two holders of the room: the later one wins, and in a tie the smaller id
+      if (c !== chan || (G && (payload.term < G.term || (payload.term === G.term && payload.host > G.host)))) return;
+      G = payload; G.at = Date.now(); heardAt = Date.now(); apply();
+    });
+    c.subscribe((st) => {
+      if (c !== chan) return;
+      const was = live; live = st === 'SUBSCRIBED';
+      if (live) { heardAt = Date.now(); beat(); } else if (was) deadSince = Date.now();
+      draw();
+    });
+  }
+  function takeOver() {
+    const now = Date.now();
+    if (!G) G = { game: 0, round: 0, phase: 'lobby', players: [], term: 0 };
+    G.host = me; G.term += 1; P = {};
+    G.players.forEach((p) => { P[p.id] = { at: G.phase === 'lobby' ? now - 22000 : now }; });
+  }
+  const jitter = Math.random() * 1200;
   const report = () => ({
     id: me, name, round: mine.round, ready: mine.ready, tap: mine.tap, next: mine.next,
     // "I had not pressed by now": a little behind, so a touch still waiting in the queue is not overtaken
     waited: mine.t0 && mine.tap === null ? Math.max(0, performance.now() - mine.t0 - 300) : 0
   });
   function beat() {
-    if (!name || !live) return;
-    if (isHost) { heard(report()); judge(); chan.send({ type: 'broadcast', event: 'game', payload: G }); apply(); }
+    const now = Date.now();
+    if (now - beatAt > 2500) heardAt = now;          // this phone was asleep, so its silence says nothing
+    beatAt = now;
+    if (!live) { if (now - deadSince > 15000 && !document.hidden) joinChannel(); draw(); return; }
+    if (!name) return;
+    if (!isHost() && now - heardAt > (G ? 5000 : 2500) + jitter) takeOver();
+    if (isHost()) { heard(report()); judge(); chan.send({ type: 'broadcast', event: 'game', payload: G }); apply(); }
     else chan.send({ type: 'broadcast', event: 'me', payload: report() });
   }
 
   // ---- the host: the only one who changes the game ----
   function heard(r) {
     const known = G.players.find((p) => p.id === r.id);
-    if (!known) { if (G.phase !== 'lobby' || G.players.length >= 6) return; G.players.push({ id: r.id, name: String(r.name).slice(0, 14), score: 0 }); }
+    if (!known) { if (G.players.length >= 6) return; G.players.push({ id: r.id, name: String(r.name).slice(0, 14), score: 0 }); }
     P[r.id] = Object.assign({ at: Date.now() }, r);
     if (r.next === G.round && G.phase === 'result') deal(G.round + 1);
   }
   function deal(n) {
     if (n > ROUNDS) { G.phase = 'end'; return; }
+    G.players.forEach((p) => { p.out = false; });
     G.round = n; G.phase = 'load'; G.cards = [G.order[2 * n - 2], G.order[2 * n - 1]]; G.result = null; G.waiting = '';
     G.since = Date.now();
   }
   function start() {
+    G.players = G.players.filter((p) => p.id === me || Date.now() - ((P[p.id] || {}).at || 0) < 8000);
     G.order = D.shuffle(deck.map((_, i) => i), D.rng(Date.now()));
     G.players.forEach((p) => { p.score = 0; });
     G.game += 1; deal(1); beat();
@@ -107,10 +156,14 @@
   function judge() {
     const now = Date.now();
     const quiet = (p) => now - ((P[p.id] || {}).at || 0);
+    if (G.phase === 'lobby') G.players = G.players.filter((p) => p.id === me || quiet(p) < 30000);
     const inRound = G.players.filter((p) => !p.out);
     if (G.phase === 'load') {
-      if (inRound.every((p) => (P[p.id] || {}).ready === G.round)) G.phase = 'play';
-      else G.waiting = inRound.filter((p) => quiet(p) > QUIET).map((p) => p.name).join(', ');
+      if (inRound.every((p) => (P[p.id] || {}).ready === G.round)) { G.phase = 'play'; G.stuck = false; }
+      else {
+        G.waiting = inRound.filter((p) => quiet(p) > QUIET).map((p) => p.name).join(', ');
+        G.stuck = inRound.some((p) => quiet(p) > GIVE_UP);
+      }
       return;
     }
     if (G.phase !== 'play') return;
@@ -135,6 +188,10 @@
     G.phase = 'result'; G.waiting = ''; G.stuck = false;
   }
   function skipStuck() {                        // only by the host's own press, never silently
+    if (G.phase === 'load') {
+      G.players.forEach((p) => { if (p.id !== me && Date.now() - ((P[p.id] || {}).at || 0) > GIVE_UP) p.out = true; });
+      G.stuck = false; beat(); return;
+    }
     const taps = G.players.map((p) => ({ p, r: P[p.id] || {} })).filter((x) => x.r.round === G.round && x.r.tap !== null).sort((a, b) => a.r.tap - b.r.tap);
     if (taps.length) { decide(taps[0], taps); beat(); }
   }
@@ -142,7 +199,7 @@
   // ---- every phone: follow the game ----
   function apply() {
     if (!G) return;
-    if (G.phase === 'load' && mine.round !== G.round * 1000 && mine.round !== G.round) {
+    if ((G.phase === 'load' || G.phase === 'play') && mine.round !== G.round && G.players.some((p) => p.id === me)) {
       const n = G.round, cards = G.cards.slice();
       Object.assign(mine, { round: n, ready: 0, t0: 0, tap: null, lock: 0, next: 0 });
       preload(cards).then(() => { if (mine.round === n) { mine.ready = n; beat(); } });
@@ -219,9 +276,10 @@
   function draw() {
     if (!deck) return;
     const inGame = G && G.players.some((p) => p.id === me);
-    const key = !name || !inGame ? name ? 'join1' + live + (G ? G.phase : '') : 'join0'    // without a name: never rebuild what is being typed
-      : G.phase === 'lobby' ? 'lobby' + G.players.map((p) => p.name).join() + live
-      : G.phase === 'end' ? 'end' + G.game
+    const dead = !live && Date.now() - deadSince > 9000;
+    const key = !name || !inGame ? name ? 'join1' + live + dead + (G ? G.phase : '') : 'join0'    // without a name: never rebuild what is being typed
+      : G.phase === 'lobby' ? 'lobby' + G.players.map((p) => p.name).join() + live + isHost()
+      : G.phase === 'end' ? 'end' + G.game + isHost()
       : G.phase === 'result' ? 'res' + G.game + '.' + G.round : 'round' + G.game + '.' + G.round;
     if (key !== drawn) {
       const was = drawn; drawn = key;
@@ -243,14 +301,14 @@
   function status() {
     const s = document.querySelector('.status');
     if (!s) return;
-    const late = !live || (!isHost && G.at && Date.now() - G.at > 4000);
+    const late = !live || (!isHost() && G.at && Date.now() - G.at > 4000);
     const text = late ? 'הקליטה נחלשה. הזמן שלכם נשמר, ממשיכים לנסות...'
       : mine.tap !== null ? `נקלט! ${(mine.tap / 1000).toFixed(2)} שניות.` + (G.waiting ? ` בודקים את הזמן של ${G.waiting}` : '')
       : G.phase === 'load' ? (G.waiting ? `מחכים לקליטה של ${G.waiting}` : `קלף ${G.round} מתוך ${ROUNDS}. מתכוננים...`)
       : 'מה משותף לשני הקלפים? לחצו!';
-    if (s.firstChild && said === text + !!G.stuck && s.childElementCount === (isHost && G.stuck ? 1 : 0)) return;
+    if (s.firstChild && said === text + !!G.stuck && s.childElementCount === (isHost() && G.stuck ? 1 : 0)) return;
     said = text + !!G.stuck; s.textContent = text;
-    if (isHost && G.stuck) s.appendChild(btn('להמשיך בלעדיהם', 'ghost', skipStuck));
+    if (isHost() && G.stuck) s.appendChild(btn('להמשיך בלעדיהם', 'ghost', skipStuck));
     size();
   }
 
@@ -259,14 +317,14 @@
     const fan = el('div', 'fan');
     [0, 1, 2, 29, 3].forEach((s, i) => { const im = el('img'); im.src = deckData.pics[s].src; im.alt = ''; im.style.setProperty('--i', i); fan.appendChild(im); });
     const box = el('div', 'panel');
-    if (name && !inGame && G && G.phase !== 'lobby') box.appendChild(el('p', '', 'המשחק כבר התחיל. חכו לסיבוב הבא.'));
-    else if (name) box.appendChild(el('p', '', live ? 'מתחברים לחדר... ודאו שמי שפתח אותו נמצא בדף.' : 'מתחברים...'));
+    if (name && !inGame && G && G.phase !== 'lobby') box.appendChild(el('p', '', 'מצטרפים למשחק...'));
+    else if (name && !live && Date.now() - deadSince > 9000) box.append(el('p', '', 'החיבור לא מצליח. נסו רשת אחרת (WiFi או נתונים). סינון אינטרנט יכול לחסום משחק אונליין.'), btn('לנסות שוב', '', () => location.reload()));
+    else if (name) box.appendChild(el('p', '', 'נכנסים לחדר...'));
     else {
       const i = el('input'); i.placeholder = 'איך קוראים לך?'; i.maxLength = 14; i.setAttribute('aria-label', 'השם שלך');
       const go = () => {
         const v = i.value.trim(); if (!v) { i.focus(); return; }
         name = v; localStorage.setItem('pg-name', v); wake();
-        if (isHost) sessionStorage.setItem('pg-host', room);
         beat(); apply(); draw();
       };
       i.onkeydown = (e) => { if (e.key === 'Enter') go(); };
@@ -278,15 +336,15 @@
   function lobby() {
     over.hidden = true;
     const box = el('div', 'panel');
-    if (isHost) {
+    {
       const msg = 'בואו נשחק "מה משותף?" ' + link();
       box.append(el('p', '', 'שולחים את הקישור למי שמשחק איתכם:'),
         btn('שליחה בוואטסאפ', 'green', () => window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank')),
         btn('העתקת הקישור', 'ghost', (e) => navigator.clipboard.writeText(link()).then(() => { e.target.textContent = 'הועתק'; })));
     }
     app.replaceChildren(words('h1', 'מחכים לשחקנים'), scores(), box);
-    if (isHost) app.appendChild(btn(G.players.length > 1 ? 'מתחילים!' : 'להתאמן לבד בינתיים', '', () => { wake(); start(); }));
-    else app.appendChild(el('p', '', 'מי שפתח את החדר ילחץ "מתחילים".'));
+    if (isHost()) app.appendChild(btn(G.players.length > 1 ? 'מתחילים!' : 'להתאמן לבד בינתיים', '', () => { wake(); start(); }));
+    else app.appendChild(el('p', '', 'כשכולם כאן, ' + ((G.players.find((p) => p.id === G.host) || {}).name || 'הראשון') + ' לוחץ "מתחילים".'));
   }
   function result(was) {
     const r = G.result, won = r.winner === me;
@@ -319,12 +377,15 @@
     const top = Math.max(...G.players.map((p) => p.score));
     const names = G.players.filter((p) => p.score === top).map((p) => p.name);
     app.replaceChildren(words('h1', names.length > 1 ? 'תיקו!' : names[0] + ' ניצח!'), scores(G.players.find((p) => p.score === top).id));
-    if (isHost) app.appendChild(btn('עוד משחק', '', start));
+    if (isHost()) app.appendChild(btn('עוד משחק', '', start));
     confetti(); sWin();
   }
 
-  if (isHost) G = { game: 0, round: 0, phase: 'lobby', players: [] };
-  loadDeck().then(() => { connect(); draw(); }).catch(() => {
+  app.replaceChildren(el('h1', '', 'מה משותף?'), el('p', '', 'טוענים את הקלפים...'));
+  loadDeck().then(() => {
+    connect(); draw();
+    deckData.pics.forEach((p) => { new Image().src = p.src; });      // all of them now, so no round waits
+  }).catch(() => {
     app.replaceChildren(el('h1', '', 'לא הצלחנו לפתוח את המשחק'), el('p', '', 'בדקו את הקליטה ורעננו את הדף.'));
   });
   window.__pg = () => ({ G, mine });              // for the test
