@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>לוח הפרויקטים</title>
+<style>
+:root{--ink:#1d2433;--soft:#5d6678;--bg:#f3f1ec;--card:#fff;--line:#e3dfd6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Segoe UI",Arial,sans-serif}
+main{max-width:1100px;margin:auto;padding:20px 16px 60px}
+h1{font-size:30px;margin:6px 0}
+button,select,textarea,input{font:inherit;color:inherit}
+button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 14px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--ink)}
+button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+:focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
+nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+nav button{border:0;background:none;padding:4px 6px;color:var(--soft)}
+.sum{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 18px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.tile{background:var(--card);border-radius:18px;overflow:hidden;box-shadow:0 2px 10px #0000000f;display:flex;flex-direction:column}
+.open{all:unset;cursor:pointer;display:block;padding:18px;flex:1;border-top:10px solid var(--c)}
+.open:hover{border-color:var(--c)}
+.open:focus-visible{outline:3px solid #2f7de1;outline-offset:-3px}
+.tile h2{margin:0 0 8px;font-size:22px}
+.rank{display:inline-block;background:var(--c);color:#fff;border-radius:8px;padding:0 9px;font-size:15px;margin-inline-end:8px}
+.bar{height:12px;background:#ece9e2;border-radius:9px;overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%;background:var(--c)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border-radius:20px;padding:1px 11px;font-size:14px;font-weight:600}
+.done{background:#dcf3e4;color:#17603a}.doing{background:#dceafc;color:#174d94}
+.todo{background:#ecebe8;color:#4c5160}.waiting{background:#ffe9bd;color:#7a4b00}
+.moves{display:flex;gap:6px;padding:0 14px 12px;justify-content:flex-end}
+.row{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;cursor:grab}
+.row .t{flex:1;min-width:190px}
+.row small{display:block;color:var(--soft)}
+select{border-radius:20px;border:0;padding:6px 10px;font-weight:600;min-height:40px}
+section{margin-top:26px}
+h3{margin:0 0 8px;font-size:20px}
+textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;min-height:90px;background:var(--card);resize:vertical}
+.line{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.line select{border:1px solid var(--line);background:var(--card)}
+.run{background:var(--card);border-radius:12px;padding:10px 14px;margin-top:8px}
+pre{white-space:pre-wrap;font:15px/1.5 "Segoe UI",Arial,sans-serif;max-height:260px;overflow:auto;margin:8px 0 0}
+#msg{position:fixed;bottom:14px;inset-inline:14px;margin:auto;max-width:520px;background:var(--ink);color:#fff;border-radius:12px;padding:10px 16px;display:none}
+</style>
+</head>
+<body>
+<main id="app">טוען...</main>
+<div id="msg" role="status"></div>
+<script>
+const ST={doing:"בתהליך",waiting:"מחכה לך",todo:"לא התחיל",done:"הושלם"};
+const COLORS=["#e8743b","#2f7de1","#7b55d9","#1f9d6b","#d9487a","#0f8b9d"];
+let S,at=location.hash.slice(1),drafts={},last="";
+const $=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids.filter(k=>k!=null&&k!==false));return e};
+const say=t=>{const m=document.getElementById("msg");m.textContent=t;m.style.display="block";clearTimeout(say.t);say.t=setTimeout(()=>m.style.display="none",4000)};
+const BASE="https://nuadpewhrhpdgznbbqbs.supabase.co/rest/v1/rpc/avr_board_",KEY="sb_publishable_AcpmlZnxKM4yJxr1OsoSjw_CG6Kt2pz",STORE="avr_board_token";
+const rpc=async(name,args)=>{const r=await fetch(BASE+name,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(args)});
+  if(!r.ok){say("אין חיבור, נסו שוב");throw r}return r.json()};
+let timer,warned=0;
+function login(note){
+  clearInterval(timer);S=null;last="";localStorage.removeItem(STORE);
+  const inp=$("input",{type:"password",inputMode:"numeric",ariaLabel:"סיסמה",autocomplete:"current-password",style:"flex:1;min-width:160px;border:1px solid var(--line);border-radius:10px;padding:10px 12px"});
+  const enter=async()=>{const j=await rpc("login",{p_pass:inp.value});
+    if(j.token){localStorage.setItem(STORE,j.token);start()}else say(j.error==="locked"?"יותר מדי ניסיונות. נסו בעוד שעה":"הסיסמה לא נכונה")};
+  inp.onkeydown=e=>e.key==="Enter"&&enter();
+  document.getElementById("app").replaceChildren($("h1",{textContent:"לוח הפרויקטים"}),$("p",{textContent:note||"הקלידו את הסיסמה"}),
+    $("div",{className:"line"},inp,$("button",{className:"primary",textContent:"כניסה",onclick:enter})))}
+async function get(){
+  const j=await rpc("get",{p_token:localStorage.getItem(STORE)});
+  if(j.error){login();throw j}
+  if(j.age>150&&Date.now()-warned>60000){warned=Date.now();say("המחשב לא מחובר כרגע. מוצג המצב האחרון")}
+  return j}
+async function api(path,body){
+  if(!body){const j=await get();if(!j.data.projects){say("מחכה למחשב");throw j}return j.data}
+  const j=await rpc("push",{p_token:localStorage.getItem(STORE),p_kind:path==="/api/send"?"send":"change",p_payload:body});
+  if(j.error){if(j.error==="auth")login();else say("לא נשמר. נסו שוב");throw j}
+  for(let k=0;k<8;k++){await new Promise(r=>setTimeout(r,1500));if(!(await get()).pending)return j}
+  say("נשמר. יתעדכן כשהמחשב יהיה דלוק");return j}
+function start(){load(true).catch(()=>{});clearInterval(timer);timer=setInterval(()=>load().catch(()=>{}),5000)}
+async function load(force){
+  const s=await api("/api/state"),sig=JSON.stringify(s);
+  const typing=/TEXTAREA|INPUT|SELECT/.test(document.activeElement.tagName);
+  if(force||(sig!==last&&!typing)){S=s;last=sig;render()}}
+const change=async(id,action,value)=>{await api("/api/change",{id,action,value});await load(true)};
+function path(id,nodes=S.projects,up=[]){
+  for(const n of nodes){const p=[...up,n];if(n.id===id)return p;const f=path(id,n.children||[],p);if(f)return f}}
+const leaves=n=>n.children?.length?n.children.flatMap(leaves):[n];
+function summary(n){
+  const l=leaves(n),c={};l.forEach(x=>c[x.status]=(c[x.status]||0)+1);
+  return{pct:Math.round(100*(c.done||0)/l.length),chips:$("div",{className:"chips"},
+    ...Object.keys(ST).filter(k=>c[k]).map(k=>$("span",{className:"chip "+k,textContent:c[k]+" "+ST[k]})))}}
+function go(id){at=id;location.hash=id;render();scrollTo(0,0)}
+const moves=(n,i)=>[
+  $("button",{textContent:"▲",title:"להעלות בעדיפות",ariaLabel:"להעלות בעדיפות את "+n.title,onclick:()=>change(n.id,"move",-1)}),
+  $("button",{textContent:"▼",title:"להוריד בעדיפות",ariaLabel:"להוריד בעדיפות את "+n.title,onclick:()=>change(n.id,"move",1)})];
+function draggable(el,n,list){
+  el.draggable=true;
+  el.ondragstart=e=>e.dataTransfer.setData("text",n.id);
+  el.ondragover=e=>e.preventDefault();
+  el.ondrop=async e=>{e.preventDefault();const id=e.dataTransfer.getData("text");
+    const from=list.findIndex(x=>x.id===id),to=list.indexOf(n);if(from<0||from===to)return;
+    for(let k=0;k<Math.abs(to-from);k++)await api("/api/change",{id,action:"move",value:Math.sign(to-from)});
+    await load(true)};
+  return el}
+function tile(n,i,list,color){
+  const s=summary(n),card=$("div",{className:"tile"},
+    $("button",{className:"open",onclick:()=>go(n.id)},
+      $("h2",{},$("span",{className:"rank",textContent:i+1}),n.title),
+      $("div",{className:"bar"},$("i",{style:`width:${s.pct}%`})),
+      $("div",{textContent:s.pct+"% הושלם"}),s.chips),
+    $("div",{className:"moves"},...moves(n,i)));
+  card.style.setProperty("--c",color);return draggable(card,n,list)}
+function row(n,i,list){
+  const sel=$("select",{className:n.status,ariaLabel:"מצב",onchange:e=>{e.target.blur();change(n.id,"status",e.target.value)}},
+    ...Object.entries(ST).map(([v,t])=>$("option",{value:v,textContent:t,selected:v===n.status})));
+  return draggable($("div",{className:"row"},
+    $("b",{textContent:i+1}),
+    $("div",{className:"t"},n.title,$("small",{textContent:n.where||""})),
+    sel,$("button",{textContent:"פרטים",onclick:()=>go(n.id)}),...moves(n,i),
+    $("button",{textContent:"✕",ariaLabel:"למחוק את "+n.title,onclick:()=>confirm("למחוק מהלוח את "+n.title+"?")&&change(n.id,"delete")})),n,list)}
+function adder(id,label){
+  const inp=$("input",{placeholder:label,ariaLabel:label,value:drafts["add"+id]||"",style:"flex:1;min-width:180px;border:1px solid var(--line);border-radius:10px;padding:8px 12px"});
+  inp.oninput=()=>drafts["add"+id]=inp.value;
+  const add=async()=>{if(!inp.value.trim())return;const v=inp.value;drafts["add"+id]="";inp.blur();await change(id,"add",v)};
+  inp.onkeydown=e=>e.key==="Enter"&&add();
+  return $("div",{className:"line"},inp,$("button",{textContent:"הוספה",onclick:add}))}
+function panel(trail){
+  const n=trail.at(-1),notes=$("textarea",{value:n.notes||"",ariaLabel:"ההערות שלי",placeholder:"הערות ותכנונים שלי. נשמר לבד."});
+  notes.onchange=async()=>{await api("/api/change",{id:n.id,action:"notes",value:notes.value});say("ההערה נשמרה")};
+  const own=[...trail].reverse().find(x=>x.agents?.length)?.agents||["רוני"];
+  const who=$("select",{ariaLabel:"לאיזה סוכן"},...[...own,...S.agents.filter(a=>!own.includes(a))].map(a=>$("option",{value:a,textContent:a})));
+  who.value=drafts["who"+n.id]||own[0];who.onchange=()=>{drafts["who"+n.id]=who.value;who.blur()};
+  const cmd=$("textarea",{value:drafts[n.id]||"",ariaLabel:"הוראה לסוכן",placeholder:"מה לעשות?"});
+  cmd.oninput=()=>drafts[n.id]=cmd.value;
+  const send=mode=>async()=>{if(!cmd.value.trim())return say("כתוב קודם הוראה");
+    await api("/api/send",{id:n.id,agent:who.value,text:cmd.value,mode});drafts[n.id]="";
+    say(mode==="live"?"נפתח חלון שיחה עם "+who.value:who.value+" עובד ברקע");await load(true)};
+  const ids=new Set((function all(x){return[x.id,...(x.children||[]).flatMap(all)]})(n));
+  return[$("section",{},$("h3",{textContent:"הוראה לסוכן"}),cmd,$("div",{className:"line"},who,
+      
+      $("button",{className:"primary",textContent:"לשלוח לביצוע",onclick:send("background")}))),
+    ...S.runs.filter(r=>ids.has(r.node)).slice(0,6).map(r=>$("div",{className:"run"},
+      $("b",{textContent:r.agent+" · "+(r.mode==="live"?"נפתח בחלון":r.done?"הסתיים":"עובד")+" · "}),r.text,
+      r.output&&$("pre",{textContent:r.output}))),
+    $("section",{},$("h3",{textContent:"ההערות שלי"}),notes)]}
+function render(){
+  const trail=at&&path(at),app=document.getElementById("app");app.replaceChildren();
+  if(!trail){
+    const waiting=S.projects.flatMap(p=>leaves(p).filter(l=>l.status==="waiting").map(l=>[p,l]));
+    app.append($("h1",{textContent:"הפרויקטים שלי"}),
+      $("p",{textContent:"המספר הוא סדר העדיפות. גוררים ריבוע או לוחצים על החצים."}),
+      $("div",{className:"grid"},...S.projects.map((p,i,l)=>tile(p,i,l,p.color||COLORS[i%COLORS.length]))),
+      adder("root","פרויקט חדש"),
+      $("section",{},$("h3",{textContent:`מחכה לך (${waiting.length})`}),...waiting.map(([p,l])=>
+        $("div",{className:"row",onclick:()=>go(path(l.id).at(-2)?.id||l.id)},
+          $("span",{className:"chip waiting",textContent:p.title}),$("div",{className:"t"},l.title,$("small",{textContent:l.where}))))));
+    return}
+  const n=trail.at(-1),kids=n.children||[],color=trail[0].color||COLORS[0];
+  const s=summary(n),nested=kids.some(k=>k.children?.length);
+  app.style.setProperty("--c",color);
+  app.append($("nav",{},$("button",{textContent:"כל הפרויקטים",onclick:()=>go("")}),
+      ...trail.slice(0,-1).flatMap(x=>["/",$("button",{textContent:x.title,onclick:()=>go(x.id)})])),
+    $("h1",{textContent:n.title}),$("div",{textContent:n.where||""}),
+    $("div",{className:"bar"},$("i",{style:`width:${s.pct}%`})),
+    $("div",{className:"sum"},$("b",{textContent:s.pct+"% הושלם"}),s.chips),
+    nested?$("div",{className:"grid"},...kids.map((k,i,l)=>tile(k,i,l,color))):$("div",{},...kids.map(row)),
+    adder(n.id,trail.length===1?"תת פרויקט חדש":"משימה חדשה"),...panel(trail))}
+addEventListener("hashchange",()=>{at=location.hash.slice(1);S&&render()});
+localStorage.getItem(STORE)?start():login();
+</script>
+</body>
+</html>
