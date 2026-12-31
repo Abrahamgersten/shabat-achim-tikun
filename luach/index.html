@@ -80,7 +80,7 @@ function register(code){
 function login(note){
   clearInterval(timer);S=null;last="";localStorage.removeItem(STORE);sessionStorage.removeItem(STORE);
   const inp=$("input",{type:"password",ariaLabel:"סיסמה",autocomplete:"current-password",style:"flex:1;min-width:160px;border:1px solid var(--line);border-radius:10px;padding:10px 12px"});
-  const enter=async()=>{const j=await rpc("login",{p_pass:inp.value});
+  const enter=async()=>{const j=await rpc("login",{p_pass:inp.value.replace(/[^\x21-\x7e\u0590-\u05ff]/g,"")});
     if(j.token){sessionStorage.setItem(STORE,j.token);start()}else say(j.error==="locked"?"יותר מדי ניסיונות. נסו בעוד שעה":"הסיסמה לא נכונה")};
   inp.onkeydown=e=>{if(e.key==="Enter")enter()};
   document.getElementById("app").replaceChildren($("h1",{textContent:"לוח הפרויקטים"}),$("p",{textContent:note||"הקלידו את הסיסמה"}),
