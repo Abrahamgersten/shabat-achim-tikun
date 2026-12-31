@@ -52,6 +52,8 @@ textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px
 .q input[type=text]{width:100%;margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
 .run{background:var(--card);border-radius:12px;padding:10px 14px;margin-top:8px}
 pre{white-space:pre-wrap;font:15px/1.5 "Segoe UI",Arial,sans-serif;max-height:260px;overflow:auto;margin:8px 0 0}
+.bubble{background:var(--card);border-radius:16px;padding:10px 14px;margin:8px 0;max-width:85%;width:fit-content;white-space:pre-wrap;overflow-wrap:anywhere;margin-inline-end:auto}
+.bubble.me{background:var(--ink);color:#fff;margin-inline:auto 0}
 #msg{position:fixed;bottom:14px;inset-inline:14px;margin:auto;max-width:520px;background:var(--ink);color:#fff;border-radius:12px;padding:10px 16px;display:none}
 </style>
 </head>
@@ -61,7 +63,7 @@ pre{white-space:pre-wrap;font:15px/1.5 "Segoe UI",Arial,sans-serif;max-height:26
 <script>
 const ST={doing:"בתהליך",waiting:"מחכה לך",todo:"לא התחיל",done:"הושלם"};
 const COLORS=["#e8743b","#2f7de1","#7b55d9","#1f9d6b","#d9487a","#0f8b9d"];
-let S,at=location.hash.slice(1),drafts={},last="";
+let S,at=decodeURIComponent(location.hash.slice(1)),drafts={},last="";
 const $=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids.filter(k=>k!=null&&k!==false));return e};
 const say=t=>{const m=document.getElementById("msg");m.textContent=t;m.style.display="block";clearTimeout(say.t);say.t=setTimeout(()=>m.style.display="none",4000)};
 const BASE="https://nuadpewhrhpdgznbbqbs.supabase.co/rest/v1/rpc/avr_board_",KEY="sb_publishable_AcpmlZnxKM4yJxr1OsoSjw_CG6Kt2pz",STORE="avr_board_token";
@@ -173,11 +175,39 @@ function panel(trail){
       $("b",{textContent:r.agent+" · "+(r.mode==="live"?"נפתח בחלון":r.done?"הסתיים":"עובד")+" · "}),r.text,
       r.output&&$("pre",{textContent:r.output}))),
     $("section",{},$("h3",{textContent:"ההערות שלי"}),notes)]}
+const REMOTE=true;
+const ROLES={"רוני":"אתרים, אפליקציות ואוטומציות","דוד":"עלונים ב-Word","בצלאל":"סרטונים","אליעזר":"קשרים ופניות","שלמה":"שיווק שבת אחים","זבולון":"קשר עם לקוחות","ברלה":"זה קרה באמת, שיווק","משה":"ניהול ותיאום","יוסי":"בניית סוכנים","נתן":"חיסכון בכסף","שמואל":"מעקב משימות","דני":"עיצוב גרפי","נחמן":"עריכה ומאגר ידע","יעקב":"מיזמים חדשים"};
+const toProjects=()=>$("button",{textContent:"כל הפרויקטים",onclick:()=>go("")});
+function agentsScreen(app){
+  app.append($("nav",{},toProjects()),$("h1",{textContent:"שיחה עם סוכן"}),
+    $("div",{className:"grid"},...S.agents.map((a,i)=>{
+      const busy=S.runs.some(r=>r.node==="agent:"+a&&r.mode!=="live"&&!r.done);
+      const card=$("div",{className:"tile"},$("button",{className:"open",onclick:()=>go("agent:"+a)},
+        $("h2",{textContent:a}),$("div",{textContent:ROLES[a]||""}),busy&&$("span",{className:"chip doing",textContent:"עובד עכשיו"})));
+      card.style.setProperty("--c",COLORS[i%COLORS.length]);return card})))}
+function chat(app,name){
+  const key="agent:"+name,box=$("textarea",{value:drafts[key]||"",ariaLabel:"הודעה אל "+name,placeholder:"לכתוב אל "+name});
+  box.oninput=()=>drafts[key]=box.value;
+  const send=mode=>async()=>{const text=box.value;if(!text.trim())return say("כתוב קודם הודעה");
+    drafts[key]="";box.value="";
+    try{await api("/api/send",{id:key,agent:name,text,mode})}catch(e){drafts[key]=box.value=text;return}
+    say(mode==="live"?"נפתח חלון שיחה עם "+name:"נשלח אל "+name);await load(true)};
+  const talk=S.runs.filter(r=>r.node===key).reverse();
+  app.append($("nav",{},toProjects(),"/",$("button",{textContent:"כל הסוכנים",onclick:()=>go("agents")})),
+    $("h1",{textContent:name}),$("div",{textContent:ROLES[name]||""}),
+    ...talk.flatMap(r=>[$("div",{className:"bubble me",textContent:r.text}),
+      $("div",{className:"bubble",textContent:r.mode==="live"?"השיחה נפתחה בחלון במחשב":r.output||(r.done?"לא התקבלה תשובה":name+" עובד על זה...")})]),
+    ...(talk.length?[]:[$("p",{textContent:"עדיין אין הודעות. התשובה תופיע כאן."})]),
+    $("section",{},box,$("div",{className:"line"},$("button",{className:"primary",textContent:"שליחה",onclick:send("background")}),
+      !REMOTE&&$("button",{textContent:"לפתוח חלון שיחה",onclick:send("live")}))))}
 function render(){
   const trail=at&&path(at),app=document.getElementById("app");app.replaceChildren();
+  if(at==="agents")return agentsScreen(app);
+  if(at.startsWith("agent:"))return chat(app,at.slice(6));
   if(!trail){
     const waiting=S.projects.flatMap(p=>leaves(p).filter(l=>l.status==="waiting").map(l=>[p,l]));
     app.append($("h1",{textContent:"הפרויקטים שלי"}),
+      $("div",{className:"line",style:"margin-bottom:14px"},$("button",{className:"primary",textContent:"💬 שיחה ישירה עם סוכן",onclick:()=>go("agents")})),
       $("p",{textContent:"המספר הוא סדר העדיפות. גוררים ריבוע או לוחצים על החצים."}),
       $("div",{className:"grid"},...S.projects.map((p,i,l)=>tile(p,i,l,p.color||COLORS[i%COLORS.length]))),
       adder("root","פרויקט חדש"),
@@ -196,7 +226,7 @@ function render(){
     nested?$("div",{className:"grid"},...kids.map((k,i,l)=>tile(k,i,l,color))):$("div",{},...kids.map(row)),
     adder(n.id,trail.length===1?"תת פרויקט חדש":"משימה חדשה"),...questions(n),...panel(trail));
   app.querySelector(".sum").after(...share(n))}
-addEventListener("hashchange",()=>{at=location.hash.slice(1);S&&render()});
+addEventListener("hashchange",()=>{at=decodeURIComponent(location.hash.slice(1));S&&render()});
 const useKey=()=>{const k=location.hash.match(/^#k=([0-9a-f]{64})$/);if(k)localStorage.setItem(STORE,k[1])};
 addEventListener("hashchange",()=>{useKey();localStorage.getItem(STORE)&&start()});
 useKey();localStorage.getItem(STORE)?start():login();
