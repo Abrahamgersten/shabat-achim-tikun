@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="he" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>האזור האישי שלנו - עלון בית הספר</title>
+<meta name="theme-color" content="#142c56">
+<meta name="robots" content="noindex">
+<link rel="icon" href="https://abrahamgersten.github.io/shabat-achim-sections/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="https://abrahamgersten.github.io/shabat-achim-sections/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Bellefair&family=Bona+Nova:wght@700&family=David+Libre:wght@700&family=Gveret+Levin&family=Noto+Serif+Hebrew:wght@900&family=Fredoka:wght@700&family=Frank+Ruhl+Libre:wght@500;900&family=Heebo:wght@400;500;700;800&family=Karantina:wght@700&family=Playpen+Sans+Hebrew:wght@800&family=Rubik:wght@500;800&family=Rubik+Bubbles&family=Rubik+Wet+Paint&family=Secular+One&family=Suez+One&family=Varela+Round&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../mishpacha/css/base.css?v=34">
+<link rel="stylesheet" href="../mishpacha/css/family.css?v=68">
+<link rel="stylesheet" href="../mishpacha/css/wow.css?v=50">
+<link rel="stylesheet" href="../mishpacha/css/fill.css?v=68">
+<link rel="stylesheet" href="../mishpacha/css/fun.css?v=49">
+<link rel="stylesheet" href="css/school.css?v=8710818">
+</head>
+<body class="fam">
+<a class="skip-link" href="#main">דלגו לתוכן הראשי</a>
+
+<header class="site-header">
+  <div class="wrap header-row">
+    <a href="../" class="brand">
+      <img src="../mishpacha/assets/img/logo.webp" alt="שבת אחים" width="104" height="58">
+      <span class="brand-name">עלון בית הספר</span>
+    </a>
+    <!-- צלילים וגלגל שיניים (20.12): בכל מסך, רק למשפחה (בית במשפחה המורחבת לא רואה אותם) -->
+    <div class="hd-tools" id="hdTools" hidden>
+      <button class="hd-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="צלילים של חגיגה">
+        <img id="soundIc" src="../mishpacha/assets/fun/speaker.webp" alt="" width="26" height="26">
+      </button>
+      <div class="gear">
+        <button class="hd-btn" id="gearBtn" type="button" aria-expanded="false" aria-controls="gearMenu" aria-label="ההגדרות של העלון">
+          <img src="../mishpacha/assets/fun/gear.webp" alt="" width="26" height="26">
+        </button>
+        <nav class="gear-menu" id="gearMenu" aria-label="ההגדרות של העלון" hidden>
+          <ul>
+            <li><a href="#"><img src="../mishpacha/assets/fun/house-with-garden.webp" alt="" width="28" height="28">לבית העלון</a></li>
+            <li><a href="#design"><img src="../mishpacha/assets/fun/framed-picture.webp" alt="" width="28" height="28">העיצוב, ההקדשה והפנייה</a></li>
+            <li><a href="#sections"><img src="../mishpacha/assets/fun/books.webp" alt="" width="28" height="28">בחירת מדורים</a></li>
+            <li><a href="#table"><img src="../mishpacha/assets/fun/red-question-mark.webp" alt="" width="28" height="28">שאלת השבוע לכיתות</a></li>
+            <li data-iv><a href="#interview"><img src="../mishpacha/assets/fun/microphone.webp" alt="" width="28" height="28">ריאיון בבית הספר</a></li>
+            <li data-ext hidden><a href="#houses"><img src="../mishpacha/assets/fun/houses.webp" alt="" width="28" height="28">ניהול הכיתות</a></li>
+            <li><a href="#change"><img src="../mishpacha/assets/fun/memo.webp" alt="" width="28" height="28">בקשות מיוחדות</a></li>
+            <li><a href="#archive"><img src="../mishpacha/assets/fun/newspaper.webp" alt="" width="28" height="28">הגיליונות הקודמים</a></li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+
+    <div class="home-card" id="loading" role="status"><p>טוענים את האזור האישי שלכם...</p></div>
+
+    <div class="home-card" id="missing" hidden>
+      <h2>לא מצאנו את האזור האישי שלכם</h2>
+      <p>כדי להיכנס צריך לפתוח את הקישור האישי של בית הספר, כמו שקיבלתם אותו מאיתנו. כדאי לבדוק שהקישור הועתק עד הסוף.</p>
+      <div class="home-actions"><a class="btn btn-primary" href="../">לנסות שוב</a></div>
+    </div>
+
+    <div id="app" hidden>
+
+      <!-- בית העלון (20.12): שם העלון, הפרשה, ברכה, וכפתור אחד גדול -->
+      <section class="view" id="vHome" aria-labelledby="homeTitle">
+        <div class="hm-hero">
+          <div class="hm-top">
+            <img id="famLogo" alt="" hidden>
+            <div class="hm-id">
+              <p class="hm-leaflet" id="hmLeaflet"></p>
+              <p class="hm-par" id="hmPar"></p>
+            </div>
+          </div>
+          <h1 class="hm-title" id="homeTitle" tabindex="-1"></h1>
+          <p class="hm-lead" id="hmLead" hidden></p>
+          <a class="btn btn-primary btn-lg hm-cta" id="goMake" href="#make"></a>
+          <p class="hm-state" id="hmState"></p>
+          <!-- ריאיון למילוי עצמי (אברהם 23.12 בלילה): מחכים לתשובות, או שהן כבר הגיעו. home.js ivCard -->
+          <p class="hm-iv" id="hmIv" role="status" hidden><img src="../mishpacha/assets/fun/microphone.webp" alt="" width="36" height="36"><span id="hmIvText"></span> <a class="btn btn-outline btn-sm" href="#interview" id="hmIvGo"></a></p>
+          <!-- אירוע משפחתי של השבוע (25.12): בר מצווה, חתונה, לידה... הנוסחים ב-qbank.js (ui.ev), המסך ב-fill.js (eventStep) -->
+          <p class="hm-iv hm-ev" id="hmEvent" hidden><img src="../mishpacha/assets/fun/party-popper.webp" alt="" width="36" height="36"><span id="hmEventText"></span> <a class="btn btn-outline btn-sm" href="#event" id="hmEventGo"></a></p>
+          <a class="btn btn-outline hm-latest" id="hmLatest" target="_blank" rel="noopener" hidden></a>
+          <img class="hm-art" src="../mishpacha/assets/fun/newspaper.webp" alt="" width="192" height="192">
+        </div>
+        <!-- תזכורת למשפחות, משפחה אחרי משפחה (אברהם 27.12). נבנה ב-home.js (houses: drawRemind), הנוסחים ב-config.js
+             (ui.inv.rm*, remindText) -->
+        <section class="home-card rm-card" id="hmRemind" aria-labelledby="rmTitle" data-ext hidden></section>
+        <!-- עלון משותף: הזמנת המשפחות. 27.12 (אברהם: "להפוך את הסדר למעלה שיהיה את האפשרות שלי לבוא לשבוע הזה ומתחת
+             לזה שיהיה את האפשרות לצרף או להזין את המשפחות"): מתחת לכפתור של השבוע ולתזכורות, ולא לפניהם.
+             הנוסחים ב-config.js (ui.inv), הקוד ב-home.js (houses) -->
+        <section class="home-card inv-card" id="hmInvite" aria-labelledby="invTitle" data-ext hidden>
+          <div class="inv-head">
+            <img src="../mishpacha/assets/fun/houses.webp" alt="" width="72" height="72">
+            <div>
+              <h2 id="invTitle"></h2>
+              <p class="inv-lead" id="invLead"></p>
+            </div>
+          </div>
+          <ol class="inv-steps" id="invSteps"></ol>
+          <div class="inv-field">
+            <label for="invName" id="invLabel"></label>
+            <div class="invite-row">
+              <input id="invName" type="text" maxlength="40" autocomplete="off" aria-describedby="invErr">
+              <button class="btn btn-primary" type="button" id="invAdd"></button>
+            </div>
+            <p class="field-error" id="invErr" hidden></p>
+          </div>
+          <p class="inv-status" id="invStatus" role="status" aria-live="polite"></p>
+          <details class="inv-more" id="invMore" hidden>
+            <summary id="invMoreSum"></summary>
+            <ul class="invite-list" id="invList"></ul>
+          </details>
+          <p class="inv-foot"><span id="invWarn"></span> <a class="btn-text" href="#houses" id="invManage"></a></p>
+        </section>
+        <!-- השאלה המשותפת של השבוע בעלון משותף (אברהם 23.12). המארגנים בוחרים אותה כאן; משפחה מוזמנת רואה אותה ועונה אם בא לה.
+             הנוסחים ב-config.js (ui.shared), הקוד ב-home.js (sharedCard, sharedHouse) -->
+        <section class="home-card sq-card" id="hmShared" aria-labelledby="sqTitle" hidden>
+          <div class="sq-head">
+            <img src="../mishpacha/assets/fun/red-question-mark.webp" alt="" width="56" height="56">
+            <div>
+              <h2 id="sqTitle"></h2>
+              <p class="sq-q" id="sqNow"></p>
+            </div>
+          </div>
+          <p class="sq-lead" id="sqLead"></p>
+          <p class="st-optional" id="sqFree"></p>
+          <div class="sq-org" id="sqOrg" hidden>
+            <p class="fam-help" id="sqAuto" hidden></p>
+            <div class="field">
+              <label for="sqSel" id="sqSelLabel"></label>
+              <select id="sqSel" aria-describedby="sqStatus"></select>
+            </div>
+            <div class="field" id="sqOwnBox" hidden>
+              <label for="sqOwn" id="sqOwnLabel"></label>
+              <textarea id="sqOwn" rows="2" maxlength="200" aria-describedby="sqOwnHelp sqErr"></textarea>
+              <p class="fam-help" id="sqOwnHelp"></p>
+              <div class="home-actions"><button class="btn btn-primary" type="button" id="sqSave"></button></div>
+            </div>
+            <p class="field-error" id="sqErr" role="alert" hidden></p>
+            <p class="inv-status" id="sqStatus" role="status" aria-live="polite"></p>
+          </div>
+          <div class="home-actions" id="sqHouse" hidden><a class="btn btn-navy" href="#shared" id="sqGo"></a></div>
+        </section>
+        <ul class="hm-tiles" id="hmTiles">
+          <li><a class="hm-tile" href="#archive"><img src="../mishpacha/assets/fun/newspaper.webp" alt="" width="56" height="56"><span class="hm-tile-t"><span class="hm-tile-name">הגיליונות הקודמים</span><span class="hm-tile-text" id="tArchive"></span></span></a></li>
+          <li data-ext hidden><a class="hm-tile" href="#houses"><img src="../mishpacha/assets/fun/houses.webp" alt="" width="56" height="56"><span class="hm-tile-t"><span class="hm-tile-name">ניהול הכיתות</span><span class="hm-tile-text" id="tHouses"></span></span></a></li>
+          <li><a class="hm-tile" href="#change"><img src="../mishpacha/assets/fun/memo.webp" alt="" width="56" height="56"><span class="hm-tile-t"><span class="hm-tile-name">בקשות מיוחדות</span><span class="hm-tile-text">תיקון בעלון, או בקשה קבועה</span></span></a></li>
+          <li><a class="hm-tile" href="#settings"><img src="../mishpacha/assets/fun/gear.webp" alt="" width="56" height="56"><span class="hm-tile-t"><span class="hm-tile-name">ההגדרות של העלון</span><span class="hm-tile-text">עיצוב העלון והתמונות, מדורים, שאלת השבוע לכיתות וצלילים</span></span></a></li>
+        </ul>
+        <!-- משפחה מוזמנת יכולה להשאיר מייל כבר כאן, גם בלי לשלוח תכנים (אברהם 23.12: "וזה לא חובה") -->
+        <section class="home-card house-mail hm-mail" id="hmMail" aria-labelledby="hmMailTitle" hidden>
+          <h2 id="hmMailTitle"></h2>
+          <div class="field">
+            <label for="hmEmail">כתובת מייל <span class="opt">(לא חובה)</span></label>
+            <input id="hmEmail" type="email" autocomplete="email" dir="ltr" aria-describedby="hmEmailHelp hmEmailErr">
+            <p class="fam-help" id="hmEmailHelp"></p>
+            <p class="field-error" id="hmEmailErr" hidden></p>
+          </div>
+          <label class="fam-check" for="hmConsent"><input id="hmConsent" type="checkbox" aria-describedby="hmConsentErr"> <span><span id="hmConsentText"></span></span></label>
+          <p class="field-error" id="hmConsentErr" hidden></p>
+          <div class="home-actions"><button class="btn btn-navy" type="button" id="hmMailSave"></button></div>
+          <p class="inv-status" id="hmMailStatus" role="status" aria-live="polite"></p>
+        </section>
+        <!-- רעיון קטן להורים, אחר בכל שבוע (21.12, חוות הדעת של GPT); הרעיונות ב-config.js: PARENT_IDEAS -->
+        <div class="hm-idea" id="hmIdea" hidden>
+          <img src="../mishpacha/assets/fun/light-bulb.webp" alt="" width="40" height="40">
+          <p><strong>רעיון לשבוע הזה:</strong> <span id="hmIdeaText"></span></p>
+        </div>
+        <p class="hm-secret" id="hmSecret" hidden>🔒 הקישור לאזור האישי הוא כמו סיסמה: מי שמחזיק אותו נכנס לכאן. שמרו אותו לעצמכם, ואל תעבירו אותו הלאה.</p>
+      </section>
+
+      <!-- התכנים של השבוע: בחירה, שאלות, סיכום ושליחה (js/fill.js, 20.12) -->
+      <section class="home-card view" id="p-content" aria-labelledby="cTitle" hidden>
+        <div class="vw-back"><a class="btn-text" href="#">חזרה לבית העלון</a></div>
+        <h2 class="visually-hidden" id="cTitle" tabindex="-1">התכנים שלכם לעלון של השבוע</h2>
+        <div class="home-sent" id="cSent" role="status" hidden></div>
+        <div class="home-sent" id="cDraft" role="status" hidden>שמרנו את מה שהתחלתם למלא, והוא עוד לא נשלח. הטיוטה שמורה רק במכשיר הזה: ממכשיר אחר היא לא תופיע. <button type="button" class="btn-text" id="cDraftDrop">למחוק את הטיוטה</button></div>
+
+        <div class="cw" id="cWork">
+          <div class="cw-main">
+            <div class="cw-flow" id="fJourney" hidden></div>
+            <div class="cw-flow" id="fChoose" hidden></div>
+            <div class="cw-flow" id="cHub" hidden></div>
+            <div class="cw-flow" id="fGuided" hidden></div>
+            <div class="cw-flow" id="fWeekly" hidden></div>
+            <div class="cw-flow" id="fInterview" hidden></div>
+            <div class="cw-flow" id="fFree" hidden>
+              <div class="st-top"><button type="button" class="btn-text" id="freeBack">חזרה</button></div>
+              <h3 class="st-q">כתיבה חופשית ותמונות</h3>
+              <div class="fields" style="margin-top:10px">
+                <div class="field">
+                  <label for="cText">הטקסט שתרצו שיופיע בעלון</label>
+                  <textarea id="cText" rows="6" placeholder="כותבים כאן, בחופשיות. אנחנו נסדר את זה יפה בעלון."></textarea>
+                </div>
+              </div>
+              <details class="fam-ideas" style="margin-top:14px">
+                <summary class="fs-h" style="cursor:pointer;margin-top:12px">צריכים רעיון? הנה כמה דברים שבתי ספר שולחים</summary>
+                <ul class="fam-ideas-list" id="ideasList"></ul>
+              </details>
+              <div class="home-drop">
+                <strong id="photoLimit"></strong>
+                <button type="button" class="ph-invite" id="pick"><img class="ph-invite-ic" src="../mishpacha/assets/fun/camera-with-flash.webp" alt="" width="96" height="96"><span class="ph-invite-t"><span class="ph-invite-name">הוספת תמונות מהגלריה</span><span class="ph-invite-text">אפשר לבחור כמה תמונות יחד</span></span><span class="ph-invite-flash" aria-hidden="true"></span></button>
+              </div>
+              <p class="fam-help" id="groupHelp" hidden>לכמה תמונות מאותו אירוע אפשר לתת כותרת אחת: כותבים אותה בתמונה הראשונה, ומסמנים בתמונות שאחריה "אותה כותרת כמו התמונה שלפניה".</p>
+              <ul class="home-photos" id="photos"></ul>
+              <div class="fields" style="margin-top:14px">
+                <div class="field">
+                  <label for="cNotes">הערות בשבילנו <span class="opt">(לא חובה)</span></label>
+                  <textarea id="cNotes" rows="2"></textarea>
+                </div>
+              </div>
+              <div class="st-nav"><button type="button" class="btn btn-primary" id="freeDone">סיימנו</button></div>
+            </div>
+            <input type="file" id="file" accept="image/*" multiple hidden>
+          </div>
+          <aside class="cw-sheet" aria-label="כך המדור שלכם ייראה בעלון">
+            <p class="cw-sheet-h">כך זה ייכנס לעלון</p>
+            <div class="cw-paper" id="sheet" aria-live="off"></div>
+            <p class="fam-help cw-meta" id="sheetMeta"></p>
+          </aside>
+        </div>
+        <p class="fam-help cw-where" id="contentWhere"></p>
+        <div class="house-mail" id="hMail" hidden>
+          <p class="house-mail-h" id="hMailTitle"></p>
+          <div class="field">
+            <label for="hEmail">כתובת מייל <span class="opt">(לא חובה)</span></label>
+            <input id="hEmail" type="email" autocomplete="email" dir="ltr" aria-describedby="hEmailHelp hEmailErr">
+            <p class="fam-help" id="hEmailHelp"></p>
+            <p class="field-error" id="hEmailErr" hidden></p>
+          </div>
+          <label class="fam-check" for="hConsent"><input id="hConsent" type="checkbox" aria-describedby="hConsentErr"> <span><span id="hConsentText"></span></span></label>
+          <p class="field-error" id="hConsentErr" hidden></p>
+        </div>
+        <p class="form-error" id="cErr" role="alert" hidden></p>
+        <div class="home-ok" id="cOk" role="status" hidden></div>
+        <div class="cw-sendbar" id="cSendBar" hidden><button class="btn btn-primary btn-lg" type="button" id="cSend">שליחה לעלון</button></div>
+      </section>
+
+      <!-- הבתים במשפחה המורחבת: קישור לכל בית, ומה נכנס לעלון של השבוע -->
+      <section class="home-card view" id="p-houses" aria-labelledby="hTitle" hidden>
+        <div class="vw-back"><a class="btn-text" href="#">חזרה לבית העלון</a></div>
+        <h2 tabindex="-1" id="hTitle">הכיתות שכותבות בעלון</h2>
+        <p class="fam-help">לכל כיתה יש קישור משלה. שולחים את הקישור למחנך או למחנכת, ומשם הם עונים על שתי שאלות קצרות ומוסיפים תמונה. כאן רואים מה כל כיתה שלחה השבוע, ובוחרים מה נכנס לעלון.</p>
+        <!-- ההדרכה למי שמזמין (אברהם 21.12), אותו נוסח כמו בסוף ההרשמה: C.inviteHow -->
+        <details class="invite-how invite-how-box" id="hHow">
+          <summary>איך זה עובד, ואיזה קישור שולחים</summary>
+          <ol class="who-steps" id="hHowList"></ol>
+          <p class="invite-warn" id="hWarn"></p>
+        </details>
+        <ul class="hs-list" id="houses"></ul>
+        <p id="housesEmpty" class="fam-help" style="margin-top:12px" hidden>עוד לא הוספתם כיתות. כתבו למטה את השם של הכיתה הראשונה, למשל "כיתה א'" או "כיתה ג'2".</p>
+        <div class="fields hs-add">
+          <div class="field">
+            <label for="houseName">השם של הכיתה</label>
+            <input id="houseName" type="text" maxlength="40" aria-describedby="houseErr">
+            <p class="field-error" id="houseErr" hidden></p>
+          </div>
+        </div>
+        <div class="home-actions"><button type="button" class="btn btn-primary" id="houseAdd">הוספת הכיתה וקבלת קישור</button></div>
+        <p class="fam-help" id="housesStatus" role="status" aria-live="polite"></p>
+      </section>
+
+      <!-- החלפת מדורים -->
+      <section class="home-card view" id="p-sections" aria-labelledby="sTitle" hidden>
+        <div class="vw-back"><a class="btn-text" href="#">חזרה לבית העלון</a></div>
+        <h2 tabindex="-1" id="sTitle">המדורים של העלון שלכם</h2>
+        <p class="fam-help">כאן בוחרים את המדורים של העלון. אפשר להסיר מדור ולבחור מדור אחר במקומו (עד ארבעה מדורים), ואז לשמור. הבחירה עוברת לצוות שמכין את העלון שלכם.</p>
+        <div id="sectionsRoot" style="margin-top:16px"></div>
+        <p class="form-error" id="sErr" role="alert" hidden></p>
+        <div class="home-ok" id="sOk" role="status" hidden></div>
+        <div class="home-actions"><button class="btn btn-primary btn-lg" type="button" id="sSend">שמירת המדורים שבחרנו</button></div>
+      </section>
+
+      <!-- שינוי העיצוב -->
+      <section class="home-card view" id="p-design" aria-labelledby="desTitle" hidden>
+        <div class="vw-back"><a class="btn-text" href="#">חזרה לבית העלון</a></div>
+        <h2 tabindex="-1" id="desTitle">רוצים לשנות את העיצוב של העלון?</h2>
+        <p class="fam-help">כאן אפשר לבקש עיצוב אחר לעלון: עיצוב, רקע, עיצוב לתמונות, עיצוב לשם העלון, לוגו ופתקית, ובסוף העמוד גם כותרת המשנה, הפנייה וההקדשה. אחרי השמירה הבקשה עוברת לצוות שמכין את העלון שלכם.</p>
+
+        <h3 class="home-sub">העיצוב של העלון</h3>
+        <div class="opt-grid opt-grid-2" id="dDesignGrid" role="radiogroup" aria-label="בחירת עיצוב"></div>
+
+        <div id="dBgBox">
+          <h3 class="home-sub">צבע הרקע</h3>
+          <div class="opt-grid opt-grid-3" id="dBgGrid" role="radiogroup" aria-label="בחירת רקע"></div>
+        </div>
+        <p class="fam-help" id="dBgFixed" hidden>הרקע של העיצוב הזה קבוע, ולכן אין בו בחירת רקע.</p>
+
+        <h3 class="home-sub">העיצוב של התמונות</h3>
+        <div class="opt-grid opt-grid-2" id="dPhotoGrid" role="radiogroup" aria-label="בחירת עיצוב לתמונות"></div>
+
+        <div id="dTitleBox">
+          <h3 class="home-sub">העיצוב של שם העלון</h3>
+          <p class="fam-help">כך ייראה שם העלון בראש העמוד הראשון.</p>
+          <div class="opt-grid opt-grid-3" id="dTitleGrid" role="radiogroup" aria-label="בחירת עיצוב לשם העלון"></div>
+          <p class="fam-help" id="dTitleStatus" role="status" aria-live="polite"></p>
+          <div class="home-actions"><button type="button" class="btn btn-outline" id="dTitleMore">הראו לנו כותרות אחרות</button></div>
+        </div>
+        <p class="fam-help" id="dTitlePlain" hidden>בעיצוב מגילה שם העלון נכתב על המגילה עצמה, ולכן אין בו בחירת עיצוב לשם העלון.</p>
+
+        <h3 class="home-sub">הלוגו שלכם</h3>
+        <p class="fam-help">אפשר לבחור כאן לוגו חדש, או להעלות לוגו משלכם. אם לא בוחרים לוגו חדש, הלוגו שלכם נשאר כמו שהוא.</p>
+        <div class="fields" style="margin:12px 0 16px">
+          <div class="field">
+            <label for="dLogoText">המילים שיופיעו בלוגו</label>
+            <input id="dLogoText" type="text" aria-describedby="dLogoTextErr">
+            <p class="field-error" id="dLogoTextErr" hidden></p>
+          </div>
+        </div>
+        <div class="logo-tabs" id="dLogoTabs" role="group" aria-label="סדרות של לוגואים"></div>
+        <div class="opt-grid opt-grid-3 logo-grid" id="dLogoGrid" role="radiogroup" aria-label="בחירת לוגו חדש"></div>
+        <p class="fam-help" id="dLogoStatus" role="status" aria-live="polite"></p>
+        <div class="home-actions" id="dLogoKeepBox" hidden><button type="button" class="btn btn-outline" id="dLogoKeep">להשאיר את הלוגו שיש לנו היום</button></div>
+        <div class="logo-actions">
+          <div class="logo-action" id="dLogoMoreBox" hidden>
+            <h3>אף אחד מהם לא מתאים לכם?</h3>
+            <p>בלחיצה אחת תקבלו שלושה לוגואים אחרים, בסגנון אחר ובצבעים אחרים. אפשר ללחוץ כמה פעמים שרוצים.</p>
+            <button type="button" class="btn btn-outline" id="dLogoMore">הראו לנו לוגואים אחרים</button>
+          </div>
+          <div class="logo-action">
+            <h3>יש לכם לוגו משלכם?</h3>
+            <p>אפשר להעלות אותו, והוא זה שיופיע בעלון. הכי טוב קובץ PNG עם רקע שקוף.</p>
+            <label class="btn btn-outline" for="dLogoFile">העלאת לוגו משלכם</label>
+            <input class="visually-hidden" id="dLogoFile" type="file" accept="image/png,image/jpeg,image/webp">
+            <p class="field-error" id="dLogoFileErr" hidden></p>
+          </div>
+        </div>
+
+        <h3 class="home-sub">הפתקית בעלון</h3>
+        <p class="fam-help">בכל עלון יש פתקית קטנה שמזמינה את התלמידים לעשות משהו יחד עם המשפחה בשבת. כאן בוחרים מה יהיה כתוב בה, או מוותרים עליה.</p>
+        <div class="plan-grid" id="dCtaGrid" role="radiogroup" aria-label="בחירת הפתקית"></div>
+
+        <!-- 21.12 (חוות הדעת של GPT): כותרת משנה, פנייה והקדשה עברו מההרשמה לכאן -->
+        <h3 class="home-sub">כותרת משנה, פנייה והקדשה</h3>
+        <p class="fam-help">אפשר להשאיר כמו שזה. מה שתשנו כאן ייכנס לעלון הבא.</p>
+        <div class="fields fam-fields">
+          <div class="field field-wide">
+            <label for="dSub">כותרת משנה <span class="opt">(לא חובה)</span></label>
+            <input id="dSub" type="text" maxlength="60" aria-describedby="dSubHelp">
+            <p class="fam-help" id="dSubHelp">שורה קטנה שמופיעה מתחת לשם העלון.</p>
+          </div>
+          <div class="field">
+            <label for="dSal">הפנייה בתחילת דבר התורה</label>
+            <input id="dSal" type="text" maxlength="30" list="dSalList" aria-describedby="dSalHelp">
+            <datalist id="dSalList"><option value="תלמידים יקרים"><option value="הורים ותלמידים יקרים"><option value="אהובים ויקרים"><option value="משפחות יקרות"></datalist>
+            <p class="fam-help" id="dSalHelp">אפשר לבחור מהרשימה או לכתוב בעצמכם.</p>
+          </div>
+          <div class="field field-wide">
+            <label for="dDed">הקדשה <span class="opt">(לא חובה)</span></label>
+            <input id="dDed" type="text" maxlength="80" aria-describedby="dDedHelp">
+            <p class="fam-help" id="dDedHelp">לדוגמה: "לע"נ..." או "לכבוד...". תופיע בתיבה קטנה בעלון.</p>
+          </div>
+        </div>
+
+        <p class="form-error" id="dErr" role="alert" hidden></p>
+        <div class="home-ok" id="dOk" role="status" hidden></div>
+        <div class="home-actions"><button class="btn btn-primary btn-lg" type="button" id="dSend">שמירת השינויים</button></div>
+      </section>
+
+      <!-- הגיליונות הקודמים -->
+      <section class="home-card view" id="p-archive" aria-labelledby="aTitle" hidden>
+        <div class="vw-back"><a class="btn-text" href="#">חזרה לבית העלון</a></div>
+        <h2 tabindex="-1" id="aTitle">הגיליונות הקודמים שלכם</h2>
+        <p class="fam-help">כל עלון שהכנו לכם נשמר כאן. אפשר לפתוח אותו, להדפיס אותו שוב או לשמור אותו במכשיר.</p>
+        <p id="archiveEmpty" style="margin-top:12px" hidden>העלון הראשון שלכם עוד בהכנה. ברגע שהוא יהיה מוכן, הוא יופיע כאן.</p>
+        <ul class="home-archive" id="archive"></ul>
+      </section>
+
+      <!-- בקשת שינוי במילים שלהם (אברהם 22.12): בינה מלאכותית מתקנת, והעלון המתוקן מחכה לאישור של אברהם -->
+      <section class="home-card view" id="p-change" aria-labelledby="chTitle" hidden>
+        <div class="vw-back"><a class="btn-text" href="#">חזרה לבית העלון</a></div>
+        <h2 tabindex="-1" id="chTitle">יש לכם בקשה מיוחדת?</h2>
+        <p class="fam-help">כתבו במילים שלכם מה אתם מבקשים: תיקון בטקסט, כיתוב של תמונה, תמונה שצריך להוריד, מדור אחר, או כל בקשה מיוחדת אחרת. הבקשה מגיעה לצוות שמכין את העלון שלכם.</p>
+        <div class="field" style="margin-top:16px">
+          <label for="chText">מה הבקשה שלכם?</label>
+          <textarea id="chText" rows="6" maxlength="1500" aria-describedby="chHelp chErr" placeholder="לדוגמה: בכיתוב של התמונה השנייה כתבו &quot;כיתה ג'&quot; במקום &quot;כיתה ד'&quot;."></textarea>
+          <p class="fam-help" id="chHelp">אפשר לבקש כמה דברים באותה הודעה. אם משהו לא יהיה ברור, נחזור אליכם.</p>
+        </div>
+        <fieldset class="field ch-scope" id="chScope" hidden><legend id="chScopeTitle"></legend><div id="chScopeList"></div></fieldset>
+        <p class="form-error" id="chErr" role="alert" hidden></p>
+        <div class="home-ok" id="chOk" role="status" hidden></div>
+        <div class="st-nav"><button type="button" class="btn btn-primary" id="chSend">שליחת הבקשה</button></div>
+      </section>
+
+      <!-- ההגדרות: אותו תפריט כמו גלגל השיניים, במסך מלא -->
+      <section class="home-card view" id="vSettings" aria-labelledby="setTitle" hidden>
+        <div class="vw-back"><a class="btn-text" href="#">חזרה לבית העלון</a></div>
+        <h2 tabindex="-1" id="setTitle">ההגדרות של העלון</h2>
+        <ul class="set-list">
+          <li><a class="hm-tile" href="#design"><img src="../mishpacha/assets/fun/framed-picture.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">העיצוב, ההקדשה והפנייה</span><span class="hm-tile-text">עיצוב, רקע, עיצוב התמונות, שם העלון, הלוגו, הפתקית, כותרת המשנה, הפנייה וההקדשה</span></span></a></li>
+          <li><a class="hm-tile" href="#sections"><img src="../mishpacha/assets/fun/books.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">בחירת מדורים</span><span class="hm-tile-text">אילו מדורים יהיו בעלון שלכם</span></span></a></li>
+          <li><a class="hm-tile" href="#table"><img src="../mishpacha/assets/fun/red-question-mark.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">שאלת השבוע לכיתות</span><span class="hm-tile-text">השאלה של השבוע, או שאלה משלכם</span></span></a></li>
+          <li data-iv><a class="hm-tile" href="#interview"><img src="../mishpacha/assets/fun/microphone.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">ריאיון בבית הספר</span><span class="hm-tile-text">שיחה עם ההנהלה, נעים להכיר, אמת או אגדה</span></span></a></li>
+          <li data-iv><a class="hm-tile" href="#ivprint"><img src="../mishpacha/assets/fun/printer.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">דפי ריאיון להדפסה</span><span class="hm-tile-text">מראיינים עם דף ועט, ואחר כך מקלידים</span></span></a></li>
+          <li data-ext hidden><a class="hm-tile" href="#houses"><img src="../mishpacha/assets/fun/houses.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">ניהול הכיתות</span><span class="hm-tile-text">קישור לכל כיתה, ומה נכנס לעלון</span></span></a></li>
+          <li><a class="hm-tile" href="#change"><img src="../mishpacha/assets/fun/memo.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">בקשות מיוחדות</span><span class="hm-tile-text">תיקון בעלון, או בקשה לכל העלונים</span></span></a></li>
+          <li><a class="hm-tile" href="#archive"><img src="../mishpacha/assets/fun/newspaper.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">הגיליונות הקודמים</span><span class="hm-tile-text">כל העלונים שקיבלתם</span></span></a></li>
+          <li><button class="hm-tile set-sound" type="button" id="soundRow" aria-pressed="true"><img id="soundRowIc" src="../mishpacha/assets/fun/speaker.webp" alt="" width="48" height="48"><span class="hm-tile-t"><span class="hm-tile-name">צלילים של חגיגה</span><span class="hm-tile-text" id="soundRowText">פועלים: מחיאות כפיים קצרות כשמסיימים</span></span></button></li>
+        </ul>
+      </section>
+
+      <!-- דפי ריאיון להדפסה (אברהם 27.12: "שבהגדרות יהיה אופציה להדפסה של הראיונות") -->
+      <section class="home-card view" id="vIvPrint" aria-labelledby="ivpTitle" hidden>
+        <div class="vw-back"><a class="btn-text" href="#settings">חזרה להגדרות</a></div>
+        <h2 tabindex="-1" id="ivpTitle">דפי ריאיון להדפסה</h2>
+        <p class="fam-help">מעדיפים לראיין עם דף ועט? בוחרים ריאיון ומדפיסים את הדף. אחרי הריאיון נכנסים ל"ריאיון בבית הספר" ומקלידים את התשובות.</p>
+        <ul class="ivp-list" id="ivpList"></ul>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer" style="margin-top:40px">
+  <div class="wrap footer-row"><p>שבת אחים - עלון בית הספר</p></div>
+</footer>
+
+<!-- דף הריאיון להדפסה: מתמלא רק כשלוחצים "הדפסת דף הריאיון" -->
+<div id="printSheet" class="print-sheet"></div>
+
+<script src="../mishpacha/js/config.js?v=8710818"></script>
+<script src="js/config.school.js?v=8710818"></script>
+<script src="js/flags.school.js?v=8710818"></script>
+<script src="js/invite-video.js?v=8710818"></script>
+<script src="../mishpacha/js/qbank.js?v=8710818"></script>
+<script src="js/qbank.school.js?v=8710818"></script>
+<script src="js/late.school.js?v=8710818"></script>
+<script src="js/paths.school.js?v=8710818"></script>
+<script src="js/data.js?v=8710818"></script>
+<script src="js/placement.js?v=8710818"></script>
+<script src="js/sections.js?v=8710818"></script>
+<script src="js/logo_wow.js?v=8710818"></script>
+<script src="js/logo_photo.js?v=8710818"></script>
+<script src="js/logo.js?v=8710818"></script>
+<script src="js/title.js?v=8710818"></script>
+<script src="js/fun.js?v=8710818"></script>
+<script src="js/fill.js?v=8710818"></script>
+<script src="js/home.js?v=8710818"></script>
+</body>
+</html>

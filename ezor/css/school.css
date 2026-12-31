@@ -1,0 +1,30 @@
+/* האזור האישי של בתי הספר: רק מה שאין באתר של המשפחות. כל השאר מגיע מ-../mishpacha/css/ */
+.ch-scope { border: 0; padding: 0; margin: 18px 0 0; }
+.ch-scope legend { font-weight: 700; padding: 0; margin-bottom: 8px; }
+.ch-scope .fam-check { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1.5px solid var(--line, #d9dee8); border-radius: 14px; margin-top: 8px; cursor: pointer; min-height: 44px; }
+.ch-scope .fam-check:has(input:checked) { border-color: var(--navy, #1d3a6e); background: rgba(29, 58, 110, .05); }
+.ch-scope input[type="radio"] { width: 20px; height: 20px; margin-top: 3px; flex: none; accent-color: var(--navy, #1d3a6e); }
+/* דף השאלה לכיתה: ארבעה פתקים בעמוד, עם קו גזירה ביניהם */
+@media print {
+  #printSheet.ps-class .ps-slip { height: 62mm; padding: 5mm 0 0; border-bottom: 1px dashed #777; break-inside: avoid; }
+  #printSheet.ps-class .ps-slip:last-child { border-bottom: 0; }
+  #printSheet.ps-class h2.ps-q { font-size: 15pt; margin: 2mm 0 3mm; }
+  #printSheet.ps-class .ps-meta { font-size: 9pt; margin: 0; }
+  #printSheet.ps-class .ps-rule { height: 8mm; }
+}
+/* קישור לתלמידים: בתוך שאלת השבוע באזור האישי, והדף של התלמידים */
+.pp-box { margin-top: 22px; padding-top: 18px; border-top: 1.5px dashed var(--sky-mid, #cdeaff); }
+.pp-title { font-size: 1.05rem; font-weight: 800; margin: 0 0 6px; color: var(--navy, #142c56); }
+.pp-count { margin-top: 20px; }
+.pp-list { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 10px; }
+.pp-item { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; padding: 12px 14px; border-radius: 14px; background: var(--cream, #fffaf0); border: 1.5px solid transparent; }
+.pp-item.is-in { background: var(--leaf-light, #e3f6ec); border-color: var(--leaf, #18724e); }
+.pp-item p { margin: 4px 0 0; overflow-wrap: anywhere; }
+.pp-item .btn { flex: none; }
+.pp-t { min-width: 0; }
+.pp-school { font-weight: 700; color: var(--ink-soft, #435365); margin: 0 0 6px; }
+.pp-form .pp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.pp-form .btn { width: 100%; margin-top: 14px; }
+@media (max-width: 480px) { .pp-form .pp-row { grid-template-columns: 1fr; } .pp-item { flex-direction: column; } .pp-item .btn { align-self: stretch; } }
+.ch-scope .fam-check > span { font-weight: 400; }
+.ch-scope .fam-check strong { font-weight: 700; }

@@ -341,14 +341,17 @@
     // דרך הדף ביניים הזה"): מי שהשיק את העלון נכנס ישר לתמונות. דף הפתיחה נשאר רק לבית מוזמן: שם הוא כותב איך השם
     // שלו ייכתב בעלון, רואה עד מתי שולחים, ומבין שזה רגע משפחתי כיפי (האפיון של 24.12).
     function firstStep() { return house ? 'hi' : 'photos'; }
+    var freeFirst = !!C.FREE_FIRST && !house;
     var BOX = { journey: 'fJourney', choose: 'fChoose', hub: 'cHub', guided: 'fGuided', weekly: 'fWeekly', interview: 'fInterview', free: 'fFree' };
     function go(v, focus) {
       // 24.12: המסע הוא הדרך היחידה למלא. המסכים הישנים (בחירה, סיכום, שאלות מנחות, הזנה חופשית, שאלה לשולחן) מובילים אליו
-      if (v !== 'journey' && v !== 'interview') { journey.set(v === 'weekly' ? 'q' : hasContent() || sent ? 'end' : firstStep()); v = 'journey'; }
+      // 31.12, בתי ספר (C.FREE_FIRST): ברירת המחדל היא הזנה חופשית, והמסכים הישנים (סיכום, שאלות מנחות, שאלת השבוע) פעילים. משפחות: בלי שינוי
+      if (!freeFirst && v !== 'journey' && v !== 'interview') { journey.set(v === 'weekly' ? 'q' : hasContent() || sent ? 'end' : firstStep()); v = 'journey'; }
       view = v; $('p-content').dataset.view = v;    // ה-CSS מסתיר את "חזרה לבית העלון" בזמן המילוי, ואת הדף שמתמלא במסך הבחירה
       Object.keys(BOX).forEach(function (k) { $(BOX[k]).hidden = k !== v; });
-      $('contentWhere').hidden = v !== 'journey';
+      $('contentWhere').hidden = freeFirst ? v !== 'free' && v !== 'hub' : v !== 'journey';
       if (v === 'journey') journey.draw();
+      if (freeFirst) { if (v === 'choose') choose(); if (v === 'hub') hub(); if (v === 'guided') guided.open(); if (v === 'weekly') weekly.open(); if (v === 'free' && !freeBefore) freeBefore = mark(); }
       if (v === 'interview') interview.open();
       bars();
       if (focus !== false) {
@@ -650,6 +653,13 @@
         });
         own.addEventListener('click', function () { S.wq.own = !S.wq.own; S.wq.q = ''; changed(); draw(); if (S.wq.own) $('wqOwn').focus(); });
         tools.appendChild(other); tools.appendChild(own); if (!extended) card.appendChild(tools);
+        // 31.12, בתי ספר (C.CLASS_SHEET): דף של השאלה להדפסה, לחלוקה בכיתה. הנוסחים ב-config של בתי הספר
+        if (C.CLASS_SHEET && !house) {
+          var pr = btn('btn btn-outline btn-sm wk-print', C.CLASS_SHEET.button);
+          pr.addEventListener('click', function () { printClassSheet(wqText()); });
+          var pw = el('div', 'wk-tools'); pw.appendChild(pr); card.appendChild(pw); card.appendChild(el('p', 'fam-help', C.CLASS_SHEET.help));
+        }
+        if (C.PUPILS && C.PUPILS.on && !house) pupilsBlock(card, draw);
         if (S.wq.own && !extended) {
           var fo = el('div', 'field'), lo = el('label', '', 'השאלה שלנו'); lo.htmlFor = 'wqOwn'; var to = el('textarea'); to.id = 'wqOwn'; to.rows = 2; to.value = S.wq.q;
           to.addEventListener('input', function () { S.wq.q = to.value; h.textContent = wqText(); changed(); });
@@ -850,7 +860,7 @@
         print: function (id) { var sk = sketchOf(id); if (sk) printSheet(sk); } };
     })();
     function printSheet(sk) {
-      var P = $('printSheet'); P.innerHTML = '';
+      var P = $('printSheet'); P.innerHTML = ''; P.classList.remove('ps-class');
       P.appendChild(el('h1', '', 'ריאיון משפחתי: ' + sk.name));
       P.appendChild(el('p', 'ps-meta', 'העלון של משפחת ' + (fam.lastName || '') + (PAR ? ', פרשת ' + PAR : '')));
       P.appendChild(el('p', 'ps-line', 'את מי מראיינים: ______________________     מי מראיין: ______________________'));
@@ -859,6 +869,70 @@
       P.appendChild(ol);
       if (sk.legend) P.appendChild(el('p', 'ps-line', 'איזה סיפור לא קרה באמת? ______'));
       P.appendChild(el('p', 'ps-foot', 'אחרי הריאיון נכנסים לאזור האישי של העלון, בוחרים "ריאיון משפחתי" ומקלידים את התשובות.'));
+      window.print();
+    }
+
+    // 31.12, בתי ספר (C.PUPILS): קישור אחד שהתלמידים עונים בו על שאלת השבוע (שם, כיתה ותשובה), ובית הספר בוחר מה נכנס לעלון
+    var PUP = fam.pupil || null, PUPA = ctx.pupils || [], pupBusy = false, pupSay = '';
+    function pupilLive() { return !!(PUP && PUP.wk === ctx.wk && PUP.q === wqText()); }
+    function pupilUrl() { return location.href.replace(/[^\/]*([?#].*)?$/, '') + 'pupil.html?k=' + PUP.token; }
+    function pupilIn(a) { var n = a.name + (a.cls ? ', ' + a.cls : ''); return S.weekly.some(function (w) { return (w.name || '') === n && (w.text || '') === a.text; }); }
+    function pupilsBlock(card, redraw) {
+      var T = C.PUPILS, box = el('div', 'pp-box'), q = wqText();
+      box.appendChild(el('h4', 'pp-title', T.title)); box.appendChild(el('p', 'fam-help', T.lead));
+      var st = el('p', 'inv-status'); st.setAttribute('role', 'status'); st.textContent = pupSay; pupSay = '';
+      function make() {
+        if (pupBusy) return; pupBusy = true;
+        ctx.call('pupil_link', { q: q }).then(function (j) { PUP = j.pupil; fam.pupil = PUP; pupSay = T.made; }).catch(function () { pupSay = T.fail; })
+          .then(function () { pupBusy = false; redraw(); });
+      }
+      if (!pupilLive()) {
+        var mk = btn('btn btn-navy', PUP && PUP.wk === ctx.wk ? T.update : T.make); mk.addEventListener('click', make);
+        if (PUP && PUP.wk === ctx.wk) box.appendChild(el('p', 'fam-help', T.changed));
+        var r0 = el('div', 'wk-tools'); r0.appendChild(mk); box.appendChild(r0);
+      } else {
+        var url = pupilUrl(), f = el('div', 'field'), lb = el('label', '', T.linkLabel), inp = el('input'); inp.id = 'ppLink'; lb.htmlFor = 'ppLink';
+        inp.type = 'text'; inp.readOnly = true; inp.dir = 'ltr'; inp.value = url; inp.addEventListener('focus', function () { inp.select(); });
+        f.appendChild(lb); f.appendChild(inp); box.appendChild(f);
+        var row2 = el('div', 'wk-tools'), cp = btn('btn btn-outline btn-sm', T.copy), wa = el('a', 'btn btn-outline btn-sm', T.whatsapp);
+        cp.addEventListener('click', function () { (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { st.textContent = T.copied; }, function () { inp.focus(); inp.select(); st.textContent = T.copyManual; }); });
+        wa.href = 'https://wa.me/?text=' + encodeURIComponent(T.message(fam.lastName || '', q, url)); wa.target = '_blank'; wa.rel = 'noopener';
+        row2.appendChild(cp); row2.appendChild(wa); box.appendChild(row2);
+        var mine = PUPA.filter(function (a) { return a.q === q; });
+        box.appendChild(el('h4', 'pp-title pp-count', T.count(mine.length)));
+        var re = btn('btn-text', T.refresh);
+        re.addEventListener('click', function () {
+          fetch(C.ENDPOINT + '?token=' + encodeURIComponent(ctx.token)).then(function (r) { return r.json(); }).then(function (j) { if (j && j.pupils) PUPA = j.pupils; pupSay = T.refreshed; }).catch(function () { pupSay = T.fail; }).then(redraw);
+        });
+        box.appendChild(re);
+        var ul = el('ul', 'pp-list');
+        mine.forEach(function (a) {
+          var li = el('li', 'pp-item' + (pupilIn(a) ? ' is-in' : '')), t = el('div', 'pp-t');
+          t.appendChild(el('strong', '', a.name + (a.cls ? ', ' + a.cls : ''))); t.appendChild(el('p', '', a.text)); li.appendChild(t);
+          var inb = pupilIn(a), b = btn('btn btn-sm ' + (inb ? 'btn-outline' : 'btn-primary'), inb ? T.remove : T.add);
+          b.setAttribute('aria-label', (inb ? T.remove : T.add) + ': ' + a.name);
+          b.addEventListener('click', function () {
+            var n = a.name + (a.cls ? ', ' + a.cls : '');
+            if (pupilIn(a)) S.weekly = S.weekly.filter(function (w) { return !((w.name || '') === n && (w.text || '') === a.text); });
+            else { S.weekly = S.weekly.filter(function (w) { return (w.name || '').trim() || (w.text || '').trim(); }); S.weekly.push({ name: n, text: a.text }); S.wq.on = true; }
+            changed(); redraw();
+          });
+          li.appendChild(b); ul.appendChild(li);
+        });
+        box.appendChild(ul);
+      }
+      box.appendChild(st); card.appendChild(box);
+    }
+    function printClassSheet(q) {
+      var T = C.CLASS_SHEET, P = $('printSheet'); P.innerHTML = ''; P.classList.add('ps-class');
+      for (var k = 0; k < T.slips; k++) {
+        var s = el('div', 'ps-slip');
+        s.appendChild(el('p', 'ps-meta', T.meta(fam.lastName || '', PAR)));
+        s.appendChild(el('h2', 'ps-q', q));
+        s.appendChild(el('p', 'ps-line', T.who));
+        for (var r = 0; r < T.rules; r++) s.appendChild(el('div', 'ps-rule'));
+        P.appendChild(s);
+      }
       window.print();
     }
 
@@ -956,6 +1030,7 @@
        ולכן השליחה, הטיוטה והבנייה של העלון לא השתנו. הנוסחים: js/qbank.js (ui.jr). */
     var justSent = false;
     function bars() {
+      if (freeFirst && view !== 'journey') { $('cSendBar').hidden = !(view === 'hub' && hasContent()); $('hMail').hidden = true; return; }
       var atEnd = view === 'journey' && journey && journey.step() === 'end';
       $('cSendBar').hidden = !(atEnd && hasContent());
       if (atEnd && !$('cSend').disabled) { $('cSend').dataset.label = same() ? U.jr.endFinish : sent ? U.jr.endSendAgain : U.jr.endSend; $('cSend').textContent = $('cSend').dataset.label; }
@@ -1358,8 +1433,8 @@
 
     // מה שהאזור האישי צריך מכאן: לפתוח את המילוי, או ישר שאלה לשולחן השבת / ריאיון (מתפריט ההגדרות)
     return {
-      start: function () { journey.set(hasContent() || sent ? 'end' : firstStep()); go('journey'); },
-      open: function (v) { if (v === 'event') { journey.set(evOn ? 'event' : 'q'); go('journey'); return; } if (v === 'shared' || v === 'weekly') { journey.set('q'); go('journey'); return; } go(v); },
+      start: function () { if (freeFirst) { go(hasContent() || sent ? 'hub' : 'free'); return; } journey.set(hasContent() || sent ? 'end' : firstStep()); go('journey'); },
+      open: function (v) { if (freeFirst && v !== 'interview') { go(v === 'shared' || v === 'weekly' ? 'weekly' : hasContent() || sent ? 'hub' : 'free'); return; } if (v === 'event') { journey.set(evOn ? 'event' : 'q'); go('journey'); return; } if (v === 'shared' || v === 'weekly') { journey.set('q'); go('journey'); return; } go(v); },
       // האירוע המשפחתי של השבוע: מה להציג בבית העלון (on = אפשר לקבוע אירוע, full = "בר המצווה של נועם")
       event: function () { var t = evText(); return { on: evOn, full: t ? t.full : '' }; },
       // השאלה המשותפת: מה היא עכשיו, ועדכון אחרי שהמארגנים בחרו אחרת בבית העלון

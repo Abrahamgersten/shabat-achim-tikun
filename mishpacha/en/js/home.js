@@ -207,7 +207,7 @@
       : 'Optional: even without this, you\'ll get a full newsletter from the sections you chose. If you add something, it will go into the newsletter in a section of your own.';
     // עלון משותף (22.12): כמה מקום יש לבית הזה, אחרי מה שהבתים האחרים שלחו השבוע (השרת, weekRoom)
     if (room && room.units && (house || extended)) $('contentWhere').textContent = U.roomShared(room);
-    fill = window.FamilyFill.mount({ fam: fam, house: house, token: token, week: week, room: room, shared: j && j.shared, seed: j && j.seed, iv: j && j.iv, ivOn: !!j && 'iv' in j, event: j && j.event, eventOn: !!j && 'event' in j, onEvent: function () { homeText(); if (sharedRepaint) sharedRepaint(); }, deadline: j && j.deadline, onShared: function () { if (sharedRepaint) sharedRepaint(); }, call: call, onLink: ivCard, post: post, submit: submit, fail: fail, resize: resize });
+    fill = window.FamilyFill.mount({ fam: fam, house: house, token: token, week: week, room: room, shared: j && j.shared, seed: j && j.seed, iv: j && j.iv, ivOn: !!j && 'iv' in j, event: j && j.event, eventOn: !!j && 'event' in j, onEvent: function () { homeText(); if (sharedRepaint) sharedRepaint(); }, deadline: j && j.deadline, pupils: j && j.pupils, wk: j && j.wk, onShared: function () { if (sharedRepaint) sharedRepaint(); }, call: call, onLink: ivCard, post: post, submit: submit, fail: fail, resize: resize });
   }
 
   /* ---------- הבתים במשפחה המורחבת: קישור לכל בית, ומה נכנס לעלון (20.12) ---------- */
@@ -504,13 +504,24 @@
 
   /* ---------- בקשת שינוי במילים שלהם (אברהם 22.12): הבינה המלאכותית מתקנת, ואברהם מאשר לפני שהעלון יוצא ---------- */
   function change() {
+    // 31.12, בתי ספר: בקשה מיוחדת חלה על העלון של השבוע או על כל העלונים (C.REQUEST_SCOPES). במשפחות אין בחירה
+    var scopes = C.REQUEST_SCOPES || null;
+    if (scopes) {
+      $('chScope').hidden = false; $('chScopeTitle').textContent = scopes.title;
+      scopes.options.forEach(function (o, i) {
+        var l = el('label', 'fam-check'), r = document.createElement('input'); r.type = 'radio'; r.name = 'chScope'; r.value = o.id; r.checked = !i;
+        var t = el('span'); t.appendChild(el('strong', null, o.name)); t.appendChild(document.createTextNode(' ' + o.text));
+        l.appendChild(r); l.appendChild(document.createTextNode(' ')); l.appendChild(t); $('chScopeList').appendChild(l);
+      });
+    }
+    function scope() { var r = document.querySelector('input[name="chScope"]:checked'); return r ? r.value : ''; }
     $('chText').addEventListener('input', function () { $('chOk').hidden = true; $('chErr').hidden = true; });
     $('chSend').addEventListener('click', function () {
       var t = $('chText').value.trim();
       if (t.length < 4) { fail('chErr', 'Write here what to change in the newsletter, and then tap the button again.', $('chText')); return; }
       submit($('chSend'), 'chErr', 'chOk', function () {
-        return post('fix', { request: t }).then(function () { $('chText').value = ''; });
-      }, 'We got your request. We\'re fixing the newsletter, checking that everything is right, and we\'ll email it to you.');
+        return post('fix', scopes ? { request: t, scope: scope() } : { request: t }).then(function () { $('chText').value = ''; });
+      }, scopes ? scopes.ok : 'We got your request. We\'re fixing the newsletter, checking that everything is right, and we\'ll email it to you.');
     });
   }
 
