@@ -197,7 +197,9 @@ function render(){
     adder(n.id,trail.length===1?"תת פרויקט חדש":"משימה חדשה"),...questions(n),...panel(trail));
   app.querySelector(".sum").after(...share(n))}
 addEventListener("hashchange",()=>{at=location.hash.slice(1);S&&render()});
-localStorage.getItem(STORE)?start():login();
+const useKey=()=>{const k=location.hash.match(/^#k=([0-9a-f]{64})$/);if(k)localStorage.setItem(STORE,k[1])};
+addEventListener("hashchange",()=>{useKey();localStorage.getItem(STORE)&&start()});
+useKey();localStorage.getItem(STORE)?start():login();
 </script>
 </body>
 </html>
