@@ -28,3 +28,26 @@
 @media (max-width: 480px) { .pp-form .pp-row { grid-template-columns: 1fr; } .pp-item { flex-direction: column; } .pp-item .btn { align-self: stretch; } }
 .ch-scope .fam-check > span { font-weight: 400; }
 .ch-scope .fam-check strong { font-weight: 700; }
+
+/* בחירת מדורים עם מיקום (sections.school.js, 31.12) */
+.ss-home { display: grid; gap: 12px; justify-items: start; border: 2px solid #c9dcf3; background: #f6faff; }
+.ss-home h2 { margin: 0; font-size: 1.3rem; color: #16335f; }
+.ss-home .fam-help { margin: 0; }
+.ss-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.ss-chips li { display: grid; gap: 1px; padding: 8px 12px; border-radius: 12px; background: #fff; border: 1px solid #d5e3f5; line-height: 1.35; }
+.ss-chips strong { color: #16335f; }
+.ss-chips span { color: #4a5a70; font-size: .86rem; }
+.ss-mine { margin: 0 0 22px; }
+.ss-mine:empty { display: none; }
+.ss-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.ss-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; padding: 12px 14px; border-radius: 14px; background: #f6faff; border: 1px solid #d5e3f5; }
+.ss-item-t { display: grid; gap: 2px; min-width: 0; flex: 1 1 220px; }
+.ss-name { font-weight: 700; color: #16335f; font-size: 1.05rem; }
+.ss-where { color: #1b4a3a; font-size: .93rem; line-height: 1.45; }
+.ss-where.is-none { color: #4a5a70; }
+.ss-item-a { display: flex; align-items: center; gap: 12px; }
+.ss-item-a .btn-text { min-height: 44px; padding: 0 6px; }
+.ss-sketch { margin-top: 12px; padding: 10px 14px; border-radius: 14px; border: 1px solid #d5e3f5; background: #fff; }
+.ss-sketch summary { cursor: pointer; font-weight: 700; color: #16335f; padding: 6px 0; }
+.ss-sketch .sk { margin-top: 10px; }
+

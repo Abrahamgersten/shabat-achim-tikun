@@ -490,6 +490,7 @@
   /* ---------- החלפת מדורים: נשמר, והעלון נבנה מחדש לבד (20.12) ---------- */
   function sections() {
     secState.sections = JSON.parse(JSON.stringify(fam.sections || {})); secState.contentTarget = fam.contentTarget || ''; secState.extraSheets = fam.extraSheets || 0;
+    secState.layout = fam.layout || '';      // בתי ספר (31.12): עומד או שוכב, מהרשומה. במשפחות לא בשימוש
     window.FamilySections.mount($('sectionsRoot'), secState, function () { $('sOk').hidden = true; });
     $('sSend').addEventListener('click', function () {
       if (!window.FamilySections.count(secState)) { fail('sErr', 'To save, choose at least one section for the newsletter.'); return; }
