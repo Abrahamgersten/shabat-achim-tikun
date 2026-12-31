@@ -70,22 +70,33 @@ const BASE="https://nuadpewhrhpdgznbbqbs.supabase.co/rest/v1/rpc/avr_board_",KEY
 const rpc=async(name,args)=>{const r=await fetch(BASE+name,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(args)});
   if(!r.ok){say("אין חיבור, נסו שוב");throw r}return r.json()};
 let timer,warned=0;
+// הטלפון הרשום שמור ב-localStorage. כניסה עם סיסמה נשמרת רק עד סגירת הלשונית.
+const tok=()=>sessionStorage.getItem(STORE)||localStorage.getItem(STORE);
+function register(code){
+  const go=async()=>{const j=await rpc("register",{p_code:code});
+    history.replaceState(null,"",location.pathname+location.search);
+    if(j.token){sessionStorage.removeItem(STORE);localStorage.setItem(STORE,j.token);start();say("הטלפון נרשם")}
+    else login("הקישור הזה כבר נוצל או שפג תוקפו")};
+  document.getElementById("app").replaceChildren($("h1",{textContent:"לוח הפרויקטים"}),
+    $("p",{textContent:"רישום הטלפון שלך. מכאן והלאה הוא ייכנס בלי סיסמה."}),
+    $("p",{textContent:"לחצו רק כשהדף פתוח בדפדפן הרגיל של הטלפון."}),
+    $("button",{className:"primary",textContent:"לרשום את הטלפון הזה",onclick:go}))}
 function login(note){
-  clearInterval(timer);S=null;last="";localStorage.removeItem(STORE);
+  clearInterval(timer);S=null;last="";localStorage.removeItem(STORE);sessionStorage.removeItem(STORE);
   const inp=$("input",{type:"password",inputMode:"numeric",ariaLabel:"סיסמה",autocomplete:"current-password",style:"flex:1;min-width:160px;border:1px solid var(--line);border-radius:10px;padding:10px 12px"});
   const enter=async()=>{const j=await rpc("login",{p_pass:inp.value});
-    if(j.token){localStorage.setItem(STORE,j.token);start()}else say(j.error==="locked"?"יותר מדי ניסיונות. נסו בעוד שעה":"הסיסמה לא נכונה")};
+    if(j.token){sessionStorage.setItem(STORE,j.token);start()}else say(j.error==="locked"?"יותר מדי ניסיונות. נסו בעוד שעה":"הסיסמה לא נכונה")};
   inp.onkeydown=e=>e.key==="Enter"&&enter();
   document.getElementById("app").replaceChildren($("h1",{textContent:"לוח הפרויקטים"}),$("p",{textContent:note||"הקלידו את הסיסמה"}),
     $("div",{className:"line"},inp,$("button",{className:"primary",textContent:"כניסה",onclick:enter})))}
 async function get(){
-  const j=await rpc("get",{p_token:localStorage.getItem(STORE)});
+  const j=await rpc("get",{p_token:tok()});
   if(j.error){login();throw j}
   if(j.age>150&&Date.now()-warned>60000){warned=Date.now();say("המחשב לא מחובר כרגע. מוצג המצב האחרון")}
   return j}
 async function api(path,body){
   if(!body){const j=await get();if(!j.data.projects){say("מחכה למחשב");throw j}return j.data}
-  const j=await rpc("push",{p_token:localStorage.getItem(STORE),p_kind:path==="/api/send"?"send":"change",p_payload:body});
+  const j=await rpc("push",{p_token:tok(),p_kind:path==="/api/send"?"send":"change",p_payload:body});
   if(j.error){if(j.error==="auth")login();else say("לא נשמר. נסו שוב");throw j}
   for(let k=0;k<8;k++){await new Promise(r=>setTimeout(r,1500));if(!(await get()).pending)return j}
   say("נשמר. יתעדכן כשהמחשב יהיה דלוק");return j}
@@ -227,9 +238,9 @@ function render(){
     adder(n.id,trail.length===1?"תת פרויקט חדש":"משימה חדשה"),...questions(n),...panel(trail));
   app.querySelector(".sum").after(...share(n))}
 addEventListener("hashchange",()=>{at=decodeURIComponent(location.hash.slice(1));S&&render()});
-const useKey=()=>{const k=location.hash.match(/^#k=([0-9a-f]{64})$/);if(k)localStorage.setItem(STORE,k[1])};
-addEventListener("hashchange",()=>{useKey();localStorage.getItem(STORE)&&start()});
-useKey();localStorage.getItem(STORE)?start():login();
+const boot=()=>{const r=location.hash.match(/^#r=([0-9a-f]{64})$/);if(r)register(r[1]);else tok()?start():login()};
+addEventListener("hashchange",()=>{/^#r=/.test(location.hash)&&boot()});
+boot();
 </script>
 </body>
 </html>
