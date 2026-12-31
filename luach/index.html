@@ -181,7 +181,7 @@ function login(note){
   const inp=$("input",{type:"password",inputMode:"numeric",ariaLabel:"סיסמה",autocomplete:"current-password",style:"flex:1;min-width:160px;border:1px solid var(--line);border-radius:10px;padding:10px 12px"});
   const enter=async()=>{const j=await rpc("login",{p_pass:inp.value});
     if(j.token){sessionStorage.setItem(STORE,j.token);start()}else say(j.error==="locked"?"יותר מדי ניסיונות. נסו בעוד שעה":"הסיסמה לא נכונה")};
-  inp.onkeydown=e=>e.key==="Enter"&&enter();
+  inp.onkeydown=e=>{if(e.key==="Enter")enter()};
   document.getElementById("app").replaceChildren($("header",{className:"page-head"},emo("🚀"),$("h1",{textContent:"לוח הפרויקטים"})),$("p",{textContent:note||"הקלידו את הסיסמה"}),
     $("div",{className:"line"},inp,$("button",{className:"primary",textContent:"כניסה",onclick:enter})))}
 async function get(){
@@ -242,7 +242,7 @@ function adder(id,label){
   const inp=$("input",{placeholder:label,ariaLabel:label,value:drafts["add"+id]||"",style:"flex:1;min-width:180px;border:1px solid var(--line);border-radius:10px;padding:8px 12px"});
   inp.oninput=()=>drafts["add"+id]=inp.value;
   const add=async()=>{if(!inp.value.trim())return;const v=inp.value;drafts["add"+id]="";inp.blur();await change(id,"add",v)};
-  inp.onkeydown=e=>e.key==="Enter"&&add();
+  inp.onkeydown=e=>{if(e.key==="Enter")add()};
   return $("div",{className:"line"},inp,$("button",{textContent:"הוספה",onclick:add}))}
 function share(n){
   const x=S.extras?.[n.id];if(!x)return[];
