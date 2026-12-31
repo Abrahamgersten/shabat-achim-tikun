@@ -195,8 +195,9 @@
   function size() {
     const t = document.querySelector('.table');
     if (!t) return;
-    const w = Math.min(window.innerWidth, 900) - 30, h = window.innerHeight - 180;
-    const row = Math.min(w / 2 / D.CARD.w, h / D.CARD.h), col = Math.min(w / D.CARD.w, h / 2 / D.CARD.h);
+    // the room that is really left under the scores and the status, so the screen never has to be scrolled (31.12)
+    const w = Math.min(window.innerWidth, 900) - 30, h = window.innerHeight - (t.getBoundingClientRect().top + window.scrollY) - 28;
+    const row = Math.min((w - 10) / 2 / D.CARD.w, h / D.CARD.h), col = Math.min(w / D.CARD.w, (h - 10) / 2 / D.CARD.h);
     t.classList.toggle('col', col > row);
     t.querySelectorAll('.pg-card').forEach((c) => c.style.setProperty('--u', Math.max(row, col).toFixed(2) + 'px'));
   }
@@ -250,6 +251,7 @@
     if (s.firstChild && said === text + !!G.stuck && s.childElementCount === (isHost && G.stuck ? 1 : 0)) return;
     said = text + !!G.stuck; s.textContent = text;
     if (isHost && G.stuck) s.appendChild(btn('להמשיך בלעדיהם', 'ghost', skipStuck));
+    size();
   }
 
   function join(inGame) {
@@ -300,6 +302,7 @@
     s.appendChild(el('div', 'times', r.times.map((t) => `${t[0]}: ${(t[1] / 1000).toFixed(2)} שנ'`).join(' · ') + (second ? ` · הפרש ${((second[1] - best) / 1000).toFixed(2)}` : '')));
     const next = () => { over.hidden = true; mine.next = G.round; beat(); };
     s.appendChild(btn(G.round < ROUNDS ? 'לקלף הבא' : 'מי ניצח?', '', next));
+    size();
     if (won) { sWin(); confetti(); } else tone(330, 0, 0.3);
     if (r.qm) {
       const n = G.round;
