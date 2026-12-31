@@ -293,19 +293,32 @@ function agentsScreen(app){
       return paint($("div",{className:"tile"},$("button",{className:"open",onclick:()=>go("agent:"+a)},
         $("div",{className:"cover"},emo(FACES[a]||"🤖")),
         $("div",{className:"info"},$("h2",{textContent:a}),$("div",{textContent:ROLES[a]||""}),busy&&$("span",{className:"chip doing",textContent:"עובד עכשיו"})))),COLORS[i%COLORS.length],i)})))}
+// בחירת הפרויקט שעליו מדברים: קודם הפרויקטים של הסוכן, אחר כך השאר
+function about(name){
+  const pick="about:"+name,all=S.projects.flatMap(p=>[[p,p.title],...(p.children||[]).map(c=>[c,p.title+" › "+c.title])]);
+  const opts=list=>list.map(([n,t])=>$("option",{value:n.id,textContent:t}));
+  const mine=all.filter(([n])=>n.agents?.includes(name)),rest=all.filter(x=>!mine.includes(x));
+  const sel=$("select",{id:"about",style:"border:2px solid var(--line);background:var(--card);max-width:100%;min-width:0;flex:1"},
+    $("option",{value:"",textContent:"שיחה כללית"}),
+    mine.length&&$("optgroup",{label:"הפרויקטים של "+name},...opts(mine)),
+    $("optgroup",{label:mine.length?"שאר הפרויקטים":"כל הפרויקטים"},...opts(rest)));
+  sel.value=drafts[pick]||"";if(sel.selectedIndex<0)sel.value="";
+  sel.onchange=()=>{drafts[pick]=sel.value;sel.blur();render()};
+  return sel}
 function chat(app,name){
-  const key="agent:"+name,box=$("textarea",{value:drafts[key]||"",ariaLabel:"הודעה אל "+name,placeholder:"לכתוב אל "+name});
+  const key="agent:"+name,sel=about(name),project=sel.value,box=$("textarea",{value:drafts[key]||"",ariaLabel:"הודעה אל "+name,placeholder:"לכתוב אל "+name});
   box.oninput=()=>drafts[key]=box.value;
   const send=mode=>async()=>{const text=box.value;if(!text.trim())return say("כתוב קודם הודעה");
     drafts[key]="";box.value="";
-    try{await api("/api/send",{id:key,agent:name,text,mode})}catch(e){drafts[key]=box.value=text;return}
+    try{await api("/api/send",{id:key,agent:name,text,mode,project})}catch(e){drafts[key]=box.value=text;return}
     say(mode==="live"?"נפתח חלון שיחה עם "+name:"נשלח אל "+name);await load(true)};
-  const talk=S.runs.filter(r=>r.node===key).reverse();
+  const talk=S.runs.filter(r=>r.node===key&&(r.project||"")===project).reverse();
   app.append($("nav",{},toProjects(),"/",$("button",{textContent:"כל הסוכנים",onclick:()=>go("agents")})),
     $("h1",{textContent:name}),$("div",{textContent:ROLES[name]||""}),
+    $("div",{className:"line"},$("label",{htmlFor:"about",textContent:"על איזה פרויקט?"}),sel),
     ...talk.flatMap(r=>[$("div",{className:"bubble me",textContent:r.text}),
       $("div",{className:"bubble",textContent:r.mode==="live"?"השיחה נפתחה בחלון במחשב":r.output||(r.done?"לא התקבלה תשובה":name+" עובד על זה...")})]),
-    ...(talk.length?[]:[$("p",{textContent:"עדיין אין הודעות. התשובה תופיע כאן."})]),
+    ...(talk.length?[]:[$("p",{textContent:project?"עדיין אין הודעות על הפרויקט הזה.":"עדיין אין הודעות. התשובה תופיע כאן."})]),
     $("section",{},box,$("div",{className:"line"},$("button",{className:"primary",textContent:"שליחה",onclick:send("background")}),
       !REMOTE&&$("button",{textContent:"לפתוח חלון שיחה",onclick:send("live")}))))}
 let shown=null;
