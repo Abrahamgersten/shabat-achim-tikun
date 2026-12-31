@@ -79,12 +79,13 @@ function register(code){
     $("button",{className:"primary",textContent:"לרשום את הטלפון הזה",onclick:go}))}
 function login(note){
   clearInterval(timer);S=null;last="";localStorage.removeItem(STORE);sessionStorage.removeItem(STORE);
-  const inp=$("input",{type:"password",inputMode:"numeric",ariaLabel:"סיסמה",autocomplete:"current-password",style:"flex:1;min-width:160px;border:1px solid var(--line);border-radius:10px;padding:10px 12px"});
+  const inp=$("input",{type:"password",ariaLabel:"סיסמה",autocomplete:"current-password",style:"flex:1;min-width:160px;border:1px solid var(--line);border-radius:10px;padding:10px 12px"});
   const enter=async()=>{const j=await rpc("login",{p_pass:inp.value});
     if(j.token){sessionStorage.setItem(STORE,j.token);start()}else say(j.error==="locked"?"יותר מדי ניסיונות. נסו בעוד שעה":"הסיסמה לא נכונה")};
   inp.onkeydown=e=>{if(e.key==="Enter")enter()};
   document.getElementById("app").replaceChildren($("h1",{textContent:"לוח הפרויקטים"}),$("p",{textContent:note||"הקלידו את הסיסמה"}),
-    $("div",{className:"line"},inp,$("button",{className:"primary",textContent:"כניסה",onclick:enter})))}
+    $("div",{className:"line"},inp,$("button",{className:"primary",textContent:"כניסה",onclick:enter})),
+    $("button",{className:"link",textContent:"להציג את מה שהקלדתי",onclick:()=>{inp.type=inp.type==="password"?"text":"password"}}))}
 async function get(){
   const j=await rpc("get",{p_token:tok()});
   if(j.error){login();throw j}
