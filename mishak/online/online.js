@@ -25,8 +25,11 @@
   let deckData = null, deck = null, chan = null, sb = null, live = false, heardAt = 0, deadSince = Date.now(), beatAt = 0;
   let G = null;                       // the game as the host tells it
   let P = {};                         // host: what every player last reported
-  const mine = { round: 0, ready: 0, t0: 0, tap: null, lock: 0, next: 0 };
-  let drawn = '', counting = 0;
+  const mine = { key: '', round: 0, ready: 0, t0: 0, tap: null, lock: 0, next: 0 };
+  let drawn = '', counting = '';
+  // one deal = these two cards in this round. Two phones that were cut off from each other can both be at "round 1"
+  // with different cards, so a round number alone never says that a screen is up to date (1.1.2027)
+  const dealKey = () => G.game + '.' + G.round + '.' + (G.cards || []).join('-');
   // nobody "created" the room: whoever is in it holds it, and it passes on if that phone goes quiet
   const isHost = () => !!G && G.host === me;
 
@@ -119,7 +122,7 @@
   }
   const jitter = Math.random() * 1200;
   const report = () => ({
-    id: me, name, round: mine.round, ready: mine.ready, tap: mine.tap, next: mine.next,
+    id: me, name, key: mine.key, round: mine.round, ready: mine.ready, tap: mine.tap, next: mine.next,
     // "I had not pressed by now": a little behind, so a touch still waiting in the queue is not overtaken
     waited: mine.t0 && mine.tap === null ? Math.max(0, performance.now() - mine.t0 - 300) : 0
   });
@@ -138,6 +141,8 @@
   function heard(r) {
     const known = G.players.find((p) => p.id === r.id);
     if (!known) { if (G.players.length >= 6) return; G.players.push({ id: r.id, name: String(r.name).slice(0, 14), score: 0 }); }
+    // what a phone did on other cards says nothing about these ones
+    if (G.cards && r.key !== dealKey()) r = Object.assign({}, r, { round: 0, ready: 0, tap: null, waited: 0, next: 0 });
     P[r.id] = Object.assign({ at: Date.now() }, r);
     if (r.next === G.round && G.phase === 'result') deal(G.round + 1);
   }
@@ -199,29 +204,30 @@
   // ---- every phone: follow the game ----
   function apply() {
     if (!G) return;
-    if ((G.phase === 'load' || G.phase === 'play') && mine.round !== G.round && G.players.some((p) => p.id === me)) {
-      const n = G.round, cards = G.cards.slice();
-      Object.assign(mine, { round: n, ready: 0, t0: 0, tap: null, lock: 0, next: 0 });
-      preload(cards).then(() => { if (mine.round === n) { mine.ready = n; beat(); } });
+    if ((G.phase === 'load' || G.phase === 'play') && mine.key !== dealKey() && G.players.some((p) => p.id === me)) {
+      const n = G.round, k = dealKey(), cards = G.cards.slice();
+      Object.assign(mine, { key: k, round: n, ready: 0, t0: 0, tap: null, lock: 0, next: 0 });
+      preload(cards).then(() => { if (mine.key === k) { mine.ready = n; beat(); } });
     }
-    if (G.phase === 'lobby' || G.phase === 'end') Object.assign(mine, { round: 0, ready: 0, t0: 0, tap: null, next: 0 });
+    if (G.phase === 'lobby' || G.phase === 'end') Object.assign(mine, { key: '', round: 0, ready: 0, t0: 0, tap: null, next: 0 });
     draw();
   }
 
   function countdown() {
-    const n = G.round, box = el('div', 'count');
-    counting = n; document.body.appendChild(box);
+    const n = G.round, k = dealKey(), box = el('div', 'count');
+    counting = k; document.body.appendChild(box);
     const steps = n === 1 ? ['3', '2', '1'] : ['!'];
     let i = 0;
     (function step() {
       if (i < steps.length) { box.replaceChildren(el('span', '', steps[i])); tone(440, 0, 0.15); i += 1; setTimeout(step, 550); return; }
       box.remove(); tone(880, 0, 0.25);
-      cardsIn(n);
+      cardsIn(k);
     })();
   }
-  function cardsIn(n) {
+  function cardsIn(k) {
     const table = document.querySelector('.table');
-    if (!table || mine.round !== n) return;
+    if (!table || mine.key !== k || dealKey() !== k) return;
+    table.dataset.deal = k; table.replaceChildren();
     for (const c of G.cards) {
       const card = D.front(deck[c], deckData.pics);
       card.classList.add('flip');
@@ -233,7 +239,7 @@
     requestAnimationFrame(() => requestAnimationFrame(() => { mine.t0 = performance.now(); }));
   }
   function press(e) {
-    if (!G || G.phase !== 'play' || !mine.t0 || mine.tap !== null || Date.now() < mine.lock) return;
+    if (!G || G.phase !== 'play' || !mine.t0 || mine.key !== dealKey() || mine.tap !== null || Date.now() < mine.lock) return;
     wake();
     const s = +e.target.dataset.s;
     if (s !== common(G.cards[0], G.cards[1])) {
@@ -280,7 +286,7 @@
     const key = !name || !inGame ? name ? 'join1' + live + dead + (G ? G.phase : '') : 'join0'    // without a name: never rebuild what is being typed
       : G.phase === 'lobby' ? 'lobby' + G.players.map((p) => p.name).join() + live + isHost()
       : G.phase === 'end' ? 'end' + G.game + isHost()
-      : G.phase === 'result' ? 'res' + G.game + '.' + G.round : 'round' + G.game + '.' + G.round;
+      : (G.phase === 'result' ? 'res' : 'round') + dealKey();
     if (key !== drawn) {
       const was = drawn; drawn = key;
       if (key.startsWith('join')) join(inGame);
@@ -288,12 +294,12 @@
       else if (G.phase === 'end') end();
       else if (G.phase === 'result') result(was);
       else {
-        over.hidden = true; document.querySelectorAll('.count').forEach((x) => x.remove()); counting = 0;
+        over.hidden = true; document.querySelectorAll('.count').forEach((x) => x.remove()); counting = '';
         app.replaceChildren(scores(), el('div', 'status'), el('div', 'table'));
       }
     }
     if (G && (G.phase === 'load' || G.phase === 'play') && inGame) {
-      if (G.phase === 'play' && mine.ready === G.round && counting !== G.round) countdown();
+      if (G.phase === 'play' && mine.ready === G.round && counting !== dealKey()) countdown();
       status();
     }
   }
@@ -352,7 +358,7 @@
     if (!was.startsWith('round')) app.replaceChildren(scores(), el('div', 'status'), el('div', 'table'));
     app.firstChild.replaceWith(scores(r.winner));
     const s = document.querySelector('.status'), table = document.querySelector('.table');
-    if (!table.children.length) { for (const c of G.cards) table.appendChild(D.front(deck[c], deckData.pics)); size(); }
+    if (!table.children.length || table.dataset.deal !== dealKey()) { table.dataset.deal = dealKey(); table.replaceChildren(...G.cards.map((c) => D.front(deck[c], deckData.pics))); size(); }
     table.classList.remove('locked');
     table.querySelectorAll(`img[data-s="${r.s}"]`).forEach((i) => i.classList.add('hit'));
     const best = r.times[0][1], second = r.times[1];
